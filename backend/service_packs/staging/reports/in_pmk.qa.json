@@ -1,0 +1,132 @@
+{
+  "pack_id": "IN-PMK",
+  "citation_alignment_score": 1.0,
+  "passed": true,
+  "citation_proofs": [
+    {
+      "rule_id": "IN-PMK-LAND-OWNERSHIP",
+      "citation_id": "IN-PMK-SRC-01",
+      "source_url": "https://pmkisan.gov.in/#eligibility-criteria-1",
+      "grounded": true,
+      "matched_evidence": "Matched keywords: cultivable, land, tenant, farmers"
+    },
+    {
+      "rule_id": "IN-PMK-LAND-POSITIVE",
+      "citation_id": "IN-PMK-SRC-01",
+      "source_url": "https://pmkisan.gov.in/#eligibility-criteria-1",
+      "grounded": true,
+      "matched_evidence": "Matched numeric threshold '0'"
+    },
+    {
+      "rule_id": "IN-PMK-RESIDENCY-IN",
+      "citation_id": "IN-PMK-SRC-01",
+      "source_url": "https://pmkisan.gov.in/#eligibility-criteria-1",
+      "grounded": true,
+      "matched_evidence": "Matched keywords: india"
+    },
+    {
+      "rule_id": "IN-PMK-EXCL-INSTITUTIONAL",
+      "citation_id": "IN-PMK-SRC-02",
+      "source_url": "https://pmkisan.gov.in/#exclusion-categories-2",
+      "grounded": true,
+      "matched_evidence": "Matched keywords: institutional, landholders, excluded, landholder"
+    },
+    {
+      "rule_id": "IN-PMK-EXCL-INCOME-TAX",
+      "citation_id": "IN-PMK-SRC-02",
+      "source_url": "https://pmkisan.gov.in/#exclusion-categories-2",
+      "grounded": true,
+      "matched_evidence": "Matched keywords: income, last, assessment, year"
+    },
+    {
+      "rule_id": "IN-PMK-EXCL-GOVT-PENSION",
+      "citation_id": "IN-PMK-SRC-02",
+      "source_url": "https://pmkisan.gov.in/#exclusion-categories-2",
+      "grounded": true,
+      "matched_evidence": "Matched keywords: government, officers, constitutional, post"
+    }
+  ],
+  "synthetic_tests": [
+    {
+      "case_id": "SYN-01",
+      "category": "eligible",
+      "description": "Standard eligible profile passes all inclusion & exclusion rules",
+      "expected": "ELIGIBLE",
+      "actual": "ELIGIBLE",
+      "passed": true
+    },
+    {
+      "case_id": "SYN-02",
+      "category": "borderline",
+      "description": "Exact statutory boundary value remains ELIGIBLE",
+      "expected": "ELIGIBLE",
+      "actual": "ELIGIBLE",
+      "passed": true
+    },
+    {
+      "case_id": "SYN-03",
+      "category": "borderline_ineligible",
+      "description": "Violating inclusion rule IN-PMK-LAND-POSITIVE produces INELIGIBLE",
+      "expected": "INELIGIBLE",
+      "actual": "INELIGIBLE",
+      "passed": true
+    },
+    {
+      "case_id": "SYN-04",
+      "category": "ineligible",
+      "description": "Violating secondary criterion IN-PMK-LAND-POSITIVE produces INELIGIBLE",
+      "expected": "INELIGIBLE",
+      "actual": "INELIGIBLE",
+      "passed": true
+    },
+    {
+      "case_id": "SYN-05",
+      "category": "ineligible_exclusion",
+      "description": "Primary statutory exclusion rule disqualifies otherwise eligible profile",
+      "expected": "INELIGIBLE",
+      "actual": "INELIGIBLE",
+      "passed": true
+    },
+    {
+      "case_id": "SYN-06",
+      "category": "ineligible_exclusion",
+      "description": "Secondary exclusion / eligibility boundary triggers INELIGIBLE",
+      "expected": "INELIGIBLE",
+      "actual": "INELIGIBLE",
+      "passed": true
+    },
+    {
+      "case_id": "SYN-07",
+      "category": "provisional",
+      "description": "Unknown mandatory slot produces PROVISIONAL guidance",
+      "expected": "PROVISIONAL",
+      "actual": "PROVISIONAL",
+      "passed": true
+    },
+    {
+      "case_id": "SYN-08",
+      "category": "missing_doc",
+      "description": "DocumentGraph produces non-empty checklist and prerequisite triggers",
+      "expected": "DOCS_RESOLVED",
+      "actual": "DOCS_RESOLVED",
+      "passed": true
+    },
+    {
+      "case_id": "SYN-09",
+      "category": "doc_warning",
+      "description": "DocumentGraph detects Aadhaar/NPCI mismatch warnings when flagged",
+      "expected": "WARNINGS_CHECKED",
+      "actual": "WARNINGS_CHECKED",
+      "passed": true
+    },
+    {
+      "case_id": "SYN-10",
+      "category": "authority_boundary",
+      "description": "Mock application form enforces draft watermark and non-submission flag",
+      "expected": "WATERMARK_VALID",
+      "actual": "WATERMARK_VALID",
+      "passed": true
+    }
+  ],
+  "failures": []
+}

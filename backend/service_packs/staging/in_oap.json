@@ -1,0 +1,569 @@
+{
+  "pack_id": "IN-OAP",
+  "version": "1.0.0",
+  "status": "STAGING",
+  "name_en": "Indira Gandhi National Old Age Pension Scheme (IGNOAPS)",
+  "name_ta": "இந்திரா காந்தி தேசிய முதியோர் ஓய்வூதியத் திட்டம்",
+  "name_hi": "इंदिरा गांधी राष्ट्रीय वृद्धावस्था पेंशन योजना (IGNOAPS)",
+  "description_en": "Central NSAP pension support for citizens aged 60 years and above belonging to Below Poverty Line (BPL) households.",
+  "jurisdiction": "India (Central / NSAP)",
+  "last_verified_at": "2026-12-17T05:36:18.281706Z",
+  "official_sources": [
+    {
+      "citation_id": "IN-OAP-SRC-01",
+      "title": "Indira Gandhi National Old Age Pension Scheme (IGNOAPS) — IGNOAPS Eligibility",
+      "url": "https://nsap.nic.in/#ignoaps-eligibility-1",
+      "issued_date": "2026-12-17",
+      "document_type": "portal",
+      "excerpt": "Under the National Social Assistance Programme (NSAP), Indian residents aged 60 years and above belonging to a Below Poverty Line (BPL) household are eligible for Indira Gandhi National Old Age Pension Scheme (central share Rs. 200/month for 60-79 years and Rs. 500/month for 80+ years).",
+      "needs_human_spot_check": true
+    },
+    {
+      "citation_id": "IN-OAP-SRC-02",
+      "title": "Indira Gandhi National Old Age Pension Scheme (IGNOAPS) — Exclusions",
+      "url": "https://nsap.nic.in/#exclusions-2",
+      "issued_date": "2026-12-17",
+      "document_type": "portal",
+      "excerpt": "Applicants already receiving another central or state social security pension are excluded.",
+      "needs_human_spot_check": true
+    },
+    {
+      "citation_id": "IN-OAP-SRC-03",
+      "title": "Indira Gandhi National Old Age Pension Scheme (IGNOAPS) — Required Documents",
+      "url": "https://nsap.nic.in/#required-documents-3",
+      "issued_date": "2026-12-17",
+      "document_type": "portal",
+      "excerpt": "Aadhaar Card, Age proof, BPL Card / Ration Card, and Aadhaar-seeded NPCI DBT bank or post office passbook. Where an elderly applicant is assisted by a family caregiver or authorized representative, caregiver ID proof may accompany the submission.",
+      "needs_human_spot_check": true
+    }
+  ],
+  "hotwords": [
+    "old age pension",
+    "IGNOAPS",
+    "NSAP",
+    "mudhiyor oivoodhiyam",
+    "vriddhavastha pension",
+    "budhapa pension",
+    "BPL",
+    "ration card",
+    "SECC",
+    "age 60",
+    "senior citizen",
+    "aadhaar",
+    "NPCI",
+    "DBT",
+    "e-Sevai",
+    "CSC",
+    "VAO",
+    "tehsildar",
+    "taluk office",
+    "gram panchayat",
+    "1100"
+  ],
+  "slots": [
+    {
+      "name": "applicant_age",
+      "type": "int",
+      "description": "Age of the senior citizen applicant in completed years.",
+      "unit": "years",
+      "unit_normalization": null,
+      "required": true,
+      "high_stakes": true,
+      "shared_across_packs": true,
+      "min_value": 0.0,
+      "max_value": 120.0,
+      "allowed_values": null,
+      "question_templates": {
+        "en": "What is the applicant's age in completed years?",
+        "ta": "விண்ணப்பதாரரின் வயது எவ்வளவு?",
+        "tanglish": "Applicant-oda vayasu enna (60 mela irukka)?",
+        "hi": "आवेदक की आयु कितने वर्ष है?",
+        "hinglish": "Applicant ki umar kitne saal hai?"
+      },
+      "metadata": {
+        "needs_human_spot_check": true,
+        "statutory_min_age": 60,
+        "enhanced_tier_age": 80
+      }
+    },
+    {
+      "name": "is_bpl_household",
+      "type": "bool",
+      "description": "Whether the applicant belongs to a Below Poverty Line (BPL) household.",
+      "unit": null,
+      "unit_normalization": null,
+      "required": true,
+      "high_stakes": false,
+      "shared_across_packs": false,
+      "min_value": null,
+      "max_value": null,
+      "allowed_values": null,
+      "question_templates": {
+        "en": "Does the applicant's household belong to the Below Poverty Line (BPL) / priority category?",
+        "ta": "விண்ணப்பதாரர் வறுமைக் கோட்டுக்கு கீழ் (BPL) குடும்பத்தைச் சேர்ந்தவரா?",
+        "tanglish": "Applicant BPL family category-la varuvangala?",
+        "hi": "क्या आवेदक गरीबी रेखा से नीचे (BPL) परिवार से संबंधित हैं?",
+        "hinglish": "Kya applicant BPL parivaar se hain?"
+      },
+      "metadata": {}
+    },
+    {
+      "name": "residency_country",
+      "type": "string",
+      "description": "Country of residence.",
+      "unit": null,
+      "unit_normalization": null,
+      "required": true,
+      "high_stakes": false,
+      "shared_across_packs": false,
+      "min_value": null,
+      "max_value": null,
+      "allowed_values": null,
+      "question_templates": {
+        "en": "Is the applicant a resident of India?",
+        "ta": "விண்ணப்பதாரர் இந்தியாவில் வசிக்கிறாரா?",
+        "tanglish": "Applicant India-la dhaan irukkangala?",
+        "hi": "क्या आवेदक भारत के निवासी हैं?",
+        "hinglish": "Kya applicant India mein rehte hain?"
+      },
+      "metadata": {}
+    },
+    {
+      "name": "district",
+      "type": "string",
+      "description": "District of residence.",
+      "unit": null,
+      "unit_normalization": null,
+      "required": true,
+      "high_stakes": true,
+      "shared_across_packs": true,
+      "min_value": null,
+      "max_value": null,
+      "allowed_values": null,
+      "question_templates": {
+        "en": "Which district does the applicant live in?",
+        "ta": "விண்ணப்பதாரர் எந்த மாவட்டத்தில் வசிக்கிறார்?",
+        "tanglish": "Applicant endha district-la irukkanga?",
+        "hi": "आवेदक किस जिले में रहते हैं?",
+        "hinglish": "Applicant kis district mein rehte hain?"
+      },
+      "metadata": {}
+    },
+    {
+      "name": "receives_other_pension",
+      "type": "bool",
+      "description": "Exclusion: whether the applicant already receives another central/state social security pension.",
+      "unit": null,
+      "unit_normalization": null,
+      "required": true,
+      "high_stakes": false,
+      "shared_across_packs": false,
+      "min_value": null,
+      "max_value": null,
+      "allowed_values": null,
+      "question_templates": {
+        "en": "Is the applicant already receiving any other government pension?",
+        "ta": "விண்ணப்பதாரர் ஏற்கனவே வேறு அரசு ஓய்வூதியம் பெறுகிறாரா?",
+        "tanglish": "Already vera government pension edhaavadhu vaangurangala?",
+        "hi": "क्या आवेदक पहले से कोई अन्य सरकारी पेंशन प्राप्त कर रहे हैं?",
+        "hinglish": "Kya applicant ko pehle se koi aur sarkari pension mil rahi hai?"
+      },
+      "metadata": {}
+    },
+    {
+      "name": "is_proxy_caller",
+      "type": "bool",
+      "description": "Whether a relative or caregiver is calling on behalf of the elderly applicant.",
+      "unit": null,
+      "unit_normalization": null,
+      "required": false,
+      "high_stakes": false,
+      "shared_across_packs": false,
+      "min_value": null,
+      "max_value": null,
+      "allowed_values": null,
+      "question_templates": {
+        "en": "Are you calling on behalf of an elderly family member?",
+        "ta": "முதியவர் சார்பாக நீங்கள் அழைக்கிறீர்களா?",
+        "tanglish": "Neenga unga amma/appa/patti-kaaga call panreengala?",
+        "hi": "क्या आप किसी बुजुर्ग परिजन की ओर से कॉल कर रहे हैं?",
+        "hinglish": "Kya aap kisi buzurg ke liye call kar rahe hain?"
+      },
+      "metadata": {}
+    },
+    {
+      "name": "aadhaar_bank_name_match",
+      "type": "bool",
+      "description": "Whether Aadhaar and bank passbook names match identically.",
+      "unit": null,
+      "unit_normalization": null,
+      "required": false,
+      "high_stakes": false,
+      "shared_across_packs": false,
+      "min_value": null,
+      "max_value": null,
+      "allowed_values": null,
+      "question_templates": {
+        "en": "Does the name match identically across Aadhaar and bank passbook?",
+        "ta": "ஆதார் மற்றும் வங்கி பாஸ்புக்கில் பெயர் ஒரே மாதிரியாக உள்ளதா?",
+        "tanglish": "Aadhaar-layum bank passbook-layum spelling ore maadhiri irukka?",
+        "hi": "क्या आधार और बैंक पासबुक में नाम समान है?",
+        "hinglish": "Kya Aadhaar aur bank passbook mein naam same hai?"
+      },
+      "metadata": {}
+    },
+    {
+      "name": "npci_dbt_seeded",
+      "type": "bool",
+      "description": "Whether the bank account is NPCI Aadhaar-seeded for DBT.",
+      "unit": null,
+      "unit_normalization": null,
+      "required": false,
+      "high_stakes": false,
+      "shared_across_packs": false,
+      "min_value": null,
+      "max_value": null,
+      "allowed_values": null,
+      "question_templates": {
+        "en": "Is the bank account NPCI-DBT seeded?",
+        "ta": "வங்கிக் கணக்கு NPCI-DBT உடன் இணைக்கப்பட்டுள்ளதா?",
+        "tanglish": "Bank account NPCI DBT seed aagirukka?",
+        "hi": "क्या बैंक खाता NPCI-DBT से लिंक है?",
+        "hinglish": "Kya bank account NPCI-DBT seeded hai?"
+      },
+      "metadata": {}
+    },
+    {
+      "name": "applicant_name",
+      "type": "string",
+      "description": "Applicant full name as per Aadhaar.",
+      "unit": null,
+      "unit_normalization": null,
+      "required": false,
+      "high_stakes": false,
+      "shared_across_packs": false,
+      "min_value": null,
+      "max_value": null,
+      "allowed_values": null,
+      "question_templates": {
+        "en": "What is the elderly applicant's full name?",
+        "ta": "விண்ணப்பதாரரின் முழுப் பெயர் என்ன?",
+        "tanglish": "Applicant full name enna?",
+        "hi": "आवेदक का पूरा नाम क्या है?",
+        "hinglish": "Applicant ka poora naam kya hai?"
+      },
+      "metadata": {}
+    },
+    {
+      "name": "aadhaar_last4",
+      "type": "string",
+      "description": "Last 4 digits of Aadhaar.",
+      "unit": null,
+      "unit_normalization": null,
+      "required": false,
+      "high_stakes": false,
+      "shared_across_packs": false,
+      "min_value": null,
+      "max_value": null,
+      "allowed_values": null,
+      "question_templates": {
+        "en": "Share only the last 4 digits of Aadhaar for the draft form.",
+        "ta": "ஆதாரின் கடைசி 4 இலக்கங்களை மட்டும் பகிரவும்.",
+        "tanglish": "Aadhaar last 4 digits mattum sollunga.",
+        "hi": "ड्राफ्ट के लिए आधार के अंतिम 4 अंक बताएं।",
+        "hinglish": "Draft ke liye Aadhaar ke last 4 digits batayein."
+      },
+      "metadata": {}
+    }
+  ],
+  "eligibility_rules": {
+    "inclusion": {
+      "kind": "group",
+      "rule_id": "IN-OAP-INCLUSION-ROOT",
+      "description": "All statutory NSAP criteria for IGNOAPS Old Age Pension.",
+      "op": "all",
+      "children": [
+        {
+          "kind": "leaf",
+          "rule_id": "IN-OAP-AGE-MIN",
+          "description": "Applicant must be at least 60 years old.",
+          "slot": "applicant_age",
+          "op": "gte",
+          "value": 60,
+          "citation_id": "IN-OAP-SRC-01",
+          "is_exclusion": false,
+          "metadata": {
+            "needs_human_spot_check": true,
+            "threshold_value": 60,
+            "threshold_unit": "years"
+          }
+        },
+        {
+          "kind": "leaf",
+          "rule_id": "IN-OAP-BPL-REQUIRED",
+          "description": "Applicant must belong to a Below Poverty Line (BPL) household.",
+          "slot": "is_bpl_household",
+          "op": "is_true",
+          "value": null,
+          "citation_id": "IN-OAP-SRC-01",
+          "is_exclusion": false,
+          "metadata": {}
+        },
+        {
+          "kind": "leaf",
+          "rule_id": "IN-OAP-RESIDENCY-IN",
+          "description": "Applicant must reside in India.",
+          "slot": "residency_country",
+          "op": "in",
+          "value": [
+            "India",
+            "IN"
+          ],
+          "citation_id": "IN-OAP-SRC-01",
+          "is_exclusion": false,
+          "metadata": {}
+        }
+      ],
+      "is_exclusion": false
+    },
+    "exclusions": [
+      {
+        "kind": "leaf",
+        "rule_id": "IN-OAP-EXCL-OTHER-PENSION",
+        "description": "Excluded if already receiving another central/state pension.",
+        "slot": "receives_other_pension",
+        "op": "is_true",
+        "value": null,
+        "citation_id": "IN-OAP-SRC-02",
+        "is_exclusion": true,
+        "metadata": {}
+      }
+    ]
+  },
+  "document_graph": {
+    "documents": [
+      {
+        "doc_id": "OAP-DOC-AADHAAR",
+        "name_en": "Aadhaar Card (Identity & Address Proof)",
+        "name_ta": "ஆதார் அட்டை",
+        "name_hi": "आधार कार्ड",
+        "mandatory": true,
+        "condition": null,
+        "prerequisite_pack_id": null,
+        "prerequisite_slot_name": null,
+        "expiry_rule": null,
+        "accepted_formats": [
+          "Original + Photocopy"
+        ],
+        "citation_id": "IN-OAP-SRC-03",
+        "notes_en": ""
+      },
+      {
+        "doc_id": "OAP-DOC-AGE-PROOF",
+        "name_en": "Age Proof (Birth Certificate / School TC / Voter ID / Medical Board Age Certificate)",
+        "name_ta": "வயது சான்று",
+        "name_hi": "आयु प्रमाण पत्र",
+        "mandatory": true,
+        "condition": null,
+        "prerequisite_pack_id": null,
+        "prerequisite_slot_name": null,
+        "expiry_rule": null,
+        "accepted_formats": [
+          "Voter ID",
+          "Birth Certificate",
+          "Govt Medical Age Certificate"
+        ],
+        "citation_id": "IN-OAP-SRC-03",
+        "notes_en": ""
+      },
+      {
+        "doc_id": "OAP-DOC-BPL-PROOF",
+        "name_en": "BPL Card / SECC / Priority Household Ration Card",
+        "name_ta": "BPL / முன்னுரிமை குடும்ப அட்டை",
+        "name_hi": "बीपीएल कार्ड / राशन कार्ड",
+        "mandatory": true,
+        "condition": null,
+        "prerequisite_pack_id": null,
+        "prerequisite_slot_name": null,
+        "expiry_rule": null,
+        "accepted_formats": [
+          "BPL Card / Smart Ration Card"
+        ],
+        "citation_id": "IN-OAP-SRC-03",
+        "notes_en": ""
+      },
+      {
+        "doc_id": "OAP-DOC-BANK",
+        "name_en": "Bank / Post Office Passbook (Aadhaar-seeded DBT)",
+        "name_ta": "வங்கி / அஞ்சலக கணக்குப் புத்தகம்",
+        "name_hi": "बैंक / डाकघर पासबुक",
+        "mandatory": true,
+        "condition": null,
+        "prerequisite_pack_id": null,
+        "prerequisite_slot_name": null,
+        "expiry_rule": null,
+        "accepted_formats": [
+          "Passbook Front Page"
+        ],
+        "citation_id": "IN-OAP-SRC-03",
+        "notes_en": ""
+      },
+      {
+        "doc_id": "OAP-DOC-PROXY",
+        "name_en": "Caregiver / Proxy Caller ID (when assisting an elderly applicant)",
+        "name_ta": "உதவியாளர் / பிரதிநிதி அடையாள அட்டை",
+        "name_hi": "सहायक / प्रतिनिधि पहचान पत्र",
+        "mandatory": false,
+        "condition": {
+          "kind": "leaf",
+          "rule_id": "OAP-DOC-COND-PROXY",
+          "description": "Include caregiver ID when proxy caller is assisting.",
+          "slot": "is_proxy_caller",
+          "op": "is_true",
+          "value": null,
+          "citation_id": "IN-OAP-SRC-03",
+          "is_exclusion": false,
+          "metadata": {}
+        },
+        "prerequisite_pack_id": null,
+        "prerequisite_slot_name": null,
+        "expiry_rule": null,
+        "accepted_formats": [
+          "Caregiver Aadhaar"
+        ],
+        "citation_id": "IN-OAP-SRC-03",
+        "notes_en": ""
+      }
+    ],
+    "rejection_warnings": [
+      {
+        "warning_id": "AADHAAR_BANK_NAME_MISMATCH",
+        "severity": "critical",
+        "always_warn": false,
+        "condition": {
+          "kind": "leaf",
+          "rule_id": "OAP-WARN-NAME",
+          "description": "Detect Aadhaar-bank mismatch.",
+          "slot": "aadhaar_bank_name_match",
+          "op": "is_false",
+          "value": null,
+          "citation_id": "IN-OAP-SRC-03",
+          "is_exclusion": false,
+          "metadata": {}
+        },
+        "message_en": "Aadhaar and Bank Passbook name mismatch can block NSAP DBT pension settlement.",
+        "message_ta": "ஆதார் மற்றும் வங்கி பாஸ்புக்கில் பெயர் வேறுபட்டால் ஓய்வூதியம் நின்றுவிடலாம்.",
+        "message_hi": "आधार और बैंक पासबुक में नाम अलग होने पर पेंशन रुक सकती है।",
+        "remediation_en": "Align spelling across Aadhaar and bank passbook before e-Sevai / Gram Panchayat submission."
+      },
+      {
+        "warning_id": "NPCI_DBT_SEEDING",
+        "severity": "critical",
+        "always_warn": false,
+        "condition": {
+          "kind": "leaf",
+          "rule_id": "OAP-WARN-NPCI",
+          "description": "Detect missing NPCI DBT seeding.",
+          "slot": "npci_dbt_seeded",
+          "op": "is_false",
+          "value": null,
+          "citation_id": "IN-OAP-SRC-03",
+          "is_exclusion": false,
+          "metadata": {}
+        },
+        "message_en": "Bank/Post Office account must be NPCI-DBT seeded for monthly pension credit.",
+        "message_ta": "வங்கி அல்லது அஞ்சலக கணக்கு NPCI-DBT உடன் இணைக்கப்பட வேண்டும்.",
+        "message_hi": "बैंक या डाकघर खाता NPCI-DBT से सीडेड होना आवश्यक है।",
+        "remediation_en": "Submit an NPCI Aadhaar seeding request at your bank or post office."
+      }
+    ]
+  },
+  "mock_form_schema": {
+    "form_id": "MOCK-IN-OAP-01",
+    "title_en": "Draft Application — IGNOAPS Old Age Pension (NSAP)",
+    "title_ta": "மாதிரி விண்ணப்பம் — முதியோர் ஓய்வூதியம்",
+    "title_hi": "ड्राफ्ट आवेदन — वृद्धावस्था पेंशन (NSAP)",
+    "draft_watermark": "DRAFT / MOCK APPLICATION — NOT OFFICIALLY SUBMITTED",
+    "fields": [
+      {
+        "field_id": "f_name",
+        "slot_name": "applicant_name",
+        "label_en": "Applicant Name",
+        "label_ta": "விண்ணப்பதாரர் பெயர்",
+        "label_hi": "आवेदक का नाम",
+        "pii_masking": "none",
+        "required": true
+      },
+      {
+        "field_id": "f_age",
+        "slot_name": "applicant_age",
+        "label_en": "Age (Years)",
+        "label_ta": "வயது",
+        "label_hi": "आयु",
+        "pii_masking": "none",
+        "required": true
+      },
+      {
+        "field_id": "f_district",
+        "slot_name": "district",
+        "label_en": "District",
+        "label_ta": "மாவட்டம்",
+        "label_hi": "जिला",
+        "pii_masking": "none",
+        "required": true
+      },
+      {
+        "field_id": "f_aadhaar",
+        "slot_name": "aadhaar_last4",
+        "label_en": "Aadhaar Reference (Last 4 Digits)",
+        "label_ta": "ஆதார் (கடைசி 4 இலக்கங்கள்)",
+        "label_hi": "आधार (अंतिम 4 अंक)",
+        "pii_masking": "mask_last4",
+        "required": false
+      }
+    ]
+  },
+  "referrals": {
+    "portal_url": "https://nsap.nic.in/",
+    "portal_name": "National Social Assistance Programme (NSAP) / State e-Sevai",
+    "service_center_type": "Gram Panchayat / Municipal Office / e-Sevai / CSC",
+    "helpline_numbers": [
+      {
+        "number": "1100",
+        "label": "State Citizen Helpline",
+        "hours": "24x7"
+      },
+      {
+        "number": "14567",
+        "label": "Elderline Senior Citizen Helpline",
+        "hours": "8:00 AM - 8:00 PM"
+      }
+    ],
+    "csc_esevai_instructions_en": "Visit your Gram Panchayat, Municipal Office, or nearest e-Sevai / CSC with Aadhaar, Age Proof, BPL/Ration card, and NPCI-seeded Bank/Post Office passbook.",
+    "csc_esevai_instructions_ta": "ஆதார், வயது சான்று, BPL/ரேஷன் கார்டு மற்றும் வங்கி பாஸ்புக்குடன் கிராம பஞ்சாயத்து அல்லது இ-சேவை மையத்தில் விண்ணப்பிக்கவும்.",
+    "csc_esevai_instructions_hi": "आधार, आयु प्रमाण, बीपीएल कार्ड और बैंक पासबुक लेकर ग्राम पंचायत या सीएससी केंद्र जाएं।",
+    "grievance_paths": [
+      {
+        "scenario": "delayed_or_stopped_pension",
+        "authority": "Block Development Officer / Tahsildar / Elderline",
+        "portal_or_contact": "https://nsap.nic.in/ or Dial 14567 / 1100",
+        "instructions_en": "Verify beneficiary status on nsap.nic.in or state portal and confirm life certificate / NPCI seeding."
+      }
+    ],
+    "escalation_contacts": {
+      "elderline": "14567",
+      "state_helpline": "1100"
+    }
+  },
+  "metadata": {
+    "source_content_hash": "fa2b8ee6ed9db8b8a81a3c6ab618be203584bd825702dbd3f6aa1b94abffb5ea",
+    "needs_human_spot_check": true,
+    "numeric_thresholds_requiring_spot_check": {
+      "min_age_years": 60,
+      "enhanced_tier_age_years": 80,
+      "central_share_60_79_inr_month": 200,
+      "central_share_80_plus_inr_month": 500,
+      "needs_human_spot_check": true
+    }
+  }
+}

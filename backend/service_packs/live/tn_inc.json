@@ -1,0 +1,487 @@
+{
+  "pack_id": "TN-INC",
+  "version": "1.0.0",
+  "status": "LIVE",
+  "name_en": "Tamil Nadu Income Certificate",
+  "name_ta": "தமிழ்நாடு வருமானச் சான்றிதழ்",
+  "name_hi": "तमिलनाडु आय प्रमाण पत्र",
+  "description_en": "Official Income Certificate issued by the Tamil Nadu Revenue Department via e-Sevai / Tahsildar, required as a prerequisite for welfare pensions such as TN-DWP.",
+  "jurisdiction": "Tamil Nadu",
+  "last_verified_at": "2026-12-17T08:45:00Z",
+  "official_sources": [
+    {
+      "citation_id": "TN-REV-INC-01",
+      "title": "Tamil Nadu e-Sevai Revenue Department — Income Certificate (REV-103)",
+      "url": "https://www.tnesevai.tn.gov.in/",
+      "issued_date": "2026-01-01",
+      "document_type": "portal",
+      "excerpt": "Tamil Nadu residents apply via e-Sevai (REV-103 for general income; REV-106 is separate for Agricultural Income) using a Citizen Access Number (CAN), verified by VAO, Revenue Inspector, and Tahsildar.",
+      "needs_human_spot_check": false
+    },
+    {
+      "citation_id": "TN-REV-INC-02",
+      "title": "Tamil Nadu e-District (TNeGA) — REV-103 Processing SLA, Validity & Fee Guidelines",
+      "url": "https://tnedistrict.tn.gov.in/tneda/",
+      "issued_date": "2026-01-01",
+      "document_type": "portal",
+      "excerpt": "Government fee INR 0 + INR 60 e-Sevai/CSC service fee; standard processing time 15 working days; QR-signed certificate valid for 1 year (365 days).",
+      "needs_human_spot_check": false
+    }
+  ],
+  "hotwords": [
+    "income certificate",
+    "varumanam sandrithazh",
+    "varumana sandrithazh",
+    "aay praman patra",
+    "REV-103",
+    "e-Sevai",
+    "VAO",
+    "revenue inspector",
+    "tehsildar",
+    "tahsildar",
+    "taluk office",
+    "ration card",
+    "smart card",
+    "aadhaar",
+    "self declaration",
+    "salary slip",
+    "kudumba varumanam",
+    "1100",
+    "CAN",
+    "Citizen Access Number",
+    "REV-106"
+  ],
+  "slots": [
+    {
+      "name": "applicant_age",
+      "type": "int",
+      "description": "Age of the applicant in completed years.",
+      "unit": "years",
+      "required": true,
+      "high_stakes": true,
+      "shared_across_packs": true,
+      "min_value": 0,
+      "max_value": 120,
+      "question_templates": {
+        "en": "What is the applicant's age in completed years?",
+        "ta": "விண்ணப்பதாரரின் வயது எவ்வளவு?",
+        "tanglish": "Applicant-oda age enna?",
+        "hi": "आवेदक की आयु कितने वर्ष है?",
+        "hinglish": "Applicant ki age kitne saal hai?"
+      },
+      "metadata": {
+        "needs_human_spot_check": true,
+        "statutory_min_direct_age": 18,
+        "note": "Direct adult applicants are 18+; minor students may apply via parent/guardian CAN."
+      }
+    },
+    {
+      "name": "residency_state",
+      "type": "string",
+      "description": "State of residence.",
+      "required": true,
+      "high_stakes": false,
+      "shared_across_packs": true,
+      "question_templates": {
+        "en": "Confirm the applicant's state of residence.",
+        "ta": "விண்ணப்பதாரர் வசிக்கும் மாநிலம் எது?",
+        "tanglish": "Neenga Tamil Nadu-la dhaan irukkeengala?",
+        "hi": "आवेदक किस राज्य के निवासी हैं?",
+        "hinglish": "Aap Tamil Nadu mein rehte hain na?"
+      }
+    },
+    {
+      "name": "district",
+      "type": "string",
+      "description": "District in Tamil Nadu.",
+      "required": true,
+      "high_stakes": true,
+      "shared_across_packs": true,
+      "question_templates": {
+        "en": "Which district in Tamil Nadu is the residence located in?",
+        "ta": "தமிழ்நாட்டில் எந்த மாவட்டம்?",
+        "tanglish": "Endha district-la apply pannanum?",
+        "hi": "तमिलनाडु का कौन सा जिला है?",
+        "hinglish": "Kis district mein apply karna hai?"
+      }
+    },
+    {
+      "name": "taluk",
+      "type": "string",
+      "description": "Taluk / Revenue division for VAO and Tahsildar routing.",
+      "required": true,
+      "high_stakes": false,
+      "shared_across_packs": true,
+      "question_templates": {
+        "en": "Which taluk does the applicant's address fall under?",
+        "ta": "உங்கள் முகவரி எந்த தாலுகாவில் வருகிறது?",
+        "tanglish": "Unga address endha taluk-la varudhu?",
+        "hi": "आपका पता किस तालुका में आता है?",
+        "hinglish": "Aapka address kis taluk mein aata hai?"
+      }
+    },
+    {
+      "name": "annual_household_income",
+      "type": "currency_inr",
+      "description": "Declared annual family income in INR.",
+      "unit": "INR/year",
+      "unit_normalization": {
+        "canonical_unit": "INR/year",
+        "multipliers": {
+          "annual": 1.0,
+          "yearly": 1.0,
+          "per_year": 1.0,
+          "year": 1.0,
+          "monthly": 12.0,
+          "per_month": 12.0,
+          "month": 12.0
+        },
+        "needs_human_spot_check": false
+      },
+      "required": true,
+      "high_stakes": true,
+      "shared_across_packs": true,
+      "min_value": 0,
+      "question_templates": {
+        "en": "What total annual household income should be declared on the certificate?",
+        "ta": "சான்றிதழில் அறிவிக்க வேண்டிய ஆண்டு குடும்ப வருமானம் எவ்வளவு?",
+        "tanglish": "Income certificate-la declare panna vendiya varusha income evvalavu?",
+        "hi": "प्रमाण पत्र में घोषित की जाने वाली कुल वार्षिक पारिवारिक आय कितनी है?",
+        "hinglish": "Income certificate ke liye annual household income kitni declare karni hai?"
+      },
+      "metadata": {
+        "needs_human_spot_check": false,
+        "statutory_min_income": 0
+      }
+    },
+    {
+      "name": "has_ration_card_or_residence_proof",
+      "type": "bool",
+      "description": "Whether the applicant holds a Tamil Nadu smart ration card or valid residence proof.",
+      "required": true,
+      "high_stakes": false,
+      "shared_across_packs": false,
+      "question_templates": {
+        "en": "Do you have a Tamil Nadu Ration Card or address proof?",
+        "ta": "உங்களிடம் தமிழ்நாடு குடும்ப அட்டை (ரேஷன் கார்டு) அல்லது முகவரிச் சான்று உள்ளதா?",
+        "tanglish": "Unga kitta Tamil Nadu ration card illai address proof irukka?",
+        "hi": "क्या आपके पास तमिलनाडु राशन कार्ड या निवास प्रमाण है?",
+        "hinglish": "Kya aapke paas Tamil Nadu ration card ya address proof hai?"
+      }
+    },
+    {
+      "name": "applicant_name",
+      "type": "string",
+      "description": "Applicant full name as per Aadhaar.",
+      "required": false,
+      "shared_across_packs": true,
+      "question_templates": {
+        "en": "What is the applicant's full name?",
+        "ta": "விண்ணப்பதாரரின் முழுப் பெயர் என்ன?",
+        "tanglish": "Applicant full name enna?",
+        "hi": "आवेदक का पूरा नाम क्या है?",
+        "hinglish": "Applicant ka poora naam kya hai?"
+      }
+    },
+    {
+      "name": "is_salaried",
+      "type": "bool",
+      "description": "Whether any earning household member is salaried.",
+      "required": false,
+      "question_templates": {
+        "en": "Is anyone in the household in salaried employment?",
+        "ta": "குடும்பத்தில் யாராவது மாதச் சம்பள வேலையில் உள்ளார்களா?",
+        "tanglish": "Veetla yaaraavadhu monthly salary job-la irukkangala?",
+        "hi": "क्या परिवार में कोई वेतनभोगी नौकरी में है?",
+        "hinglish": "Kya ghar mein koi salaried job karta hai?"
+      }
+    },
+    {
+      "name": "is_self_employed_or_farmer",
+      "type": "bool",
+      "description": "Whether household income is from daily wage, farming, or self-employment.",
+      "required": false,
+      "question_templates": {
+        "en": "Is the household income from farming, daily wage, or self-employment?",
+        "ta": "குடும்ப வருமானம் விவசாயம், கூலி வேலை அல்லது சுயதொழில் மூலம் வருகிறதா?",
+        "tanglish": "Income daily wage, farming, illai self-employment moolama varudha?",
+        "hi": "क्या पारिवारिक आय खेती, दिहाड़ी या स्वरोजगार से है?",
+        "hinglish": "Kya income kheti, mazdoori, ya self-employment se aati hai?"
+      }
+    },
+    {
+      "name": "aadhaar_last4",
+      "type": "string",
+      "description": "Last 4 digits of Aadhaar.",
+      "required": false,
+      "question_templates": {
+        "en": "Share only the last 4 digits of Aadhaar if needed for the draft.",
+        "ta": "ஆதாரின் கடைசி 4 இலக்கங்களை மட்டும் பகிரவும்.",
+        "tanglish": "Aadhaar last 4 digits mattum sollunga.",
+        "hi": "आधार के अंतिम 4 अंक बताएं।",
+        "hinglish": "Aadhaar ke last 4 digits batayein."
+      }
+    }
+  ],
+  "eligibility_rules": {
+    "inclusion": {
+      "kind": "group",
+      "rule_id": "TN-INC-INCLUSION-ROOT",
+      "description": "Eligibility rules for applying for Tamil Nadu Income Certificate.",
+      "op": "all",
+      "children": [
+        {
+          "kind": "leaf",
+          "rule_id": "TN-INC-AGE-MIN",
+          "description": "Direct applicant must be at least 18 years old.",
+          "slot": "applicant_age",
+          "op": "gte",
+          "value": 18,
+          "citation_id": "TN-REV-INC-01",
+          "metadata": {
+            "needs_human_spot_check": true,
+            "threshold_value": 18,
+            "threshold_unit": "years"
+          }
+        },
+        {
+          "kind": "leaf",
+          "rule_id": "TN-INC-RESIDENCY-TN",
+          "description": "Applicant must reside in Tamil Nadu.",
+          "slot": "residency_state",
+          "op": "in",
+          "value": ["Tamil Nadu", "TN"],
+          "citation_id": "TN-REV-INC-01"
+        },
+        {
+          "kind": "leaf",
+          "rule_id": "TN-INC-ADDRESS-PROOF",
+          "description": "Applicant must hold a ration card or local residence proof.",
+          "slot": "has_ration_card_or_residence_proof",
+          "op": "is_true",
+          "citation_id": "TN-REV-INC-01"
+        },
+        {
+          "kind": "leaf",
+          "rule_id": "TN-INC-NON-NEGATIVE-INCOME",
+          "description": "Declared annual household income must be >= INR 0.",
+          "slot": "annual_household_income",
+          "op": "gte",
+          "value": 0,
+          "citation_id": "TN-REV-INC-01",
+          "metadata": {
+            "needs_human_spot_check": false,
+            "threshold_value": 0,
+            "threshold_unit": "INR/year"
+          }
+        }
+      ]
+    },
+    "exclusions": [
+      {
+        "kind": "leaf",
+        "rule_id": "TN-INC-EXCL-NON-RESIDENT",
+        "description": "Non-residents of Tamil Nadu are ineligible for TN Revenue Income Certificate.",
+        "slot": "residency_state",
+        "op": "not_in",
+        "value": ["Tamil Nadu", "TN"],
+        "citation_id": "TN-REV-INC-01",
+        "is_exclusion": true
+      }
+    ]
+  },
+  "document_graph": {
+    "documents": [
+      {
+        "doc_id": "INC-DOC-PHOTO",
+        "name_en": "Passport-size Photograph",
+        "name_ta": "பாஸ்போர்ட் அளவு புகைப்படம்",
+        "name_hi": "पासपोर्ट साइज फोटो",
+        "mandatory": true,
+        "accepted_formats": ["JPEG / Physical Photo"],
+        "citation_id": "TN-REV-INC-01"
+      },
+      {
+        "doc_id": "INC-DOC-ADDR",
+        "name_en": "Tamil Nadu Ration Card / Address Proof",
+        "name_ta": "குடும்ப அட்டை / முகவரிச் சான்று",
+        "name_hi": "राशन कार्ड / निवास प्रमाण",
+        "mandatory": true,
+        "accepted_formats": ["Smart Ration Card", "Aadhaar", "Voter ID"],
+        "citation_id": "TN-REV-INC-01",
+        "notes_en": "Citizen Access Number (CAN) linked to Aadhaar/mobile is mandatory on e-Sevai; note agricultural income uses REV-106 rather than REV-103."
+      },
+      {
+        "doc_id": "INC-DOC-SELF-DECL",
+        "name_en": "Signed Self-Declaration of Annual Household Income",
+        "name_ta": "கையொப்பமிட்ட சுய உறுதிமொழிப் படிவம்",
+        "name_hi": "हस्ताक्षरित स्व-घोषणा पत्र",
+        "mandatory": true,
+        "accepted_formats": ["e-Sevai Printed Self-Declaration"],
+        "citation_id": "TN-REV-INC-01"
+      },
+      {
+        "doc_id": "INC-DOC-SALARY-SLIP",
+        "name_en": "Latest Salary Slip / Form-16",
+        "name_ta": "சம்பள ரசீது / படிவம்-16",
+        "name_hi": "वेतन पर्ची / फॉर्म-16",
+        "mandatory": false,
+        "condition": {
+          "kind": "leaf",
+          "rule_id": "INC-DOC-COND-SALARIED",
+          "description": "Required if household has salaried income.",
+          "slot": "is_salaried",
+          "op": "is_true",
+          "citation_id": "TN-REV-INC-01"
+        },
+        "accepted_formats": ["Employer Pay Slip"],
+        "citation_id": "TN-REV-INC-01"
+      },
+      {
+        "doc_id": "INC-DOC-VAO-REPORT",
+        "name_en": "VAO / Revenue Inspector Field Verification",
+        "name_ta": "VAO / வருவாய் ஆய்வாளர் கள ஆய்வு அறிக்கை",
+        "name_hi": "वीएओ / राजस्व निरीक्षक सत्यापन रिपोर्ट",
+        "mandatory": false,
+        "condition": {
+          "kind": "leaf",
+          "rule_id": "INC-DOC-COND-UNORGANIZED",
+          "description": "Used for informal, daily wage, or agricultural households.",
+          "slot": "is_self_employed_or_farmer",
+          "op": "is_true",
+          "citation_id": "TN-REV-INC-01"
+        },
+        "accepted_formats": ["Internal e-Sevai VAO workflow"],
+        "citation_id": "TN-REV-INC-01"
+      }
+    ],
+    "rejection_warnings": [
+      {
+        "warning_id": "INC-VALIDITY-1YR",
+        "severity": "info",
+        "always_warn": true,
+        "message_en": "Tamil Nadu Income Certificates are generally valid for 1 year (365 days) and carry a QR code needed for downstream schemes like TN-DWP.",
+        "message_ta": "தமிழ்நாடு வருமானச் சான்றிதழ் பொதுவாக 1 ஆண்டு வரை செல்லுபடியாகும்.",
+        "message_hi": "तमिलनाडु आय प्रमाण पत्र सामान्यतः 1 वर्ष के लिए वैध होता है।",
+        "remediation_en": "Keep the digitally signed QR PDF safe for attaching to TN-DWP."
+      }
+    ]
+  },
+  "mock_form_schema": {
+    "form_id": "MOCK-TN-INC-01",
+    "title_en": "Draft Application — Tamil Nadu Income Certificate (REV-103)",
+    "title_ta": "மாதிரி விண்ணப்பம் — தமிழ்நாடு வருமானச் சான்றிதழ்",
+    "title_hi": "ड्राफ्ट आवेदन — तमिलनाडु आय प्रमाण पत्र",
+    "draft_watermark": "DRAFT / MOCK APPLICATION — NOT OFFICIALLY SUBMITTED",
+    "fields": [
+      {
+        "field_id": "f_name",
+        "slot_name": "applicant_name",
+        "label_en": "Applicant Name",
+        "label_ta": "விண்ணப்பதாரர் பெயர்",
+        "label_hi": "आवेदक का नाम",
+        "pii_masking": "none",
+        "required": false
+      },
+      {
+        "field_id": "f_district",
+        "slot_name": "district",
+        "label_en": "District",
+        "label_ta": "மாவட்டம்",
+        "label_hi": "जिला",
+        "pii_masking": "none",
+        "required": true
+      },
+      {
+        "field_id": "f_taluk",
+        "slot_name": "taluk",
+        "label_en": "Taluk",
+        "label_ta": "தாலுகா",
+        "label_hi": "तालुका",
+        "pii_masking": "none",
+        "required": true
+      },
+      {
+        "field_id": "f_income",
+        "slot_name": "annual_household_income",
+        "label_en": "Declared Annual Income (INR)",
+        "label_ta": "ஆண்டு வருமானம் (ரூ.)",
+        "label_hi": "वार्षिक आय (रु.)",
+        "pii_masking": "none",
+        "required": true
+      },
+      {
+        "field_id": "f_aadhaar_last4",
+        "slot_name": "aadhaar_last4",
+        "label_en": "Aadhaar Reference (Last 4 Digits Only)",
+        "label_ta": "ஆதார் எண் (கடைசி 4 இலக்கங்கள்)",
+        "label_hi": "आधार संदर्भ (अंतिम 4 अंक)",
+        "pii_masking": "mask_last4",
+        "required": false
+      }
+    ]
+  },
+  "referrals": {
+    "portal_url": "https://www.tnesevai.tn.gov.in/",
+    "portal_name": "Tamil Nadu e-Sevai Portal (REV-103)",
+    "service_center_type": "e-Sevai Centre / CSC",
+    "helpline_numbers": [
+      {
+        "number": "1800-425-1333",
+        "label": "TNeGA e-Sevai Helpdesk",
+        "hours": "Mon-Sat 9:30 AM - 6:00 PM"
+      },
+      {
+        "number": "1100",
+        "label": "Tamil Nadu CM Helpline",
+        "hours": "24x7"
+      }
+    ],
+    "csc_esevai_instructions_en": "Visit your nearest e-Sevai centre with Aadhaar, Ration Card, and passport photo. Register or retrieve your Citizen Access Number (CAN) and apply for REV-103 Income Certificate (govt fee INR 0 + INR 60 e-Sevai service charge; note REV-106 is for Agricultural Income). Typical processing SLA is ~15 working days via VAO, RI, and Tahsildar.",
+    "csc_esevai_instructions_ta": "ஆதார், குடும்ப அட்டை மற்றும் புகைப்படத்துடன் அருகிலுள்ள இ-சேவை மையத்தில் REV-103 வருமானச் சான்றிதழுக்கு விண்ணப்பிக்கவும்.",
+    "csc_esevai_instructions_hi": "आधार, राशन कार्ड और फोटो के साथ नजदीकी ई-सेवाई केंद्र पर REV-103 आय प्रमाण पत्र के लिए आवेदन करें।",
+    "grievance_paths": [
+      {
+        "scenario": "delayed_verification",
+        "authority": "Taluk Tahsildar / VAO",
+        "portal_or_contact": "https://tnedistrict.tn.gov.in/tneda/ or https://www.tnesevai.tn.gov.in/",
+        "instructions_en": "Track your CAN / Application number on tnedistrict.tn.gov.in/tneda/ or tnesevai.tn.gov.in and follow up with your local VAO if pending beyond 15 working days."
+      }
+    ],
+    "escalation_contacts": {
+      "state_helpline": "1100",
+      "esevai_helpdesk": "1800-425-1333"
+    }
+  },
+  "metadata": {
+    "needs_human_spot_check": true,
+    "numeric_thresholds_requiring_spot_check": {
+      "TN-INC-AGE-MIN": {
+        "slot": "applicant_age",
+        "operator": ">=",
+        "value": 18,
+        "unit": "years",
+        "notes": "Direct applicant 18+; minor students apply via parent/guardian CAN — retained for human spot-check.",
+        "needs_human_spot_check": true
+      },
+      "TN-INC-NON-NEGATIVE-INCOME": {
+        "slot": "annual_household_income",
+        "operator": ">=",
+        "value": 0,
+        "unit": "INR/year",
+        "needs_human_spot_check": false
+      },
+      "CERTIFICATE-VALIDITY-DAYS": {
+        "max_age_days": 365,
+        "needs_human_spot_check": false
+      },
+      "ESEVAI-FEE-INR": {
+        "govt_fee_inr": 0,
+        "service_charge_inr": 60,
+        "total_esevai_fee_inr": 60,
+        "processing_sla_working_days": 15,
+        "needs_human_spot_check": false
+      }
+    }
+  }
+}

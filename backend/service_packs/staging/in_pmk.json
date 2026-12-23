@@ -1,0 +1,627 @@
+{
+  "pack_id": "IN-PMK",
+  "version": "1.0.0",
+  "status": "STAGING",
+  "name_en": "Pradhan Mantri Kisan Samman Nidhi (PM-KISAN)",
+  "name_ta": "பிரதம மந்திரி கிசான் சம்மான் நிதி (PM-KISAN)",
+  "name_hi": "प्रधानमंत्री किसान सम्मान निधि (पीएम-किसान)",
+  "description_en": "Central sector income support of INR 6,000 per year in three equal instalments of INR 2,000 to eligible landholding farmer families.",
+  "jurisdiction": "India (Central)",
+  "last_verified_at": "2026-12-17T05:35:55.472736Z",
+  "official_sources": [
+    {
+      "citation_id": "IN-PMK-SRC-01",
+      "title": "Pradhan Mantri Kisan Samman Nidhi (PM-KISAN) — Eligibility Criteria",
+      "url": "https://pmkisan.gov.in/#eligibility-criteria-1",
+      "issued_date": "2026-12-17",
+      "document_type": "portal",
+      "excerpt": "All landholding farmer families in India having cultivable landholding in their names are eligible under PM-KISAN for INR 6,000 per year (3 instalments of INR 2,000). Cultivable land must be greater than 0 hectares.",
+      "needs_human_spot_check": true
+    },
+    {
+      "citation_id": "IN-PMK-SRC-02",
+      "title": "Pradhan Mantri Kisan Samman Nidhi (PM-KISAN) — Exclusion Categories",
+      "url": "https://pmkisan.gov.in/#exclusion-categories-2",
+      "issued_date": "2026-12-17",
+      "document_type": "portal",
+      "excerpt": "Institutional landholders, farmer families who paid Income Tax in the last assessment year, serving or retired government officers, constitutional post holders, registered professionals, and retired pensioners receiving monthly pension of Rs. 10,000 or more are excluded. Tenant farmers without owner",
+      "needs_human_spot_check": true
+    },
+    {
+      "citation_id": "IN-PMK-SRC-03",
+      "title": "Pradhan Mantri Kisan Samman Nidhi (PM-KISAN) — Required Documents & DBT",
+      "url": "https://pmkisan.gov.in/#required-documents-dbt-3",
+      "issued_date": "2026-12-17",
+      "document_type": "portal",
+      "excerpt": "Aadhaar Card with mandatory e-KYC, Land ownership records (Patta/Chitta/Khatauni), and Aadhaar-seeded NPCI DBT bank passbook with matching name.",
+      "needs_human_spot_check": true
+    }
+  ],
+  "hotwords": [
+    "PM-KISAN",
+    "pm kisan",
+    "kisan samman",
+    "farmer pension",
+    "vivasayi",
+    "kisan",
+    "patta",
+    "chitta",
+    "adangal",
+    "khatauni",
+    "khasra",
+    "landholding",
+    "cultivable land",
+    "e-KYC",
+    "aadhaar",
+    "NPCI",
+    "DBT",
+    "CSC",
+    "e-Sevai",
+    "VAO",
+    "tehsildar",
+    "income tax",
+    "tenant farmer",
+    "155261",
+    "1800115526"
+  ],
+  "slots": [
+    {
+      "name": "owns_cultivable_land",
+      "type": "bool",
+      "description": "Whether the applicant's family holds cultivable land in revenue records.",
+      "unit": null,
+      "unit_normalization": null,
+      "required": true,
+      "high_stakes": false,
+      "shared_across_packs": false,
+      "min_value": null,
+      "max_value": null,
+      "allowed_values": null,
+      "question_templates": {
+        "en": "Does the applicant's family own cultivable agricultural land in official land records?",
+        "ta": "விண்ணப்பதாரரின் குடும்பத்திற்கு விவசாய நிலம் (பட்டா/சிட்டா) சொந்தமாக உள்ளதா?",
+        "tanglish": "Unga family peru-la patta / chitta-oda vivasaya nilam irukka?",
+        "hi": "क्या आवेदक के परिवार के नाम पर कृषि भूमि (खतौनी/पट्टा) दर्ज है?",
+        "hinglish": "Kya aapke parivaar ke naam par kheti ki zameen (khatauni/patta) hai?"
+      },
+      "metadata": {}
+    },
+    {
+      "name": "cultivable_land_hectares",
+      "type": "float",
+      "description": "Owned cultivable land area normalized to hectares.",
+      "unit": "hectares",
+      "unit_normalization": {
+        "canonical_unit": "hectares",
+        "multipliers": {
+          "hectare": 1.0,
+          "hectares": 1.0,
+          "ha": 1.0,
+          "acre": 0.4047,
+          "acres": 0.4047
+        },
+        "needs_human_spot_check": false
+      },
+      "required": true,
+      "high_stakes": true,
+      "shared_across_packs": false,
+      "min_value": 0.0,
+      "max_value": null,
+      "allowed_values": null,
+      "question_templates": {
+        "en": "How much cultivable land does the family own (in acres or hectares)?",
+        "ta": "குடும்பத்திற்கு எத்தனை ஏக்கர் அல்லது ஹெக்டேர் விவசாய நிலம் உள்ளது?",
+        "tanglish": "Eththanai acre illai hectare nilam irukku?",
+        "hi": "परिवार के पास कुल कितनी एकड़ या हेक्टेयर कृषि भूमि है?",
+        "hinglish": "Kitne acre ya hectare zameen hai?"
+      },
+      "metadata": {
+        "needs_human_spot_check": true
+      }
+    },
+    {
+      "name": "residency_country",
+      "type": "string",
+      "description": "Country of residence/citizenship.",
+      "unit": null,
+      "unit_normalization": null,
+      "required": true,
+      "high_stakes": false,
+      "shared_across_packs": false,
+      "min_value": null,
+      "max_value": null,
+      "allowed_values": null,
+      "question_templates": {
+        "en": "Is the farmer an Indian citizen residing in India?",
+        "ta": "விண்ணப்பதாரர் இந்தியக் குடிமகனா?",
+        "tanglish": "Applicant Indian citizen-a?",
+        "hi": "क्या आवेदक भारतीय नागरिक हैं?",
+        "hinglish": "Kya applicant Indian citizen hain?"
+      },
+      "metadata": {}
+    },
+    {
+      "name": "district",
+      "type": "string",
+      "description": "District where agricultural land is registered.",
+      "unit": null,
+      "unit_normalization": null,
+      "required": true,
+      "high_stakes": true,
+      "shared_across_packs": true,
+      "min_value": null,
+      "max_value": null,
+      "allowed_values": null,
+      "question_templates": {
+        "en": "Which district is the agricultural land located in?",
+        "ta": "விவசாய நிலம் எந்த மாவட்டத்தில் உள்ளது?",
+        "tanglish": "Nilam endha district-la irukku?",
+        "hi": "कृषि भूमि किस जिले में स्थित है?",
+        "hinglish": "Zameen kis district mein hai?"
+      },
+      "metadata": {}
+    },
+    {
+      "name": "is_institutional_landholder",
+      "type": "bool",
+      "description": "Exclusion: whether land is held by an institution rather than a farmer family.",
+      "unit": null,
+      "unit_normalization": null,
+      "required": true,
+      "high_stakes": false,
+      "shared_across_packs": false,
+      "min_value": null,
+      "max_value": null,
+      "allowed_values": null,
+      "question_templates": {
+        "en": "Is this land owned by an institution or trust rather than a family?",
+        "ta": "இந்த நிலம் தனிநபர் குடும்பத்திற்குப் பதிலாக நிறுவனத்தின் பெயரில் உள்ளதா?",
+        "tanglish": "Indha nilam institution illai trust peru-la irukka?",
+        "hi": "क्या यह भूमि किसी संस्था या ट्रस्ट के नाम पर है?",
+        "hinglish": "Kya yeh zameen kisi sanstha ya trust ke naam hai?"
+      },
+      "metadata": {}
+    },
+    {
+      "name": "paid_income_tax_last_year",
+      "type": "bool",
+      "description": "Exclusion: whether any family member paid Income Tax in the last assessment year.",
+      "unit": null,
+      "unit_normalization": null,
+      "required": true,
+      "high_stakes": false,
+      "shared_across_packs": false,
+      "min_value": null,
+      "max_value": null,
+      "allowed_values": null,
+      "question_templates": {
+        "en": "Did any member of the farmer family pay Income Tax in the last assessment year?",
+        "ta": "குடும்பத்தில் யாராவது கடந்த ஆண்டில் வருமான வரி (Income Tax) செலுத்தினார்களா?",
+        "tanglish": "Family-la yaaraavadhu last year income tax kattirukkeengala?",
+        "hi": "क्या परिवार के किसी सदस्य ने पिछले वर्ष आयकर (Income Tax) भरा है?",
+        "hinglish": "Kya ghar mein kisi ne pichle saal income tax bhara hai?"
+      },
+      "metadata": {}
+    },
+    {
+      "name": "is_govt_employee_or_high_pensioner",
+      "type": "bool",
+      "description": "Exclusion: serving/retired govt officer, MP/MLA/minister, professional, or pension >= INR 10,000/month.",
+      "unit": null,
+      "unit_normalization": null,
+      "required": true,
+      "high_stakes": false,
+      "shared_across_packs": false,
+      "min_value": null,
+      "max_value": null,
+      "allowed_values": null,
+      "question_templates": {
+        "en": "Is any family member a serving/retired government officer, constitutional post holder, registered professional, or pensioner receiving INR 10,000+/month?",
+        "ta": "குடும்பத்தில் அரசு அதிகாரி, மக்கள் பிரதிநிதி, அல்லது ரூ.10,000-க்கு மேல் ஓய்வூதியம் பெறுபவர் உள்ளாரா?",
+        "tanglish": "Family-la govt officer, doctor/lawyer, illai 10,000 mela pension vaanguravanga irukkangala?",
+        "hi": "क्या परिवार में कोई सरकारी अधिकारी, जनप्रतिनिधि, या 10,000 रुपये से अधिक पेंशन पाने वाले सदस्य हैं?",
+        "hinglish": "Kya ghar mein koi govt officer, professional, ya 10,000+ monthly pensioner hai?"
+      },
+      "metadata": {
+        "needs_human_spot_check": true,
+        "monthly_pension_exclusion_inr": 10000
+      }
+    },
+    {
+      "name": "ekyc_completed",
+      "type": "bool",
+      "description": "Whether Aadhaar e-KYC is completed.",
+      "unit": null,
+      "unit_normalization": null,
+      "required": false,
+      "high_stakes": false,
+      "shared_across_packs": false,
+      "min_value": null,
+      "max_value": null,
+      "allowed_values": null,
+      "question_templates": {
+        "en": "Have you completed Aadhaar e-KYC for PM-KISAN?",
+        "ta": "PM-KISAN ஆதார் e-KYC முடித்துவிட்டீர்களா?",
+        "tanglish": "PM-KISAN Aadhaar e-KYC mudichitteengala?",
+        "hi": "क्या आपका पीएम-किसान आधार ई-केवाईसी पूरा हो गया है?",
+        "hinglish": "Kya PM-KISAN ka Aadhaar e-KYC ho gaya hai?"
+      },
+      "metadata": {}
+    },
+    {
+      "name": "aadhaar_bank_name_match",
+      "type": "bool",
+      "description": "Whether Aadhaar and bank account names match identically.",
+      "unit": null,
+      "unit_normalization": null,
+      "required": false,
+      "high_stakes": false,
+      "shared_across_packs": false,
+      "min_value": null,
+      "max_value": null,
+      "allowed_values": null,
+      "question_templates": {
+        "en": "Does your name match identically on Aadhaar and your bank passbook?",
+        "ta": "ஆதார் மற்றும் வங்கி பாஸ்புக்கில் பெயர் ஒரே மாதிரியாக உள்ளதா?",
+        "tanglish": "Aadhaar-layum bank passbook-layum name ore maadhiri irukka?",
+        "hi": "क्या आधार और बैंक पासबुक में नाम समान है?",
+        "hinglish": "Kya Aadhaar aur bank passbook mein naam same hai?"
+      },
+      "metadata": {}
+    },
+    {
+      "name": "npci_dbt_seeded",
+      "type": "bool",
+      "description": "Whether the bank account is NPCI Aadhaar-seeded for DBT.",
+      "unit": null,
+      "unit_normalization": null,
+      "required": false,
+      "high_stakes": false,
+      "shared_across_packs": false,
+      "min_value": null,
+      "max_value": null,
+      "allowed_values": null,
+      "question_templates": {
+        "en": "Is your bank account NPCI-DBT seeded with Aadhaar?",
+        "ta": "வங்கிக் கணக்கு NPCI-DBT உடன் இணைக்கப்பட்டுள்ளதா?",
+        "tanglish": "Bank account NPCI DBT seed aagirukka?",
+        "hi": "क्या आपका बैंक खाता NPCI-DBT से सीडेड है?",
+        "hinglish": "Kya bank account NPCI-DBT seeded hai?"
+      },
+      "metadata": {}
+    },
+    {
+      "name": "applicant_name",
+      "type": "string",
+      "description": "Farmer name as per Aadhaar and land records.",
+      "unit": null,
+      "unit_normalization": null,
+      "required": false,
+      "high_stakes": false,
+      "shared_across_packs": false,
+      "min_value": null,
+      "max_value": null,
+      "allowed_values": null,
+      "question_templates": {
+        "en": "What is the farmer's name as per Aadhaar?",
+        "ta": "ஆதார் அட்டையின்படி பெயர் என்ன?",
+        "tanglish": "Aadhaar-la irukkara name enna?",
+        "hi": "आधार के अनुसार किसान का नाम क्या है?",
+        "hinglish": "Aadhaar ke hisaab se naam kya hai?"
+      },
+      "metadata": {}
+    },
+    {
+      "name": "aadhaar_last4",
+      "type": "string",
+      "description": "Last 4 digits of Aadhaar.",
+      "unit": null,
+      "unit_normalization": null,
+      "required": false,
+      "high_stakes": false,
+      "shared_across_packs": false,
+      "min_value": null,
+      "max_value": null,
+      "allowed_values": null,
+      "question_templates": {
+        "en": "Share only the last 4 digits of Aadhaar for the draft form.",
+        "ta": "ஆதாரின் கடைசி 4 இலக்கங்களை மட்டும் பகிரவும்.",
+        "tanglish": "Aadhaar last 4 digits mattum sollunga.",
+        "hi": "ड्राफ्ट के लिए आधार के अंतिम 4 अंक बताएं।",
+        "hinglish": "Draft ke liye Aadhaar ke last 4 digits batayein."
+      },
+      "metadata": {}
+    }
+  ],
+  "eligibility_rules": {
+    "inclusion": {
+      "kind": "group",
+      "rule_id": "IN-PMK-INCLUSION-ROOT",
+      "description": "Mandatory PM-KISAN farmer family criteria.",
+      "op": "all",
+      "children": [
+        {
+          "kind": "leaf",
+          "rule_id": "IN-PMK-LAND-OWNERSHIP",
+          "description": "Applicant family must own cultivable land (tenant farmers without ownership records are excluded).",
+          "slot": "owns_cultivable_land",
+          "op": "is_true",
+          "value": null,
+          "citation_id": "IN-PMK-SRC-01",
+          "is_exclusion": false,
+          "metadata": {}
+        },
+        {
+          "kind": "leaf",
+          "rule_id": "IN-PMK-LAND-POSITIVE",
+          "description": "Owned cultivable land must be greater than 0 hectares.",
+          "slot": "cultivable_land_hectares",
+          "op": "gt",
+          "value": 0.0,
+          "citation_id": "IN-PMK-SRC-01",
+          "is_exclusion": false,
+          "metadata": {
+            "needs_human_spot_check": true,
+            "threshold_value": 0.0,
+            "threshold_unit": "hectares"
+          }
+        },
+        {
+          "kind": "leaf",
+          "rule_id": "IN-PMK-RESIDENCY-IN",
+          "description": "Applicant must reside in India.",
+          "slot": "residency_country",
+          "op": "in",
+          "value": [
+            "India",
+            "IN"
+          ],
+          "citation_id": "IN-PMK-SRC-01",
+          "is_exclusion": false,
+          "metadata": {}
+        }
+      ],
+      "is_exclusion": false
+    },
+    "exclusions": [
+      {
+        "kind": "leaf",
+        "rule_id": "IN-PMK-EXCL-INSTITUTIONAL",
+        "description": "Institutional landholders are excluded.",
+        "slot": "is_institutional_landholder",
+        "op": "is_true",
+        "value": null,
+        "citation_id": "IN-PMK-SRC-02",
+        "is_exclusion": true,
+        "metadata": {}
+      },
+      {
+        "kind": "leaf",
+        "rule_id": "IN-PMK-EXCL-INCOME-TAX",
+        "description": "Income tax payers in last assessment year are excluded.",
+        "slot": "paid_income_tax_last_year",
+        "op": "is_true",
+        "value": null,
+        "citation_id": "IN-PMK-SRC-02",
+        "is_exclusion": true,
+        "metadata": {}
+      },
+      {
+        "kind": "leaf",
+        "rule_id": "IN-PMK-EXCL-GOVT-PENSION",
+        "description": "Government officers, constitutional post holders, professionals, and pensioners (>= INR 10,000/month) are excluded.",
+        "slot": "is_govt_employee_or_high_pensioner",
+        "op": "is_true",
+        "value": null,
+        "citation_id": "IN-PMK-SRC-02",
+        "is_exclusion": true,
+        "metadata": {
+          "needs_human_spot_check": true,
+          "monthly_pension_exclusion_inr": 10000
+        }
+      }
+    ]
+  },
+  "document_graph": {
+    "documents": [
+      {
+        "doc_id": "PMK-DOC-AADHAAR",
+        "name_en": "Aadhaar Card (with mobile linked for e-KYC)",
+        "name_ta": "ஆதார் அட்டை (e-KYC)",
+        "name_hi": "आधार कार्ड (ई-केवाईसी सहित)",
+        "mandatory": true,
+        "condition": null,
+        "prerequisite_pack_id": null,
+        "prerequisite_slot_name": null,
+        "expiry_rule": null,
+        "accepted_formats": [
+          "Original Aadhaar",
+          "e-Aadhaar"
+        ],
+        "citation_id": "IN-PMK-SRC-03",
+        "notes_en": ""
+      },
+      {
+        "doc_id": "PMK-DOC-LAND-RECORD",
+        "name_en": "Land Ownership Record (Patta / Chitta / Khatauni / RoR)",
+        "name_ta": "நில உரிமை ஆவணம் (பட்டா / சிட்டா)",
+        "name_hi": "भूमि स्वामित्व अभिलेख (खतौनी / पट्टा)",
+        "mandatory": true,
+        "condition": null,
+        "prerequisite_pack_id": null,
+        "prerequisite_slot_name": null,
+        "expiry_rule": null,
+        "accepted_formats": [
+          "Digitally Signed Patta/Chitta/Khatauni"
+        ],
+        "citation_id": "IN-PMK-SRC-03",
+        "notes_en": ""
+      },
+      {
+        "doc_id": "PMK-DOC-BANK-DBT",
+        "name_en": "Aadhaar-Seeded Bank Account Passbook",
+        "name_ta": "ஆதார் இணைக்கப்பட்ட வங்கி பாஸ்புக்",
+        "name_hi": "आधार-सीडेड बैंक पासबुक",
+        "mandatory": true,
+        "condition": null,
+        "prerequisite_pack_id": null,
+        "prerequisite_slot_name": null,
+        "expiry_rule": null,
+        "accepted_formats": [
+          "Passbook Front Page"
+        ],
+        "citation_id": "IN-PMK-SRC-03",
+        "notes_en": ""
+      }
+    ],
+    "rejection_warnings": [
+      {
+        "warning_id": "PMK-EKYC-REQUIRED",
+        "severity": "critical",
+        "always_warn": false,
+        "condition": {
+          "kind": "leaf",
+          "rule_id": "PMK-WARN-EKYC",
+          "description": "Check e-KYC completion status.",
+          "slot": "ekyc_completed",
+          "op": "is_false",
+          "value": null,
+          "citation_id": "IN-PMK-SRC-03",
+          "is_exclusion": false,
+          "metadata": {}
+        },
+        "message_en": "e-KYC is mandatory for PM-KISAN instalments; pending e-KYC stalls DBT payouts.",
+        "message_ta": "PM-KISAN தொகை வர e-KYC கட்டாயம்.",
+        "message_hi": "पीएम-किसान किस्त के लिए ई-केवाईसी अनिवार्य है।",
+        "remediation_en": "Complete OTP or biometric e-KYC on pmkisan.gov.in or at a CSC centre."
+      },
+      {
+        "warning_id": "AADHAAR_BANK_NAME_MISMATCH",
+        "severity": "critical",
+        "always_warn": false,
+        "condition": {
+          "kind": "leaf",
+          "rule_id": "PMK-WARN-NAME",
+          "description": "Detect Aadhaar-bank name mismatch.",
+          "slot": "aadhaar_bank_name_match",
+          "op": "is_false",
+          "value": null,
+          "citation_id": "IN-PMK-SRC-03",
+          "is_exclusion": false,
+          "metadata": {}
+        },
+        "message_en": "Name mismatch across Aadhaar, land records, and bank passbook causes DBT failure.",
+        "message_ta": "ஆதார், பட்டா மற்றும் வங்கி பாஸ்புக்கில் பெயர் வேறுபட்டால் பணம் வராது.",
+        "message_hi": "आधार, खतौनी और बैंक पासबुक में नाम अंतर होने पर किस्त रुक जाती है।",
+        "remediation_en": "Use the 'Name Correction as per Aadhaar' option on pmkisan.gov.in or align bank KYC."
+      },
+      {
+        "warning_id": "NPCI_DBT_SEEDING",
+        "severity": "critical",
+        "always_warn": false,
+        "condition": {
+          "kind": "leaf",
+          "rule_id": "PMK-WARN-NPCI",
+          "description": "Detect missing NPCI DBT seeding.",
+          "slot": "npci_dbt_seeded",
+          "op": "is_false",
+          "value": null,
+          "citation_id": "IN-PMK-SRC-03",
+          "is_exclusion": false,
+          "metadata": {}
+        },
+        "message_en": "Bank account is not NPCI-seeded; PM-KISAN transfers require Aadhaar-based NPCI DBT.",
+        "message_ta": "வங்கிக் கணக்கு NPCI-DBT உடன் இணைக்கப்படவில்லை.",
+        "message_hi": "बैंक खाता NPCI-DBT से लिंक नहीं है।",
+        "remediation_en": "Request Aadhaar/NPCI DBT mapping at your bank branch."
+      }
+    ]
+  },
+  "mock_form_schema": {
+    "form_id": "MOCK-IN-PMK-01",
+    "title_en": "Draft Application — PM-KISAN Samman Nidhi",
+    "title_ta": "மாதிரி விண்ணப்பம் — PM-KISAN",
+    "title_hi": "ड्राफ्ट आवेदन — पीएम-किसान",
+    "draft_watermark": "DRAFT / MOCK APPLICATION — NOT OFFICIALLY SUBMITTED",
+    "fields": [
+      {
+        "field_id": "f_name",
+        "slot_name": "applicant_name",
+        "label_en": "Farmer Name",
+        "label_ta": "விவசாயி பெயர்",
+        "label_hi": "किसान का नाम",
+        "pii_masking": "none",
+        "required": true
+      },
+      {
+        "field_id": "f_district",
+        "slot_name": "district",
+        "label_en": "District",
+        "label_ta": "மாவட்டம்",
+        "label_hi": "जिला",
+        "pii_masking": "none",
+        "required": true
+      },
+      {
+        "field_id": "f_land",
+        "slot_name": "cultivable_land_hectares",
+        "label_en": "Cultivable Land (Hectares)",
+        "label_ta": "விவசாய நிலம் (ஹெக்டேர்)",
+        "label_hi": "कृषि भूमि (हेक्टेयर)",
+        "pii_masking": "none",
+        "required": true
+      },
+      {
+        "field_id": "f_aadhaar",
+        "slot_name": "aadhaar_last4",
+        "label_en": "Aadhaar Reference (Last 4 Digits)",
+        "label_ta": "ஆதார் (கடைசி 4 இலக்கங்கள்)",
+        "label_hi": "आधार (अंतिम 4 अंक)",
+        "pii_masking": "mask_last4",
+        "required": false
+      }
+    ]
+  },
+  "referrals": {
+    "portal_url": "https://pmkisan.gov.in/",
+    "portal_name": "PM-KISAN Official Portal",
+    "service_center_type": "CSC / State Agriculture Nodal Officer",
+    "helpline_numbers": [
+      {
+        "number": "155261",
+        "label": "PM-KISAN Helpline",
+        "hours": "24x7 / Working hours"
+      },
+      {
+        "number": "1800-11-5526",
+        "label": "PM-KISAN Toll-Free",
+        "hours": "Working hours"
+      }
+    ],
+    "csc_esevai_instructions_en": "Carry Aadhaar, updated Patta/Chitta/Khatauni land records, and NPCI-seeded bank passbook to your nearest CSC or State Agriculture Office for New Farmer Registration and e-KYC.",
+    "csc_esevai_instructions_ta": "ஆதார், பட்டா/சிட்டா மற்றும் NPCI வங்கி பாஸ்புக்குடன் அருகிலுள்ள CSC மையத்திற்குச் செல்லவும்.",
+    "csc_esevai_instructions_hi": "आधार, खतौनी/पट्टा और एनपीसीआई बैंक पासबुक लेकर नजदीकी सीएससी केंद्र पर जाएं।",
+    "grievance_paths": [
+      {
+        "scenario": "stopped_or_rejected_instalment",
+        "authority": "District Agriculture Officer / PM-KISAN Helpdesk",
+        "portal_or_contact": "https://pmkisan.gov.in/Grievance.aspx or 155261",
+        "instructions_en": "Check 'Know Your Status' on pmkisan.gov.in for Land Seeding / e-KYC / Aadhaar Bank Seeding errors before raising a grievance."
+      }
+    ],
+    "escalation_contacts": {
+      "pmkisan_helpline": "155261",
+      "toll_free": "1800115526"
+    }
+  },
+  "metadata": {
+    "source_content_hash": "4e18e94610727dca5b67bb6a63cdfe9506ef8fb90aa404831b6ddf0bc1edbb84",
+    "needs_human_spot_check": true,
+    "numeric_thresholds_requiring_spot_check": {
+      "annual_benefit_inr": 6000,
+      "instalment_inr": 2000,
+      "monthly_pension_exclusion_inr": 10000,
+      "needs_human_spot_check": true
+    }
+  }
+}
