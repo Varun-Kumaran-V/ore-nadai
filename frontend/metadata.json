@@ -1,0 +1,6 @@
+{
+  "name": "VaaniSeva",
+  "description": "Voice-First Indian Public-Service Navigator — from unstructured spoken need in Tamil, Tanglish, Hindi, and Hinglish to verified eligibility, personalized checklists, and draft applications.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
