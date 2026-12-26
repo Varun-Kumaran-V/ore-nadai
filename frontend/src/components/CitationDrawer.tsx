@@ -2,13 +2,13 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { BookOpen, X } from 'lucide-react';
 import type { PackDetail } from '../types/contract';
-import { VaaniClient } from '../services/vaaniClient';
+import { VoiceClient } from '../services/voiceClient';
 
 interface CitationDrawerProps {
   open: boolean;
   citationId: string | null;
   activePackId: string | null;
-  client: VaaniClient;
+  client: VoiceClient;
   onClose: () => void;
 }
 
@@ -21,17 +21,32 @@ export function CitationDrawer({
 }: CitationDrawerProps) {
   const [pack, setPack] = useState<PackDetail | null>(null);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!open || !activePackId) return;
+    if (!open || !activePackId) {
+      setPack(null);
+      setError(null);
+      return;
+    }
     let active = true;
     setLoading(true);
-    client.fetchPackDetail(activePackId).then((data) => {
-      if (active) {
-        setPack(data);
-        setLoading(false);
-      }
-    });
+    setError(null);
+    client
+      .fetchPackDetail(activePackId)
+      .then((data) => {
+        if (active) {
+          setPack(data);
+          setLoading(false);
+        }
+      })
+      .catch((err) => {
+        if (active) {
+          setPack(null);
+          setError(err instanceof Error ? err.message : 'Unable to reach backend for citation details.');
+          setLoading(false);
+        }
+      });
     return () => {
       active = false;
     };
@@ -78,6 +93,10 @@ export function CitationDrawer({
 
             {loading ? (
               <div className="py-12 text-xs text-[#9A9892]">Loading verified service pack clauses…</div>
+            ) : error ? (
+              <div className="py-12 text-xs text-[#EF4444]">
+                Failed to load citation from backend ({error}).
+              </div>
             ) : !pack ? (
               <div className="py-12 text-xs text-[#9A9892]">
                 No active service pack selected yet.

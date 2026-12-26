@@ -7,8 +7,10 @@ import {
   ChevronLeft,
   ChevronRight,
   Keyboard,
+  Languages,
   Phone,
   Printer,
+  RotateCcw,
   Send,
   ShieldCheck,
   Sun,
@@ -17,9 +19,9 @@ import {
 } from 'lucide-react';
 import type {
   AssistantResponsePayload,
+  ConnectionStatus,
   DocPlan,
   FSMState,
-  LanguageCode,
   MockForm,
   SlotRecord,
 } from '../types/contract';
@@ -30,23 +32,27 @@ import {
   encodeWavPcm16,
   mergeFloat32Chunks,
 } from '../utils/audio';
+import { PhotoButton } from './PhotoButton';
+import { replyLang, SupportCaseCard } from './SupportCaseCard';
 import { VoiceOrb, type OrbMode } from './VoiceOrb';
 
 interface CitizenVoiceViewProps {
   fsmState: FSMState;
-  language: LanguageCode;
+  connectionStatus: ConnectionStatus;
   lowLiteracyMode: boolean;
   sunlightMode: boolean;
   onToggleSunlight: () => void;
-  onSetPreferences: (lang: LanguageCode, lowLiteracy: boolean) => void;
+  onSetSlowAudio: (lowLiteracy: boolean) => void;
   onSendText: (text: string) => void;
   onSendAudioChunk: (audioBase64: string) => void;
+  onSendPhoto: (file: File) => Promise<void>;
   onUpdateSlot: (
     slots: Record<string, { value: string | number | boolean; unit?: string | null }>
   ) => void;
   onCancelTts: () => void;
   onOpenCitation: (citationId: string) => void;
   onResumeFromTrust: () => void;
+  onNewCall: () => void;
   userTranscript: string | null;
   assistantResponse: AssistantResponsePayload | null;
   slots: Record<string, SlotRecord>;
@@ -57,15 +63,14 @@ interface CitizenVoiceViewProps {
   ttsCancelledSignal: number;
 }
 
-const LANGUAGES: Array<{ code: LanguageCode; label: string }> = [
-  { code: 'ta', label: 'தமிழ்' },
-  { code: 'tanglish', label: 'Tanglish' },
-  { code: 'hi', label: 'हिन्दी' },
-  { code: 'hinglish', label: 'Hinglish' },
-  { code: 'en', label: 'EN' },
-];
-
-const PROGRESS_STEPS = ['Need', 'Details', 'Confirm', 'Checklist', 'Draft'];
+const PROGRESS_STEPS = ['Problem', 'Questions', 'Confirm', 'Answer'];
+const SUPPORT_ANSWERS = {
+  ta: { yes: 'ஆமா, சரி', no: 'இல்ல, தப்பா இருக்கு' },
+  hi: { yes: 'हाँ, सही है', no: 'नहीं, ग़लत है' },
+  en: { yes: 'Yes, correct', no: 'No, something is wrong' },
+};
+// Live search and speech can take a few seconds. After this the orb is free again.
+const LONGEST_WAIT_MS = 30000;
 
 function getStepIndex(state: FSMState): number {
   switch (state) {
@@ -80,10 +85,9 @@ function getStepIndex(state: FSMState): number {
       return 2;
     case 'DOC_CHECK':
     case 'PREREQUISITE_PLAN':
-      return 3;
     case 'MOCK_FORM_OR_REFERRAL':
     case 'COMPLETE':
-      return 4;
+      return 3;
     default:
       return 2;
   }
@@ -91,17 +95,19 @@ function getStepIndex(state: FSMState): number {
 
 export function CitizenVoiceView({
   fsmState,
-  language,
+  connectionStatus,
   lowLiteracyMode,
   sunlightMode,
   onToggleSunlight,
-  onSetPreferences,
+  onSetSlowAudio,
   onSendText,
   onSendAudioChunk,
+  onSendPhoto,
   onUpdateSlot,
   onCancelTts,
   onOpenCitation,
   onResumeFromTrust,
+  onNewCall,
   userTranscript,
   assistantResponse,
   slots,
@@ -142,6 +148,34 @@ export function CitizenVoiceView({
   useEffect(() => {
     setChunkIdx(0);
   }, [assistantResponse?.audio_chunks_plan]);
+
+  // The reply has arrived, so stop showing "Checking…"
+  useEffect(() => {
+    setOrbMode((mode) => (mode === 'processing' ? 'idle' : mode));
+  }, [assistantResponse]);
+
+  const waitForReply = () => {
+    setOrbMode('processing');
+    window.setTimeout(() => {
+      setOrbMode((mode) => (mode === 'processing' ? 'idle' : mode));
+    }, LONGEST_WAIT_MS);
+  };
+
+  const sendPhoto = async (file: File) => {
+    if (connectionStatus === 'offline') {
+      setMicError('Backend offline — start uvicorn on :8000 and click Retry above.');
+      return;
+    }
+    if (orbMode === 'speaking') stopPlayback(true);
+    setMicError(null);
+    waitForReply();
+    try {
+      await onSendPhoto(file);
+    } catch {
+      setOrbMode('idle');
+      setMicError('That file could not be opened as a photo. Try another one.');
+    }
+  };
 
   const stopPlayback = (notifyServer: boolean) => {
     if (activeAudioSourceRef.current) {
@@ -227,15 +261,11 @@ export function CitizenVoiceView({
     const merged = mergeFloat32Chunks(chunksRef.current);
     chunksRef.current = [];
     setMicVolume(0);
-    setOrbMode('processing');
+    waitForReply();
 
     const wavBuffer = encodeWavPcm16(merged, sampleRate);
     const b64 = arrayBufferToBase64(wavBuffer);
     onSendAudioChunk(b64);
-
-    window.setTimeout(() => {
-      setOrbMode((m) => (m === 'processing' ? 'idle' : m));
-    }, 650);
   };
 
   const startRecording = async () => {
@@ -280,13 +310,17 @@ export function CitizenVoiceView({
       processor.connect(ctx.destination);
       setOrbMode('listening');
     } catch {
-      setMicError('Microphone permission declined. Type below or tap a voice sample.');
+      setMicError('Microphone permission declined. Use the keyboard input below.');
       setKeyboardOpen(true);
       setOrbMode('idle');
     }
   };
 
   const handleOrbClick = () => {
+    if (connectionStatus === 'offline') {
+      setMicError('Backend offline — start uvicorn on :8000 and click Retry above.');
+      return;
+    }
     if (orbMode === 'speaking') {
       // Instant <=300ms barge-in
       stopPlayback(true);
@@ -301,9 +335,14 @@ export function CitizenVoiceView({
 
   const handleSendTextSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (connectionStatus === 'offline') {
+      setMicError('Backend offline — start uvicorn on :8000 and click Retry above.');
+      return;
+    }
     const trimmed = textDraft.trim();
     if (!trimmed) return;
     if (orbMode === 'speaking') stopPlayback(true);
+    waitForReply();
     onSendText(trimmed);
     setTextDraft('');
   };
@@ -343,7 +382,10 @@ export function CitizenVoiceView({
   };
 
   const activeStep = getStepIndex(fsmState);
-  const slotList = Object.values(slots);
+  const slotList = Object.values(slots).filter((slot) => slot.name !== 'is_proxy_caller');
+  const supportCase = assistantResponse?.support_case;
+  const confirmsSupport = assistantResponse?.response_intent === 'support_confirm';
+  const supportAnswers = SUPPORT_ANSWERS[replyLang(assistantResponse?.language)];
   const activeChunks = assistantResponse?.audio_chunks_plan ?? [];
 
   // Theme tokens supporting optional Sunlight High-Contrast Mode
@@ -360,13 +402,16 @@ export function CitizenVoiceView({
     : 'bg-[#E8622C] hover:bg-[#F2723E] text-[#09090B]';
   const accentText = sunlightMode ? 'text-[#D44E1A]' : 'text-[#F49342]';
 
-  const statusLabel =
-    orbMode === 'listening'
+  const isOffline = connectionStatus === 'offline';
+
+  const statusLabel = isOffline
+    ? 'Backend offline — start uvicorn on :8000'
+    : orbMode === 'listening'
       ? 'Listening — tap Orb to send'
       : orbMode === 'speaking'
         ? 'Speaking — tap Orb to interrupt'
         : orbMode === 'processing'
-          ? 'Checking rules…'
+          ? 'Checking…'
           : 'Tap the Orb to speak';
 
   return (
@@ -376,36 +421,35 @@ export function CitizenVoiceView({
         <div
           className={`rounded-2xl border px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3 ${cardSurface}`}
         >
-          {/* Language Switcher */}
-          <div className="flex items-center gap-1 flex-wrap" role="group" aria-label="Language">
-            {LANGUAGES.map((l) => {
-              const active = language === l.code;
-              return (
-                <button
-                  key={l.code}
-                  type="button"
-                  onClick={() => onSetPreferences(l.code, lowLiteracyMode)}
-                  className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    active
-                      ? accentBg
-                      : sunlightMode
-                        ? 'text-[#57534E] hover:bg-black/5'
-                        : 'text-[#9A9892] hover:text-[#F5F3EE] hover:bg-white/[0.06]'
-                  }`}
-                >
-                  {l.label}
-                </button>
-              );
-            })}
-          </div>
+          {/* The language is picked from what the caller says, so there is nothing to choose */}
+          <span className="flex items-center gap-2 text-sm font-medium">
+            <Languages className="w-4 h-4 text-[#E8622C]" />
+            தமிழ் · हिन्दी · English
+          </span>
 
           {/* Slow Audio + Sunlight Mode Toggles */}
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                stopPlayback(true);
+                onNewCall();
+              }}
+              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                sunlightMode
+                  ? 'border-black/15 text-[#57534E]'
+                  : 'border-white/10 text-[#9A9892] hover:text-[#F5F3EE]'
+              }`}
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              New Call
+            </button>
+
             <button
               type="button"
               role="switch"
               aria-checked={lowLiteracyMode}
-              onClick={() => onSetPreferences(language, !lowLiteracyMode)}
+              onClick={() => onSetSlowAudio(!lowLiteracyMode)}
               className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 lowLiteracyMode
                   ? 'border-[#E8622C] text-[#E8622C] bg-[#E8622C]/10'
@@ -497,6 +541,16 @@ export function CitizenVoiceView({
             >
               <Keyboard className="w-3.5 h-3.5" />
             </button>
+            <PhotoButton
+              iconOnly
+              label="Send a photo of an SMS, passbook or status page"
+              onPick={sendPhoto}
+              className={`p-1.5 ${
+                sunlightMode
+                  ? 'border-black/15 text-[#57534E] hover:text-[#141413]'
+                  : 'border-white/10 text-[#9A9892] hover:text-[#F5F3EE]'
+              }`}
+            />
           </div>
 
           {micError && <p className="mt-2 text-xs text-[#F59E0B] text-center">{micError}</p>}
@@ -512,14 +566,14 @@ export function CitizenVoiceView({
               >
                 <form onSubmit={handleSendTextSubmit} className="flex items-center gap-2">
                   <label htmlFor="citizen-text-input" className="sr-only">
-                    Type your request in Tamil, Tanglish, Hindi, Hinglish, or English
+                    Type in Tamil, Hindi or English
                   </label>
                   <input
                     id="citizen-text-input"
                     type="text"
                     value={textDraft}
                     onChange={(e) => setTextDraft(e.target.value)}
-                    placeholder="Type in Tamil, Tanglish, Hindi, Hinglish, or English…"
+                    placeholder="தமிழ், हिन्दी, English, எப்படி வேணா type பண்ணுங்க"
                     className={`flex-1 rounded-full border px-4 py-2.5 text-sm focus:outline-none focus:border-[#E8622C] ${
                       sunlightMode
                         ? 'bg-white border-black/15 text-[#141413] placeholder:text-[#78716C]'
@@ -528,45 +582,14 @@ export function CitizenVoiceView({
                   />
                   <button
                     type="submit"
+                    disabled={isOffline}
                     aria-label="Send message"
-                    className={`px-4 py-2.5 rounded-full text-sm font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer ${accentBg}`}
+                    className={`px-4 py-2.5 rounded-full text-sm font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${accentBg}`}
                   >
                     <Send className="w-3.5 h-3.5" />
                     Send
                   </button>
                 </form>
-
-                {/* Subtle 1-line demo shortcuts */}
-                <div className="flex flex-wrap items-center justify-center gap-2 text-[11px]">
-                  <span className={mutedText}>Quick test:</span>
-                  {[
-                    {
-                      label: 'Widow Pension (Tanglish)',
-                      text: 'Enga amma widow pension venum, age 52, Madurai, monthly income 5000',
-                    },
-                    {
-                      label: 'Expired Cert Prereq',
-                      text: 'My mother is a widow aged 45 in Chennai, income 4000 monthly, income certificate expired in 2023',
-                    },
-                    {
-                      label: 'Emergency 181',
-                      text: 'Need police help domestic violence danger',
-                    },
-                  ].map((sample) => (
-                    <button
-                      key={sample.label}
-                      type="button"
-                      onClick={() => onSendText(sample.text)}
-                      className={`px-2.5 py-1 rounded-full border transition-colors cursor-pointer ${
-                        sunlightMode
-                          ? 'border-black/10 text-[#57534E] hover:bg-black/5'
-                          : 'border-white/10 text-[#9A9892] hover:text-[#F5F3EE] hover:bg-white/[0.04]'
-                      }`}
-                    >
-                      {sample.label}
-                    </button>
-                  ))}
-                </div>
               </motion.div>
             )}
           </AnimatePresence>
@@ -578,9 +601,11 @@ export function CitizenVoiceView({
             <div className={`text-xs truncate ${mutedText}`}>You: “{userTranscript}”</div>
           )}
 
-          <p className="text-xl sm:text-[22px] leading-[1.45] font-normal">
+          <p className={`text-xl sm:text-[22px] leading-[1.45] font-normal ${!assistantResponse?.text ? mutedText : ''}`}>
             {assistantResponse?.text ??
-              'Vanakkam! Namaste! Tell me which government service or certificate you need—in Tamil, Tanglish, Hindi, or Hinglish.'}
+              (isOffline
+                ? 'Backend offline — start uvicorn on :8000 and click Retry.'
+                : 'சொல்லுங்க, என்ன ஆச்சு? बताइए, क्या हुआ? Tell me what happened.')}
           </p>
 
           {/* Clickable Citation Pills */}
@@ -672,6 +697,40 @@ export function CitizenVoiceView({
           </div>
         )}
 
+        {/* What the support case needs next, or its reason and fix */}
+        {supportCase && (
+          <SupportCaseCard
+            supportCase={supportCase}
+            language={assistantResponse?.language}
+            theme={{ cardSurface, subSurface, mutedText, accentBg }}
+            onSendPhoto={sendPhoto}
+          />
+        )}
+        {confirmsSupport && (
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                waitForReply();
+                onSendText(supportAnswers.yes);
+              }}
+              className={`px-6 py-3 rounded-full text-base font-medium cursor-pointer ${accentBg}`}
+            >
+              {supportAnswers.yes}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                waitForReply();
+                onSendText(supportAnswers.no);
+              }}
+              className={`px-6 py-3 rounded-full text-base font-medium border cursor-pointer ${cardSurface}`}
+            >
+              {supportAnswers.no}
+            </button>
+          </div>
+        )}
+
         {/* Single Focused State Card */}
         <AnimatePresence mode="wait">
           <motion.div
@@ -686,7 +745,7 @@ export function CitizenVoiceView({
               assistantResponse?.candidates && (
                 <div className={`rounded-2xl border p-5 space-y-3 ${cardSurface}`}>
                   <div className={`text-xs font-medium ${mutedText}`}>
-                    Choose a Service Pack
+                    Or apply for something new
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {assistantResponse.candidates.map((cand) => (
@@ -711,7 +770,7 @@ export function CitizenVoiceView({
               )}
 
             {/* CONFIRM */}
-            {fsmState === 'CONFIRM' && (
+            {fsmState === 'CONFIRM' && !confirmsSupport && (
               <div className={`rounded-2xl border p-6 space-y-4 ${cardSurface}`}>
                 <div className="text-xs font-mono-tabular text-[#F49342]">
                   Confirm High-Stakes Details
@@ -1042,10 +1101,14 @@ export function CitizenVoiceView({
                               'Carry original documents to your nearest e-Sevai / CSC centre.'}
                           </p>
                           <div className="flex flex-wrap gap-4 pt-1 text-[#57534E] font-mono-tabular">
-                            <span>
-                              Fee: ₹{mockForm.operator_handoff_card.estimated_fee_inr ?? 60}
-                            </span>
-                            <span>SLA: {mockForm.operator_handoff_card.sla_days ?? 15} days</span>
+                            {mockForm.operator_handoff_card.estimated_fee_inr !== undefined && (
+                              <span>
+                                Fee: ₹{mockForm.operator_handoff_card.estimated_fee_inr}
+                              </span>
+                            )}
+                            {mockForm.operator_handoff_card.sla_days !== undefined && (
+                              <span>SLA: {mockForm.operator_handoff_card.sla_days} days</span>
+                            )}
                           </div>
                         </div>
 
@@ -1110,7 +1173,7 @@ export function CitizenVoiceView({
                   <li className="flex items-start gap-2">
                     <Check className="w-3.5 h-3.5 text-[#22C55E] mt-0.5 shrink-0" />
                     <span>
-                      VaaniSeva is an unofficial assistant—drafts are never submitted without you.
+                      Ore Nadai is an unofficial assistant—drafts are never submitted without you.
                     </span>
                   </li>
                 </ul>
@@ -1125,7 +1188,7 @@ export function CitizenVoiceView({
             )}
 
             {/* ESCALATE */}
-            {fsmState === 'ESCALATE' && (
+            {fsmState === 'ESCALATE' && assistantResponse?.response_intent !== 'support_hand_over' && (
               <div className={`rounded-2xl border p-6 space-y-4 ${cardSurface}`}>
                 <div className="text-xs font-mono-tabular text-[#F59E0B]">
                   Boundary Referral

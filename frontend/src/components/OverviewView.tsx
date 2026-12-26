@@ -1,6 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useScroll, useTransform } from 'motion/react';
-import type { AppView, LanguageCode } from '../types/contract';
+import type {
+  AdminPacksResponse,
+  AppView,
+  ConnectionStatus,
+  TelemetryResponse,
+} from '../types/contract';
+import type { VoiceClient } from '../services/voiceClient';
 import { VoiceOrb } from './VoiceOrb';
 import { CardSwap } from './CardSwap';
 import { ScrollStack } from './ScrollStack';
@@ -13,30 +19,39 @@ import {
 } from './BklitCharts';
 
 interface OverviewViewProps {
+  client: VoiceClient | null;
+  connectionStatus: ConnectionStatus;
+  refreshNonce: number;
   onNavigate: (view: AppView) => void;
-  onRunVoiceSample: (utterance: string, language: LanguageCode) => void;
+  onRunVoiceSample: (utterance: string) => void;
 }
 
 const WHISPERS = [
   {
     lang: 'Tamil',
-    text: '“என் கணவர் இறந்து இரண்டு மாதம் ஆச்சு, எனக்கு விதவை ஓய்வூதியம் கிடைக்குமா?”',
+    text: '“அம்மாவுக்கு பென்ஷன் ரெண்டு மாசமா வரல, என்ன ஆச்சு?”',
   },
   {
     lang: 'Tanglish',
-    text: '“College scholarship-ku urgent-aa income certificate venum, eppadi apply panradhu?”',
+    text: '“Gas subsidy varala, reason enna-nu theriyala.”',
   },
   {
     lang: 'Hindi',
-    text: '“मेरी किसान किस्त रुकी हुई है, पोर्टल पर लैंड सीडिंग नहीं दिख रहा है।”',
+    text: '“पापा को पीएम किसान की किस्त नहीं आई।”',
   },
   {
     lang: 'Hinglish',
-    text: '“Main apni mummy ke liye old age pension check kar raha hoon, age 63 hai.”',
+    text: '“Mera ration band ho gaya, dukaan wala kuch nahi bata raha.”',
   },
 ];
 
-export function OverviewView({ onNavigate, onRunVoiceSample }: OverviewViewProps) {
+export function OverviewView({
+  client,
+  connectionStatus,
+  refreshNonce,
+  onNavigate,
+  onRunVoiceSample,
+}: OverviewViewProps) {
   const heroRef = useRef<HTMLElement | null>(null);
   const { scrollYProgress } = useScroll({
     target: heroRef,
@@ -46,6 +61,9 @@ export function OverviewView({ onNavigate, onRunVoiceSample }: OverviewViewProps
   const orbScale = useTransform(scrollYProgress, [0, 0.9], [1, 0.72]);
   const orbOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.12]);
   const [whisperIdx, setWhisperIdx] = useState(0);
+  const [telemetry, setTelemetry] = useState<TelemetryResponse | null>(null);
+  const [packs, setPacks] = useState<AdminPacksResponse | null>(null);
+  const [stagingCount, setStagingCount] = useState<number | null>(null);
 
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -53,6 +71,34 @@ export function OverviewView({ onNavigate, onRunVoiceSample }: OverviewViewProps
     }, 4200);
     return () => window.clearInterval(id);
   }, []);
+
+  useEffect(() => {
+    if (!client) return;
+    let active = true;
+
+    Promise.allSettled([
+      client.fetchTelemetry(),
+      client.fetchAdminPacks(),
+      client.fetchStagingPacks(),
+    ]).then(([telRes, pkRes, stgRes]) => {
+      if (!active) return;
+      setTelemetry(telRes.status === 'fulfilled' ? telRes.value : null);
+      setPacks(pkRes.status === 'fulfilled' ? pkRes.value : null);
+      setStagingCount(
+        stgRes.status === 'fulfilled'
+          ? stgRes.value.count
+          : pkRes.status === 'fulfilled'
+            ? pkRes.value.staging.length
+            : null
+      );
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [client, connectionStatus, refreshNonce]);
+
+  const isOffline = connectionStatus === 'offline';
 
   const currentWhisper = WHISPERS[whisperIdx];
 
@@ -98,8 +144,8 @@ export function OverviewView({ onNavigate, onRunVoiceSample }: OverviewViewProps
           </h1>
 
           <p className="mt-5 text-base sm:text-lg text-[#9A9892] max-w-lg mx-auto leading-relaxed">
-            Voice-first navigation in Tamil, Tanglish, Hindi & Hinglish—from unstructured need to
-            verified checklist and draft application.
+            Pension, farmer money, ration or gas subsidy stopped? Say it in Tamil, Hindi or English,
+            mixed any way you like, and get the reason, the fix, and where to go.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center justify-center gap-5">
@@ -151,8 +197,8 @@ export function OverviewView({ onNavigate, onRunVoiceSample }: OverviewViewProps
               Hindi, and English—and often call on behalf of an aging parent.
             </p>
             <p className="text-sm text-[#9A9892] leading-relaxed">
-              VaaniSeva separates proxy callers from applicants and turns messy spoken intent into
-              statutory precision.
+              Ore Nadai means “one trip”. It finds out why the money stopped, so the family goes to the
+              right office once, with the right papers.
             </p>
           </div>
 
@@ -167,7 +213,7 @@ export function OverviewView({ onNavigate, onRunVoiceSample }: OverviewViewProps
         <div className="mb-14 max-w-2xl">
           <div className="text-xs font-mono-tabular text-[#E8622C]">End-to-End Journey</div>
           <h2 className="mt-2 font-display text-4xl sm:text-5xl text-[#F5F3EE] leading-[1.08] tracking-tight">
-            From spoken anxiety to verified readiness.
+            From “it stopped” to one right visit.
           </h2>
         </div>
 
@@ -187,22 +233,30 @@ export function OverviewView({ onNavigate, onRunVoiceSample }: OverviewViewProps
         </div>
 
         <LoopArchitecture />
-        <MagicBento />
+        <MagicBento
+          liveCount={packs ? packs.live.length : null}
+          stagingCount={stagingCount}
+          telemetry={telemetry}
+        />
       </section>
 
-      {/* SLIDE 5 — MEASURED PROOF & UNIT ECONOMICS */}
+      {/* SLIDE 5 — LIVE METRICS & UNIT ECONOMICS */}
       <section className="max-w-6xl mx-auto py-24 sm:py-28 px-6 border-t border-white/[0.06] space-y-12">
         <div className="max-w-2xl">
-          <div className="text-xs font-mono-tabular text-[#E8622C]">Measured Proof</div>
+          <div className="text-xs font-mono-tabular text-[#E8622C]">Live Backend Telemetry</div>
           <h2 className="mt-2 font-display text-4xl sm:text-5xl text-[#F5F3EE] leading-[1.08] tracking-tight">
             Engineered for population scale.
           </h2>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          <RingChartCard />
-          <LatencyBarChartCard />
-          <UnitEconomicsCard onOpenInspector={() => onNavigate('inspector')} />
+          <RingChartCard packs={packs} stagingCount={stagingCount} offline={isOffline} />
+          <LatencyBarChartCard telemetry={telemetry} offline={isOffline} />
+          <UnitEconomicsCard
+            telemetry={telemetry}
+            offline={isOffline}
+            onOpenInspector={() => onNavigate('inspector')}
+          />
         </div>
       </section>
 
@@ -239,8 +293,8 @@ export function OverviewView({ onNavigate, onRunVoiceSample }: OverviewViewProps
           </div>
 
           <p className="mt-16 text-xs text-[#9A9892]">
-            Unofficial citizen preparation assistant. Never guarantees official approval or collects
-            OTPs.
+            Unofficial helper. It never logs in to a government site or asks for an OTP. The office makes
+            the final decision.
           </p>
         </div>
       </section>

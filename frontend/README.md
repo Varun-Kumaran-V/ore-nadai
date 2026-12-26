@@ -1,20 +1,12 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Ore Nadai web app
 
-# Run and deploy your AI Studio app
+React 19, TypeScript, Vite and Tailwind CSS. It records the caller's voice, talks to the server over a WebSocket, and shows the result card and the letter.
 
-This contains everything you need to run your app locally.
+```bash
+npm install
+npm run dev      # http://localhost:5173, expects the server on port 8000
+npm run lint     # type check
+npm run build
+```
 
-View your app in AI Studio: https://ai.studio/apps/6c3c1cb8-b2fb-4d5a-997f-d210dfc8559d
-
-## Run Locally
-
-**Prerequisites:**  Node.js
-
-
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+API keys belong in the `.env` file in the main folder, never here.

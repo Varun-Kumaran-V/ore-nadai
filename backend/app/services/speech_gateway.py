@@ -2,9 +2,11 @@
 
 import asyncio
 import base64
+import contextlib
 import hashlib
 import json
 import math
+import re
 import struct
 import time
 import wave
@@ -17,11 +19,52 @@ import httpx
 import websockets
 
 from app.config import get_settings
+from app.core.language import reply_language
 
 SARVAM_STT_WS_URL = "wss://api.sarvam.ai/speech-to-text/ws"
 SARVAM_STT_REST_URL = "https://api.sarvam.ai/speech-to-text"
 SARVAM_TTS_URL = "https://api.sarvam.ai/text-to-speech"
 DEFAULT_BULBUL_V4_SPEAKER = "simran_enhi_customer"
+_SERVED_LANGUAGES = ("ta-IN", "hi-IN", "en-IN")
+# Bulbul refuses a longer piece of text, so a long reply is spoken in parts.
+TTS_MAX_CHARS = 450
+# A one-word answer goes in one request, because the streaming route sends nothing back for it.
+SHORT_AUDIO_SECONDS = 2.5
+
+
+def _speech_parts(text: str) -> list[str]:
+    """Split `text` at sentence ends into parts that Bulbul accepts."""
+    parts: list[str] = []
+    for sentence in re.split(r"(?<=[.!?।])\s+", text.strip()):
+        while len(sentence) > TTS_MAX_CHARS:
+            cut = sentence.rfind(" ", 0, TTS_MAX_CHARS)
+            cut = cut if cut > 0 else TTS_MAX_CHARS
+            parts.append(sentence[:cut])
+            sentence = sentence[cut:].strip()
+        if parts and len(parts[-1]) + 1 + len(sentence) <= TTS_MAX_CHARS:
+            parts[-1] = f"{parts[-1]} {sentence}"
+        elif sentence:
+            parts.append(sentence)
+    return parts
+
+
+def _join_wavs(clips: list[bytes]) -> bytes:
+    """Join WAV clips of the same format into one."""
+    if len(clips) == 1:
+        return clips[0]
+    joined = BytesIO()
+    with wave.open(joined, "wb") as out:
+        for index, clip in enumerate(clips):
+            with wave.open(BytesIO(clip), "rb") as part:
+                if index == 0:
+                    out.setparams(part.getparams())
+                out.writeframes(part.readframes(part.getnframes()))
+    return joined.getvalue()
+
+
+def _sarvam_code(language: str) -> str:
+    """Return Sarvam's code for one of our language codes, such as 'ta-IN' for 'tanglish'."""
+    return f"{reply_language(language)}-IN"
 
 
 def _build_silent_wav(duration_ms: int = 120, sample_rate: int = 16000) -> bytes:
@@ -179,41 +222,10 @@ class SpeechGateway:
             body = resp.json()
         return str(body.get("transcript", "")), str(body.get("language_code", lang_code))
 
-    async def transcribe(
-        self,
-        audio_bytes: bytes,
-        *,
-        language: str = "tanglish",
-        hotwords: list[str] | None = None,
-        mock_transcript: str | None = None,
-        mock_confidence: float = 0.95,
-    ) -> STTResult:
-        """Transcribe citizen audio via Sarvam Saaras v4 (`codemix` + hotwords) or mock mode."""
-        t0 = time.perf_counter()
-        est_duration = max(0.5, len(audio_bytes) / 32000.0) if audio_bytes else 1.5
-
-        if self.mock_mode:
-            transcript = mock_transcript if mock_transcript is not None else ""
-            if not transcript and audio_bytes:
-                try:
-                    decoded = audio_bytes.decode("utf-8", errors="ignore").strip()
-                    if decoded.isprintable() and len(decoded) > 2:
-                        transcript = decoded
-                except Exception:
-                    transcript = ""
-            elapsed_ms = (time.perf_counter() - t0) * 1000.0
-            return STTResult(
-                transcript=transcript,
-                language=language,
-                confidence=mock_confidence,
-                audio_duration_sec=est_duration,
-                stt_ms=round(elapsed_ms, 2),
-            )
-
-        lang_code = "ta-IN" if language in ("ta", "tanglish") else "hi-IN"
-        if language == "en":
-            lang_code = "en-IN"
-        prompt_terms = ", ".join((hotwords or [])[:50])
+    async def _transcribe_stream(
+        self, audio_bytes: bytes, *, lang_code: str, prompt: str
+    ) -> tuple[str, str, float]:
+        """Transcribe over the streaming route. Return (transcript, language, confidence)."""
         headers = {"Api-Subscription-Key": self.api_key}
         ws_url = (
             f"{SARVAM_STT_WS_URL}?model=saaras:v4&mode=codemix"
@@ -221,7 +233,7 @@ class SpeechGateway:
         )
         config_frame: dict[str, Any] = {
             "type": "config",
-            "prompt": prompt_terms,
+            "prompt": prompt,
             "vad_silence_duration_ms": self.ELDERLY_PAUSE_ENDPOINT_MS,
         }
         audio_chunks = [
@@ -277,7 +289,53 @@ class SpeechGateway:
         except Exception:
             transcript_parts = []
 
-        transcript = " ".join(transcript_parts).strip()
+        return " ".join(transcript_parts).strip(), detected_lang, confidence
+
+    async def transcribe(
+        self,
+        audio_bytes: bytes,
+        *,
+        language: str = "tanglish",
+        hotwords: list[str] | None = None,
+        mock_transcript: str | None = None,
+        mock_confidence: float = 0.95,
+    ) -> STTResult:
+        """Transcribe citizen audio via Sarvam Saaras v4 (`codemix` + hotwords) or mock mode."""
+        t0 = time.perf_counter()
+        est_duration = max(0.5, len(audio_bytes) / 32000.0) if audio_bytes else 1.5
+
+        if self.mock_mode:
+            transcript = mock_transcript if mock_transcript is not None else ""
+            if not transcript and audio_bytes:
+                try:
+                    decoded = audio_bytes.decode("utf-8", errors="ignore").strip()
+                    if decoded.isprintable() and len(decoded) > 2:
+                        transcript = decoded
+                except Exception:
+                    transcript = ""
+            elapsed_ms = (time.perf_counter() - t0) * 1000.0
+            return STTResult(
+                transcript=transcript,
+                language=language,
+                confidence=mock_confidence,
+                audio_duration_sec=est_duration,
+                stt_ms=round(elapsed_ms, 2),
+            )
+
+        # Sarvam works out the language of each turn, so a caller can switch at any time.
+        lang_code = "unknown"
+        prompt_terms = ", ".join((hotwords or [])[:50])
+        transcript, detected_lang, confidence = "", lang_code, 0.92
+        if est_duration <= SHORT_AUDIO_SECONDS:
+            # If this fails, the streaming route below gets its turn.
+            with contextlib.suppress(Exception):
+                transcript, detected_lang = await self._transcribe_rest_fallback(
+                    audio_bytes, lang_code=lang_code, prompt=prompt_terms
+                )
+        if not transcript:
+            transcript, detected_lang, confidence = await self._transcribe_stream(
+                audio_bytes, lang_code=lang_code, prompt=prompt_terms
+            )
         used_acoustic_conf = False
         if not transcript and audio_bytes:
             try:
@@ -288,6 +346,15 @@ class SpeechGateway:
                 transcript = ""
         else:
             used_acoustic_conf = confidence == 0.92
+
+        # A very short reply can be heard as a language we do not serve. Ask once more in the
+        # language the call is already in.
+        if transcript and audio_bytes and detected_lang not in (*_SERVED_LANGUAGES, "unknown"):
+            # If this fails, the first transcript is still the best one we have.
+            with contextlib.suppress(Exception):
+                transcript, detected_lang = await self._transcribe_rest_fallback(
+                    audio_bytes, lang_code=_sarvam_code(language), prompt=prompt_terms
+                )
 
         if transcript and (used_acoustic_conf or confidence == 0.92):
             snr_db = _estimate_pcm16_snr_db(audio_bytes)
@@ -305,6 +372,32 @@ class SpeechGateway:
             audio_duration_sec=est_duration,
             stt_ms=round(elapsed_ms, 2),
         )
+
+    async def _speak(self, text: str, language: str, speaker: str, pace: float) -> bytes:
+        """Turn one short piece of text into a WAV clip. Return b"" if Sarvam does not answer."""
+        payload = {
+            "inputs": [text],
+            "target_language_code": _sarvam_code(language),
+            "speaker": speaker,
+            "model": "bulbul:v4-flash",
+            "pace": pace,
+            "enable_preprocessing": True,
+            "speech_sample_rate": 16000,
+        }
+        headers = {"api-subscription-key": self.api_key, "Content-Type": "application/json"}
+        async with httpx.AsyncClient(
+            timeout=httpx.Timeout(12.0, connect=6.0, read=10.0)
+        ) as client:
+            for attempt in range(3):
+                try:
+                    resp = await client.post(SARVAM_TTS_URL, json=payload, headers=headers)
+                    resp.raise_for_status()
+                    audios = resp.json().get("audios") or [""]
+                    return base64.b64decode(audios[0])
+                except (httpx.HTTPError, ValueError):
+                    if attempt < 2:
+                        await asyncio.sleep(0.3 * (attempt + 1))
+        return b""
 
     async def synthesize(
         self,
@@ -354,46 +447,10 @@ class SpeechGateway:
                 tts_ms=round((time.perf_counter() - t0) * 1000.0, 2),
             )
 
-        target_lang = (
-            "ta-IN"
-            if language in ("ta", "tanglish")
-            else ("en-IN" if language == "en" else "hi-IN")
+        clips = await asyncio.gather(
+            *(self._speak(part, language, active_speaker, pace) for part in _speech_parts(text))
         )
-        payload = {
-            "inputs": [text],
-            "target_language_code": target_lang,
-            "speaker": active_speaker,
-            "model": "bulbul:v4-flash",
-            "pace": pace,
-            "enable_preprocessing": True,
-            "speech_sample_rate": 16000,
-        }
-        headers = {
-            "api-subscription-key": self.api_key,
-            "Content-Type": "application/json",
-        }
-        data: dict[str, Any] = {}
-        try:
-            async with httpx.AsyncClient(
-                timeout=httpx.Timeout(12.0, connect=6.0, read=10.0)
-            ) as client:
-                for attempt in range(2):
-                    try:
-                        resp = await client.post(
-                            SARVAM_TTS_URL, json=payload, headers=headers
-                        )
-                        resp.raise_for_status()
-                        data = resp.json()
-                        break
-                    except httpx.HTTPError:
-                        if attempt == 0:
-                            await asyncio.sleep(0.3)
-                            continue
-                        data = {}
-        except Exception:
-            data = {}
-
-        if not data:
+        if not clips or not all(clips):
             return TTSResult(
                 audio_bytes=_build_silent_wav(),
                 language=language,
@@ -411,9 +468,8 @@ class SpeechGateway:
                 tts_ms=round((time.perf_counter() - t0) * 1000.0, 2),
             )
 
-        audios = data.get("audios", [])
-        audio_bytes = base64.b64decode(audios[0]) if audios else b""
-        if use_cache and audio_bytes:
+        audio_bytes = _join_wavs(clips)
+        if use_cache:
             cache_file.write_bytes(audio_bytes)
 
         return TTSResult(

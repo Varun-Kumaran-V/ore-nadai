@@ -9,7 +9,7 @@ from app.services import llm_router, mock_form, speech_gateway
 
 def test_scaffold_imports_and_app() -> None:
     """Verify all backend modules import cleanly and FastAPI app initializes."""
-    assert app.title == "Public-Service Navigator API"
+    assert app.title == "Ore Nadai API"
     assert len(session.FSMState) == 13
     assert service_pack.PackStatus.LIVE == "LIVE"
     assert protocol.WSEventType.AUDIO_CHUNK == "audio_chunk"

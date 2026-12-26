@@ -1,0 +1,96 @@
+{
+  "social_pension": {
+    "phone": "1100", "phone_state": "Tamil Nadu",
+    "names": {"en": "central old age, widow or disability pension", "ta": "முதியோர், விதவை, மாற்றுத்திறனாளி பென்ஷன் (மத்திய அரசு)", "hi": "केंद्र की वृद्धा, विधवा या दिव्यांग पेंशन"},
+    "said": {"en": "pension", "ta": "பென்ஷன்", "hi": "पेंशन"},
+    "group": "pension", "number": {"en": "pension order number", "ta": "பென்ஷன் ஆர்டர் நம்பர்", "hi": "पेंशन ऑर्डर नंबर"},
+    "page": "nsap", "needs_place": true,
+    "checks": ["aadhaar_link", "other_account", "account_used", "names", "year_scan"],
+    "causes": ["aadhaar_not_linked", "account_inactive", "name_mismatch", "wrong_bank", "account_closed", "scan_failed", "yearly_check", "recorded_dead", "removed"],
+    "then": {"state": "Tamil Nadu", "causes": ["aadhaar_not_linked", "account_inactive", "account_closed", "name_mismatch"], "sources": ["tn_helpdesk", "tn_camps"],
+      "say": {"en": "When the bank has done it, give the proof at the pension help desk in the taluk office and ask for the missed months too.", "ta": "பேங்க்ல முடிஞ்சதும் அந்த ப்ரூஃப தாலுகா ஆபீஸ்ல இருக்கற பென்ஷன் ஹெல்ப் டெஸ்க்ல குடுத்து, விட்டுப்போன மாசத்தையும் கேளுங்க.", "hi": "बैंक का काम होने पर उसका सबूत तालुका दफ़्तर के पेंशन हेल्प डेस्क पर दीजिए और छूटे महीनों का पैसा भी माँगिए।"}}
+  },
+  "epfo": {
+    "phone": "14470",
+    "names": {"en": "EPFO pension (EPS-95)", "ta": "PF பென்ஷன் (EPS-95)", "hi": "ईपीएफओ पेंशन (EPS-95)"},
+    "said": {"en": "PF pension", "ta": "PF பென்ஷன்", "hi": "पीएफ पेंशन"},
+    "group": "pension", "number": {"en": "PPO number", "ta": "PPO நம்பர்", "hi": "PPO नंबर"},
+    "needs_place": false,
+    "checks": ["life_certificate", "account_used", "names"],
+    "causes": ["life_certificate", "account_inactive", "account_closed", "name_mismatch"]
+  },
+  "service_pension": {
+    "phone": "1947",
+    "names": {"en": "government or defence service pension", "ta": "அரசு வேலை, ராணுவ பென்ஷன்", "hi": "सरकारी या फ़ौज की पेंशन"},
+    "said": {"en": "service pension", "ta": "சர்வீஸ் பென்ஷன்", "hi": "सर्विस पेंशन"},
+    "group": "pension", "number": {"en": "PPO number", "ta": "PPO நம்பர்", "hi": "PPO नंबर"},
+    "needs_place": false,
+    "checks": ["life_certificate", "account_used", "names"],
+    "causes": ["life_certificate", "account_inactive", "account_closed", "name_mismatch"]
+  },
+  "pm_kisan": {
+    "phone": "155261",
+    "names": {"en": "PM-KISAN farmer money", "ta": "PM கிசான் விவசாயி பணம்", "hi": "पीएम किसान सम्मान निधि"},
+    "said": {"en": "PM-KISAN money", "ta": "PM கிசான் பணம்", "hi": "पीएम किसान की किस्त"},
+    "group": "farmer", "number": {"en": "PM-KISAN registration number", "ta": "PM கிசான் ரெஜிஸ்ட்ரேஷன் நம்பர்", "hi": "पीएम किसान रजिस्ट्रेशन नंबर"},
+    "page": "pmkisan", "needs_place": false,
+    "last_sent": {"month": "2026-10", "source": "pmk_release"},
+    "checks": ["scheme_ekyc", "land_link", "family_two", "aadhaar_link", "other_account", "account_used"],
+    "causes": ["ekyc_pending", "land_not_linked", "under_verification", "aadhaar_not_linked", "wrong_bank", "account_inactive", "account_closed", "name_mismatch", "removed", "not_due_yet", "on_the_way"],
+    "fix_for": {"ekyc_pending": {"place": "service_centre", "sources": ["pmk_fixes", "pmk_status"],
+      "fix": {"en": "Open the PM-KISAN app and scan the face, or use the OTP on the PM-KISAN site. A service centre can do it with a fingerprint. The next instalment comes after that.", "ta": "PM கிசான் ஆப்ல முகம் ஸ்கேன் பண்ணுங்க, இல்ல அவங்க வெப்சைட்ல OTP போட்டு முடிங்க. பொது சேவை மையத்துல கைரேகை வச்சும் பண்ணலாம். அப்புறம் அடுத்த தவணை வரும்.", "hi": "पीएम किसान ऐप में चेहरा स्कैन कीजिए या उनकी साइट पर OTP से कर लीजिए। जन सेवा केंद्र में अंगूठे से भी हो जाता है। उसके बाद अगली किस्त आएगी।"}}}
+  },
+  "kmut": {
+    "phone": "1100", "phone_state": "Tamil Nadu",
+    "names": {"en": "Magalir Urimai Thogai, Rs 1,000 a month", "ta": "மகளிர் உரிமைத் தொகை, மாசம் 1,000 ரூபா", "hi": "मगलिर उरिमै तोगै, महीने के 1,000 रुपये"},
+    "said": {"en": "monthly Rs 1,000", "ta": "மாசம் 1,000 ரூபா", "hi": "महीने के 1,000 रुपये"},
+    "group": "women", "number": {"en": "ration card number", "ta": "ரேஷன் கார்டு நம்பர்", "hi": "राशन कार्ड नंबर"},
+    "page": "kmut", "needs_place": false, "state": "Tamil Nadu",
+    "checks": ["other_account", "family_change", "aadhaar_link", "account_used"],
+    "causes": ["wrong_bank", "removed", "aadhaar_not_linked", "account_inactive", "account_closed", "name_mismatch", "ekyc_pending"],
+    "fix_for": {"removed": {"place": "eservice_centre", "sources": ["kmut_portal", "kmut_nov"],
+      "why": {"en": "The name was taken off the list. Every month the state checks for a government job or pension, income tax, a car or a high income in the family.", "ta": "லிஸ்ட்ல இருந்து பேர எடுத்துட்டாங்க. குடும்பத்துல அரசு வேலை, அரசு பென்ஷன், வருமான வரி, கார், அதிக வருமானம் இருக்கான்னு மாசாமாசம் பாக்கறாங்க.", "hi": "नाम सूची से हटा दिया गया है। सरकार हर महीने देखती है कि परिवार में सरकारी नौकरी, सरकारी पेंशन, इनकम टैक्स, कार या ज़्यादा आमदनी तो नहीं है।"},
+      "fix": {"en": "If that is wrong, go to an e-Sevai centre within 30 days of the SMS and file an appeal to the RDO. Attach the paper that proves it.", "ta": "அது தப்புன்னா, SMS வந்த 30 நாளுக்குள்ள இ-சேவை மையத்துல RDO-வுக்கு மேல்முறையீடு போடுங்க. அத நிரூபிக்கற பேப்பரையும் சேத்து குடுங்க.", "hi": "अगर ये ग़लत है तो SMS आने के 30 दिन के अंदर ई-सेवै केंद्र से RDO के नाम अपील कीजिए और सही साबित करने वाला काग़ज़ लगाइए।"}}}
+  },
+  "ration": {
+    "phone": "1967",
+    "names": {"en": "ration, rice and groceries", "ta": "ரேஷன் அரிசி, பொருள்", "hi": "राशन का चावल और सामान"},
+    "said": {"en": "ration", "ta": "ரேஷன்", "hi": "राशन"},
+    "group": "food", "number": {"en": "ration card number", "ta": "ரேஷன் கார்டு நம்பர்", "hi": "राशन कार्ड नंबर"},
+    "needs_place": true,
+    "checks": ["ration_gap"],
+    "causes": ["ration_ekyc", "ration_unused", "removed"],
+    "fix_for": {
+      "removed": {"place": "supply_office", "sources": ["ration_home", "ration_complaint"],
+        "fix": {"en": "Go to the taluk supply office, ask for the written reason, and give Aadhaar for every person to put the name back.", "ta": "வட்ட வழங்கல் ஆபீஸுக்கு போய் காரணத்த எழுத்துல கேளுங்க. எல்லாரோட ஆதாரையும் குடுத்து பேர மறுபடி சேக்கச் சொல்லுங்க.", "hi": "तालुका आपूर्ति कार्यालय जाकर वजह लिखित में माँगिए और सबका आधार देकर नाम वापस जुड़वाइए।"}}},
+    "then": {"state": "Tamil Nadu", "causes": ["ration_ekyc", "ration_unused"], "sources": ["ration_order", "ration_home"],
+      "say": {"en": "In Tamil Nadu the shop still has to give you supplies. If they refuse, call 1967 and tell them about the 30 September order.", "ta": "தமிழ்நாட்டுல அது வரைக்கும் கடையில பொருள் குடுத்து தான் ஆகணும். குடுக்கலன்னா 1967-க்கு போன் பண்ணி செப்டம்பர் 30 உத்தரவ சொல்லுங்க.", "hi": "तमिलनाडु में तब तक भी दुकान को राशन देना होगा। मना करें तो 1967 पर फ़ोन करके 30 सितंबर के आदेश की बात बताइए।"}}
+  },
+  "lpg": {
+    "phone": "1800-233-3555",
+    "names": {"en": "cooking gas subsidy", "ta": "கேஸ் சிலிண்டர் மானியம்", "hi": "गैस सिलेंडर की सब्सिडी"},
+    "said": {"en": "gas subsidy", "ta": "கேஸ் மானியம்", "hi": "गैस सब्सिडी"},
+    "group": "gas", "number": {"en": "17-digit LPG ID", "ta": "17 நம்பர் LPG ID", "hi": "17 अंकों की LPG ID"},
+    "page": "lpg", "needs_place": false,
+    "checks": ["lpg_type", "lpg_count", "lpg_scan", "aadhaar_link", "other_account"],
+    "causes": ["lpg_not_ujjwala", "lpg_limit", "lpg_biometric", "aadhaar_not_linked", "wrong_bank", "account_inactive", "name_mismatch"]
+  },
+  "scholarship": {
+    "phone": "0120-6619540",
+    "names": {"en": "scholarship", "ta": "ஸ்காலர்ஷிப்", "hi": "छात्रवृत्ति"},
+    "said": {"en": "scholarship", "ta": "ஸ்காலர்ஷிப்", "hi": "छात्रवृत्ति"},
+    "group": "student", "number": {"en": "application number", "ta": "விண்ணப்ப நம்பர்", "hi": "आवेदन नंबर"},
+    "page": "nsp", "needs_place": false,
+    "checks": ["college_stage", "aadhaar_link", "other_account", "account_used", "names"],
+    "causes": ["institute_pending", "aadhaar_not_linked", "wrong_bank", "account_inactive", "account_closed", "name_mismatch", "on_the_way"]
+  },
+  "other": {
+    "phone": "1100", "phone_state": "Tamil Nadu",
+    "names": {"en": "another scheme", "ta": "வேற திட்டம்", "hi": "दूसरी योजना"},
+    "said": {"en": "money", "ta": "பணம்", "hi": "पैसा"},
+    "group": "other", "number": {"en": "application or card number", "ta": "விண்ணப்ப நம்பர் இல்ல கார்டு நம்பர்", "hi": "आवेदन या कार्ड नंबर"},
+    "needs_place": true,
+    "checks": ["aadhaar_link", "other_account", "account_used", "names"],
+    "causes": ["aadhaar_not_linked", "wrong_bank", "account_inactive", "account_closed", "name_mismatch", "ekyc_pending", "removed", "on_the_way"]
+  }
+}

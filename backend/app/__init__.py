@@ -1,3 +1,3 @@
-"""Public-Service Navigator backend application package."""
+"""Ore Nadai backend application package."""
 
 __version__ = "0.1.0"

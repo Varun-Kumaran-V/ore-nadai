@@ -1,5 +1,12 @@
 import { useRef, useState } from 'react';
 import { motion } from 'motion/react';
+import type { TelemetryResponse } from '../types/contract';
+
+interface MagicBentoProps {
+  liveCount: number | null;
+  stagingCount: number | null;
+  telemetry: TelemetryResponse | null;
+}
 
 interface BentoCardItem {
   id: string;
@@ -9,42 +16,7 @@ interface BentoCardItem {
   span: 1 | 2;
 }
 
-const BENTO_ITEMS: BentoCardItem[] = [
-  {
-    id: 'fsm',
-    title: 'Zero-Hallucination FSM',
-    subtitle:
-      'Separates Gemini natural-language slot extraction from deterministic Python statutory rule evaluation—no generative arithmetic.',
-    metric: '100% deterministic verdicts',
-    span: 2,
-  },
-  {
-    id: 'speech',
-    title: 'Indian Code-Mix Speech',
-    subtitle:
-      'Sarvam Saaras v4 (codemix + dynamic Service Pack hotwords) paired with Bulbul v4 Flash streaming audio.',
-    metric: '<250ms TTS first-byte',
-    span: 1,
-  },
-  {
-    id: 'guard',
-    title: 'Authority & PII Guard',
-    subtitle:
-      'Automatic redaction of Aadhaar digits & OTPs before storage; blocks official-approval claims on every turn.',
-    metric: 'Zero unredacted PII',
-    span: 1,
-  },
-  {
-    id: 'compile',
-    title: 'Compile-Then-Serve Scaling',
-    subtitle:
-      'Loop 2 compiles official government circulars into STAGING service packs verified by synthetic QA and human sign-off.',
-    metric: '4 LIVE · 3 STAGING packs',
-    span: 2,
-  },
-];
-
-export function MagicBento() {
+export function MagicBento({ liveCount, stagingCount, telemetry }: MagicBentoProps) {
   const gridRef = useRef<HTMLDivElement | null>(null);
   const [pointer, setPointer] = useState<{ x: number; y: number; active: boolean }>({
     x: -999,
@@ -52,6 +24,53 @@ export function MagicBento() {
     active: false,
   });
   const [ripple, setRipple] = useState<{ id: number; x: number; y: number } | null>(null);
+
+  const latencyMetric =
+    telemetry && telemetry.total_turns > 0
+      ? `${Math.round(telemetry.median_total_ms)} ms median turn`
+      : telemetry
+        ? '0 live turns yet'
+        : 'Backend offline';
+
+  const packMetric =
+    liveCount !== null && stagingCount !== null
+      ? `${liveCount} LIVE · ${stagingCount} STAGING packs`
+      : 'Backend offline';
+
+  const bentoItems: BentoCardItem[] = [
+    {
+      id: 'fsm',
+      title: 'A Reason Needs Proof',
+      subtitle:
+        'Gemini only picks out what the caller said. Plain Python rules find the reason, and only when a proof shows it.',
+      metric: '21 reasons, 16 proof questions',
+      span: 2,
+    },
+    {
+      id: 'speech',
+      title: 'Indian Code-Mix Speech',
+      subtitle:
+        'Sarvam Saaras v4 (codemix + dynamic Service Pack hotwords) paired with Bulbul v4 Flash audio playback.',
+      metric: latencyMetric,
+      span: 1,
+    },
+    {
+      id: 'guard',
+      title: 'Authority & PII Guard',
+      subtitle:
+        'Automatic redaction of Aadhaar digits & OTPs before storage; blocks official-approval claims on every turn.',
+      metric: 'Zero unredacted PII policy',
+      span: 1,
+    },
+    {
+      id: 'compile',
+      title: 'Compile-Then-Serve Scaling',
+      subtitle:
+        'Loop 2 compiles official government circulars into STAGING service packs verified by synthetic QA and human sign-off.',
+      metric: packMetric,
+      span: 2,
+    },
+  ];
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const rect = gridRef.current?.getBoundingClientRect();
@@ -106,7 +125,7 @@ export function MagicBento() {
         />
       )}
 
-      {BENTO_ITEMS.map((item) => (
+      {bentoItems.map((item) => (
         <div
           key={item.id}
           className={`relative z-10 rounded-2xl bg-[#111114] border border-white/[0.08] p-6 sm:p-7 flex flex-col justify-between transition-colors hover:border-[#E8622C]/35 ${

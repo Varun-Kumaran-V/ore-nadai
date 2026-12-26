@@ -1,4 +1,4 @@
-"""FastAPI and WebSocket entrypoint for Public-Service Navigator."""
+"""FastAPI and WebSocket entrypoint for Ore Nadai."""
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -13,9 +13,9 @@ def create_app(runtime: Loop1Runtime | None = None) -> FastAPI:
     """Create and configure the FastAPI application with CORS and Loop 1/Loop 2 routes."""
     settings = get_settings()
     application = FastAPI(
-        title="Public-Service Navigator API",
+        title="Ore Nadai API",
         version="0.1.0",
-        description="Voice-first public-service navigator using a Two-Loop Agentic Architecture.",
+        description="Finds out by voice why a pension or other support stopped, and how to fix it.",
     )
     application.add_middleware(
         CORSMiddleware,

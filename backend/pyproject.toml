@@ -3,9 +3,9 @@ requires = ["setuptools>=68.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "public-service-navigator"
+name = "ore-nadai"
 version = "0.1.0"
-description = "Voice-first public-service navigator for India using a Two-Loop Agentic Architecture (Sarvam AI + Gemini + Deterministic FSM)."
+description = "Finds out by voice why a pension or other government support stopped, and how to fix it (Sarvam AI, Gemini and fixed Python rules)."
 readme = "../README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
@@ -38,7 +38,7 @@ src = ["app", "../tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "N", "W", "UP", "B", "SIM"]
-ignore = ["E501"]
+ignore = ["E501", "SIM905"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["app"]

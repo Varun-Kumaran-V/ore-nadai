@@ -2,23 +2,36 @@
 
 import asyncio
 import base64
+import binascii
 import contextlib
 import time
 from typing import Any
 
+import httpx
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
+from google.genai import errors as genai_errors
 from pydantic import ValidationError
 
 from app.compiler.registry import ServicePackRegistry
 from app.core.fsm import ConversationFSM, ExtractedTurnData
+from app.core.language import detect_language
 from app.core.policy_guard import PolicyGuard
+from app.core.safety_lexicon import unchecked_note
+from app.core.support_talk import waiting_for
 from app.core.telemetry import TelemetryLedger, TurnTelemetry, calculate_turn_cost
 from app.models.protocol import ClientEvent, InspectorEvent, ServerEvent, WSEventType
 from app.models.session import CitizenSession, FSMState
+from app.services.gemini_client import live_client
 from app.services.llm_router import LLMCallMetadata, LLMRouter
+from app.services.scheme_research import SchemeResearch
 from app.services.speech_gateway import SpeechGateway, TTSResult
+from app.services.status_photo import StatusPhotoReader
 
 router = APIRouter()
+
+# The web search starts early in the call. This is the most a caller waits for it at the end.
+NEWS_WAIT_SECONDS = 4.0
+PHOTO_TYPES = ("image/jpeg", "image/png", "image/webp")
 
 
 class Loop1Runtime:
@@ -33,6 +46,8 @@ class Loop1Runtime:
         speech_gateway: SpeechGateway | None = None,
         llm_router: LLMRouter | None = None,
         telemetry: TelemetryLedger | None = None,
+        research: SchemeResearch | None = None,
+        photo_reader: StatusPhotoReader | None = None,
     ) -> None:
         self.registry = registry or ServicePackRegistry()
         self.fsm = fsm or ConversationFSM()
@@ -40,6 +55,8 @@ class Loop1Runtime:
         self.speech_gateway = speech_gateway or SpeechGateway()
         self.llm_router = llm_router or LLMRouter()
         self.telemetry = telemetry or TelemetryLedger()
+        self.research = research or SchemeResearch(live_client(60_000))
+        self.photo_reader = photo_reader or StatusPhotoReader(live_client(25_000))
         self.active_tts_tasks: dict[str, asyncio.Task[TTSResult]] = {}
 
     async def cancel_active_tts(self, session_id: str) -> bool:
@@ -74,6 +91,22 @@ def _combined_hotwords(runtime: Loop1Runtime, active_pack_id: str | None) -> lis
     return list(dict.fromkeys(merged))[:50]
 
 
+async def _read_photo(
+    runtime: Loop1Runtime, session: CitizenSession, payload: dict[str, Any]
+) -> dict[str, Any]:
+    """Return the status in a photo. The photo itself is not kept."""
+    case = session.support_case
+    scheme = case.scheme if case is not None and not case.done else None
+    mime_type = str(payload.get("mime_type", ""))
+    reading = None
+    if mime_type in PHOTO_TYPES:
+        # A photo we cannot read gets the same reply as a blurred one: ask for it again.
+        with contextlib.suppress(binascii.Error, ValidationError, genai_errors.APIError, httpx.HTTPError):
+            photo = base64.b64decode(str(payload.get("image_base64", "")), validate=True)
+            reading = await runtime.photo_reader.read(photo, mime_type, scheme)
+    return reading.model_dump() if reading is not None else {"readable": False}
+
+
 async def _run_turn_pipeline(
     websocket: WebSocket,
     runtime: Loop1Runtime,
@@ -87,17 +120,20 @@ async def _run_turn_pipeline(
     tts_enabled: bool = True,
     update_slots: dict[str, Any] | None = None,
     pre_redacted_fields: list[str] | None = None,
+    photo: dict[str, Any] | None = None,
 ) -> None:
     """Execute PolicyGuard -> LLMRouter -> FSM -> BoundaryGuard -> TTS -> Telemetry."""
     t_turn_start = time.perf_counter()
     live_packs = runtime.registry.get_live_pack_map()
-    guard_res = runtime.policy_guard.inspect_input(utterance)
+    expected_slot = waiting_for(session.support_case)
+    guard_res = runtime.policy_guard.inspect_input(
+        utterance, asked_for_number=expected_slot == "record_number"
+    )
     if pre_redacted_fields:
         guard_res.redacted_fields = list(
             dict.fromkeys([*pre_redacted_fields, *guard_res.redacted_fields])
         )
 
-    expected_slot: str | None = None
     if session.active_pack_id and session.active_pack_id in live_packs:
         missing = runtime.fsm.missing_mandatory_slots(session, live_packs[session.active_pack_id])
         if missing:
@@ -108,6 +144,12 @@ async def _run_turn_pipeline(
         extraction = ExtractedTurnData(intent="update_slot", is_correction=True)
     elif guard_res.escalate:
         extraction = ExtractedTurnData(intent="escalate")
+    elif photo is not None:
+        extraction = ExtractedTurnData(
+            intent="support_stopped", extracted_slots={"photo": photo}
+        )
+    elif not guard_res.sanitized_text.strip():
+        extraction = ExtractedTurnData()  # Nothing was heard, so there is nothing to read.
     else:
         extraction, llm_meta_extract = await runtime.llm_router.extract_intent_and_slots(
             guard_res.sanitized_text,
@@ -116,6 +158,11 @@ async def _run_turn_pipeline(
             expected_slot=expected_slot,
             available_packs=live_packs,
         )
+        guard_res = runtime.policy_guard.apply_model_concern(guard_res, extraction.safety_concern)
+
+    if session.support_case is not None and not session.support_case.done:
+        wait = NEWS_WAIT_SECONDS if expected_slot == "confirm" else 0.0
+        session.support_case.news = await runtime.research.results(session.support_case, wait)
 
     t_fsm_start = time.perf_counter()
     fsm_res = runtime.fsm.process_turn(
@@ -129,6 +176,8 @@ async def _run_turn_pipeline(
         update_slots=update_slots,
     )
     fsm_ms = round((time.perf_counter() - t_fsm_start) * 1000.0, 2)
+    if session.support_case is not None and not session.support_case.done:
+        runtime.research.start(session.support_case)
 
     if fsm_res.demand_job_query:
         runtime.registry.enqueue_demand(
@@ -138,17 +187,18 @@ async def _run_turn_pipeline(
             detected_topic=str(fsm_res.prompt_spec.get("topic", "uncompiled_scheme")),
         )
 
-    raw_response_text, llm_meta_verb = await runtime.llm_router.verbalize(
-        fsm_res.prompt_spec,
-        language=session.language,
-        response_intent=fsm_res.response_intent,
+    # Every reply is fixed text in the caller's language, so the model cannot change a fact in it.
+    out_guard = runtime.policy_guard.enforce_output_boundary(
+        str(fsm_res.prompt_spec.get("fallback_text", ""))
     )
-    out_guard = runtime.policy_guard.enforce_output_boundary(raw_response_text)
     final_text = out_guard.sanitized_text
+    safety_unchecked = llm_meta_extract.error is not None and not guard_res.escalate
+    if safety_unchecked:
+        final_text = f"{final_text} {unchecked_note(session.language)}"
 
-    llm_ms = round(llm_meta_extract.llm_ms + llm_meta_verb.llm_ms, 2)
-    in_tokens = llm_meta_extract.input_tokens + llm_meta_verb.input_tokens
-    out_tokens = llm_meta_extract.output_tokens + llm_meta_verb.output_tokens
+    llm_ms = llm_meta_extract.llm_ms
+    in_tokens = llm_meta_extract.input_tokens
+    out_tokens = llm_meta_extract.output_tokens
 
     tts_ms = 0.0
     tts_chars = 0
@@ -239,6 +289,7 @@ async def _run_turn_pipeline(
                 "eligibility_verdict": fsm_res.eligibility_verdict,
                 "doc_plan": fsm_res.doc_plan,
                 "mock_form": fsm_res.mock_form,
+                "support_case": fsm_res.support_case,
                 "audio_chunks_plan": fsm_res.audio_chunks_plan,
                 "boundary_violations_blocked": out_guard.boundary_violations,
                 "candidates": candidate_cards,
@@ -265,6 +316,8 @@ async def _run_turn_pipeline(
     guard_events = list(guard_res.redacted_fields) + list(out_guard.boundary_violations)
     if guard_res.escalate:
         guard_events.append(f"escalate:{guard_res.escalation_type}")
+    if safety_unchecked:
+        guard_events.append(f"safety_model_unavailable:{llm_meta_extract.error}")
 
     inspector = InspectorEvent(
         session_id=session.session_id,
@@ -368,8 +421,6 @@ async def citizen_voice_ws(websocket: WebSocket, session_id: str) -> None:
                 continue
 
             if event.event_type == WSEventType.SET_PREFERENCES:
-                if "language" in event.payload:
-                    session.language = str(event.payload["language"])
                 if "low_literacy_mode" in event.payload:
                     session.low_literacy_mode = bool(event.payload["low_literacy_mode"])
                 runtime.telemetry.save_session(session)
@@ -408,11 +459,10 @@ async def citizen_voice_ws(websocket: WebSocket, session_id: str) -> None:
                 continue
 
             if event.event_type == WSEventType.TEXT_INPUT:
-                if "language" in event.payload:
-                    session.language = str(event.payload["language"])
                 if "low_literacy_mode" in event.payload:
                     session.low_literacy_mode = bool(event.payload["low_literacy_mode"])
                 text = str(event.payload.get("text", ""))
+                session.language = detect_language(text, session.language)
                 await _run_turn_pipeline(
                     websocket,
                     runtime,
@@ -424,9 +474,19 @@ async def citizen_voice_ws(websocket: WebSocket, session_id: str) -> None:
                 )
                 continue
 
+            if event.event_type == WSEventType.STATUS_PHOTO:
+                await _run_turn_pipeline(
+                    websocket,
+                    runtime,
+                    session,
+                    utterance="",
+                    event_type="status_photo",
+                    tts_enabled=bool(event.payload.get("tts_enabled", True)),
+                    photo=await _read_photo(runtime, session, event.payload),
+                )
+                continue
+
             if event.event_type == WSEventType.AUDIO_CHUNK:
-                if "language" in event.payload:
-                    session.language = str(event.payload["language"])
                 audio_b64 = str(event.payload.get("audio_base64", ""))
                 audio_bytes = base64.b64decode(audio_b64) if audio_b64 else b""
                 hotwords = _combined_hotwords(runtime, session.active_pack_id)
@@ -437,8 +497,10 @@ async def citizen_voice_ws(websocket: WebSocket, session_id: str) -> None:
                     mock_transcript=event.payload.get("mock_transcript"),
                     mock_confidence=float(event.payload.get("mock_confidence", 0.95)),
                 )
+                session.language = detect_language(stt_res.transcript, session.language)
                 sanitized_transcript, stt_redacted = runtime.policy_guard.redact_pii(
-                    stt_res.transcript
+                    stt_res.transcript,
+                    asked_for_number=waiting_for(session.support_case) == "record_number",
                 )
                 await websocket.send_json(
                     ServerEvent(
@@ -447,7 +509,7 @@ async def citizen_voice_ws(websocket: WebSocket, session_id: str) -> None:
                         state=session.state,
                         payload={
                             "transcript": sanitized_transcript,
-                            "language": stt_res.language,
+                            "language": session.language,
                             "confidence": stt_res.confidence,
                             "stt_ms": stt_res.stt_ms,
                         },

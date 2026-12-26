@@ -106,9 +106,9 @@
       "question_templates": {
         "en": "What is the applicant's age in completed years?",
         "ta": "விண்ணப்பதாரரின் வயது எவ்வளவு?",
-        "tanglish": "Applicant-oda age enna sir/madam? Eththanai vayasu aagudhu?",
+        "tanglish": "அவங்களுக்கு வயசு என்ன?",
         "hi": "आवेदक की उम्र कितने वर्ष है?",
-        "hinglish": "Applicant ki age kitne saal hai?"
+        "hinglish": "उनकी उम्र कितनी है?"
       },
       "metadata": {
         "needs_human_spot_check": false,
@@ -128,9 +128,9 @@
       "question_templates": {
         "en": "Could you confirm the applicant's current marital status (e.g., widow)?",
         "ta": "விண்ணப்பதாரரின் தற்போதைய திருமண நிலை என்ன (கணவரை இழந்தவரா)?",
-        "tanglish": "Applicant ippo widow status-la irukkangala, illai remarry aagiducha?",
+        "tanglish": "கணவர் இறந்துட்டாரா?",
         "hi": "आवेदक की वर्तमान वैवाहिक स्थिति क्या है (क्या वे विधवा हैं)?",
-        "hinglish": "Applicant ka current marital status kya hai — kya woh widow hain?"
+        "hinglish": "क्या पति गुज़र चुके हैं?"
       }
     },
     {
@@ -143,9 +143,9 @@
       "question_templates": {
         "en": "Which state does the applicant currently reside in?",
         "ta": "விண்ணப்பதாரர் எந்த மாநிலத்தில் வசிக்கிறார்?",
-        "tanglish": "Applicant ippo Tamil Nadu-la dhaan irukkangala? Endha state?",
+        "tanglish": "தமிழ்நாட்டுல தான் இருக்கீங்களா?",
         "hi": "आवेदक वर्तमान में किस राज्य में रहते हैं?",
-        "hinglish": "Applicant abhi kis state mein rehte hain?"
+        "hinglish": "क्या तमिलनाडु में ही रहते हैं?"
       }
     },
     {
@@ -158,9 +158,9 @@
       "question_templates": {
         "en": "Which district in Tamil Nadu does the applicant live in?",
         "ta": "விண்ணப்பதாரர் தமிழ்நாட்டில் எந்த மாவட்டத்தில் வசிக்கிறார்?",
-        "tanglish": "Tamil Nadu-la endha district-la irukkeenga?",
+        "tanglish": "எந்த மாவட்டம்?",
         "hi": "आवेदक तमिलनाडु के किस जिले में रहते हैं?",
-        "hinglish": "Tamil Nadu mein aap kis district mein rehte hain?"
+        "hinglish": "कौन सा ज़िला है?"
       }
     },
     {
@@ -188,9 +188,9 @@
       "question_templates": {
         "en": "What is the total household income, and is that amount monthly or annual?",
         "ta": "குடும்பத்தின் மொத்த வருமானம் எவ்வளவு? அது மாத வருமானமா அல்லது ஆண்டு வருமானமா?",
-        "tanglish": "Veetu total income evvalavu varudhu? Adhu maasa varumanama illai varusha varumanama?",
+        "tanglish": "வீட்டுல மொத்தமா எவ்வளவு வருமானம் வருது? மாசத்துக்கா, வருஷத்துக்கா?",
         "hi": "परिवार की कुल आय कितनी है, और क्या यह मासिक है या वार्षिक?",
-        "hinglish": "Ghar ki total income kitni hai — yeh monthly hai ya annual?"
+        "hinglish": "घर की कुल आमदनी कितनी है? महीने की बताइए या साल की।"
       },
       "metadata": {
         "needs_human_spot_check": true,
@@ -209,9 +209,9 @@
       "question_templates": {
         "en": "What is the approximate value of any fixed land or house assets in the applicant's name (in INR)?",
         "ta": "விண்ணப்பதாரர் பெயரில் உள்ள நிலம் அல்லது வீடு போன்ற அசையா சொத்துக்களின் மதிப்பு எவ்வளவு?",
-        "tanglish": "Applicant perla irukkara land alladhu veedu maadhiri fixed assets value evvalavu irukkum?",
+        "tanglish": "அவங்க பேர்ல நிலம் இல்ல வீடு இருக்கா? மதிப்பு எவ்வளவு இருக்கும்?",
         "hi": "आवेदक के नाम पर अचल संपत्ति (ज़मीन या मकान) का कुल मूल्य लगभग कितना है?",
-        "hinglish": "Applicant ke naam par zameen ya ghar jaisi fixed assets ki value kitni hai?"
+        "hinglish": "उनके नाम पर ज़मीन या मकान है? क़ीमत कितनी होगी?"
       },
       "metadata": {
         "needs_human_spot_check": false,
@@ -229,9 +229,9 @@
       "question_templates": {
         "en": "Is the applicant already receiving any other government pension?",
         "ta": "விண்ணப்பதாரர் ஏற்கனவே வேறு அரசு ஓய்வூதியம் பெறுகிறாரா?",
-        "tanglish": "Applicant already vera endha government pension-aavadhu vaangurangala?",
+        "tanglish": "வேற ஏதாவது அரசு பென்ஷன் வருதா?",
         "hi": "क्या आवेदक को पहले से कोई अन्य सरकारी पेंशन मिल रही है?",
-        "hinglish": "Kya applicant ko pehle se koi aur government pension mil rahi hai?"
+        "hinglish": "क्या कोई और सरकारी पेंशन मिलती है?"
       }
     },
     {
@@ -244,9 +244,9 @@
       "question_templates": {
         "en": "Has the applicant remarried?",
         "ta": "விண்ணப்பதாரர் மறுமணம் செய்து கொண்டாரா?",
-        "tanglish": "Applicant remarriage pannikittangala?",
+        "tanglish": "மறுபடி கல்யாணம் பண்ணிக்கிட்டாங்களா?",
         "hi": "क्या आवेदक ने पुनर्विवाह किया है?",
-        "hinglish": "Kya applicant ne dubara shaadi ki hai?"
+        "hinglish": "क्या दोबारा शादी की है?"
       }
     },
     {
@@ -259,9 +259,9 @@
       "question_templates": {
         "en": "Does the applicant currently have a valid Tamil Nadu Income Certificate?",
         "ta": "விண்ணப்பதாரரிடம் செல்லுபடியாகும் வருமானச் சான்றிதழ் உள்ளதா?",
-        "tanglish": "Unga kitta valid-ana Tamil Nadu Income Certificate (varumanam sandrithazh) ippo irukka?",
+        "tanglish": "வருமான சான்றிதழ் இருக்கா?",
         "hi": "क्या आवेदक के पास वर्तमान में वैध तमिलनाडु आय प्रमाण पत्र है?",
-        "hinglish": "Kya aapke paas abhi valid Tamil Nadu Income Certificate hai?"
+        "hinglish": "क्या आय प्रमाण पत्र है?"
       }
     },
     {
@@ -274,9 +274,9 @@
       "question_templates": {
         "en": "What is the applicant's full name as written on Aadhaar?",
         "ta": "ஆதார் அட்டையில் உள்ளவாறு விண்ணப்பதாரரின் முழுப் பெயர் என்ன?",
-        "tanglish": "Aadhaar card-la irukkara maadhiri applicant full name enna?",
+        "tanglish": "ஆதார் கார்டுல இருக்கற மாதிரி பேர் என்ன?",
         "hi": "आधार कार्ड के अनुसार आवेदक का पूरा नाम क्या है?",
-        "hinglish": "Aadhaar card ke hisaab se applicant ka poora naam kya hai?"
+        "hinglish": "आधार कार्ड में जो नाम है वो बताइए।"
       }
     },
     {
@@ -289,9 +289,9 @@
       "question_templates": {
         "en": "Which taluk does the applicant belong to?",
         "ta": "விண்ணப்பதாரர் எந்த தாலுகாவைச் சேர்ந்தவர்?",
-        "tanglish": "Endha taluk office limits-la varudhu?",
+        "tanglish": "எந்த தாலுகா?",
         "hi": "आवेदक किस तालुका के अंतर्गत आते हैं?",
-        "hinglish": "Aap kis taluk mein aate hain?"
+        "hinglish": "कौन सा तालुका है?"
       }
     },
     {
@@ -304,9 +304,9 @@
       "question_templates": {
         "en": "Roughly how many days ago was the Income Certificate issued?",
         "ta": "வருமானச் சான்றிதழ் எத்தனை நாட்களுக்கு முன்பு வழங்கப்பட்டது?",
-        "tanglish": "Income certificate vaangi eththanai naal / maasam aachu?",
+        "tanglish": "வருமான சான்றிதழ் வாங்கி எத்தனை மாசம் ஆச்சு?",
         "hi": "आय प्रमाण पत्र लगभग कितने दिन पहले जारी हुआ था?",
-        "hinglish": "Income certificate banwaye kitne din ya mahine ho gaye?"
+        "hinglish": "आय प्रमाण पत्र बने कितने महीने हुए?"
       },
       "metadata": {
         "needs_human_spot_check": false,
@@ -322,9 +322,9 @@
       "question_templates": {
         "en": "Has the existing Income Certificate expired?",
         "ta": "தற்போதுள்ள வருமானச் சான்றிதழ் காலாவதியாகிவிட்டதா?",
-        "tanglish": "Irukka income certificate expire aagiducha?",
+        "tanglish": "அந்த வருமான சான்றிதழ் தேதி முடிஞ்சிடுச்சா?",
         "hi": "क्या मौजूदा आय प्रमाण पत्र की वैधता समाप्त हो गई है?",
-        "hinglish": "Kya purana income certificate expire ho gaya hai?"
+        "hinglish": "क्या उस आय प्रमाण पत्र की तारीख़ निकल गई है?"
       }
     },
     {
@@ -335,9 +335,9 @@
       "question_templates": {
         "en": "Do you have the husband's official death certificate?",
         "ta": "கணவரின் அதிகாரப்பூர்வ இறப்புச் சான்றிதழ் உள்ளதா?",
-        "tanglish": "Husband-oda death certificate kaila irukka?",
+        "tanglish": "கணவரோட இறப்பு சான்றிதழ் கைல இருக்கா?",
         "hi": "क्या पति का आधिकारिक मृत्यु प्रमाण पत्र उपलब्ध है?",
-        "hinglish": "Kya husband ka death certificate aapke paas hai?"
+        "hinglish": "क्या पति का मृत्यु प्रमाण पत्र है?"
       }
     },
     {
@@ -348,9 +348,9 @@
       "question_templates": {
         "en": "Does the applicant's name match identically on Aadhaar and the bank passbook?",
         "ta": "ஆதார் அட்டையிலும் வங்கி பாஸ்புக்கிலும் பெயர் ஒரே மாதிரியாக உள்ளதா?",
-        "tanglish": "Aadhaar-layum bank passbook-layum spelling exact-a ore maadhiri irukka?",
+        "tanglish": "ஆதார்லயும் பேங்க் பாஸ்புக்லயும் பேர் ஒரே மாதிரி இருக்கா?",
         "hi": "क्या आधार और बैंक पासबुक में नाम बिल्कुल एक जैसा है?",
-        "hinglish": "Kya Aadhaar aur bank passbook mein naam bilkul same hai?"
+        "hinglish": "क्या आधार और बैंक पासबुक में नाम एक जैसा है?"
       }
     },
     {
@@ -361,9 +361,9 @@
       "question_templates": {
         "en": "Is the bank account seeded with Aadhaar/NPCI for Direct Benefit Transfer?",
         "ta": "வங்கிக் கணக்கு ஆதார் மற்றும் NPCI-DBT உடன் இணைக்கப்பட்டுள்ளதா?",
-        "tanglish": "Bank account NPCI DBT seeding aagirukka?",
+        "tanglish": "பேங்க் அக்கவுண்ட்ல ஆதார் லிங்க் பண்ணியாச்சா?",
         "hi": "क्या बैंक खाता डीबीटी के लिए आधार/NPCI से लिंक है?",
-        "hinglish": "Kya bank account NPCI DBT ke liye seeded hai?"
+        "hinglish": "क्या बैंक खाते से आधार जुड़ा है?"
       }
     },
     {
@@ -374,9 +374,9 @@
       "question_templates": {
         "en": "Are you calling on behalf of someone else?",
         "ta": "நீங்கள் வேறொருவருக்காக பேசுகிறீர்களா?",
-        "tanglish": "Neenga unga amma / relation-kaaga call panreengala?",
+        "tanglish": "வேற யாருக்காகவாவது பேசுறீங்களா?",
         "hi": "क्या आप किसी अन्य व्यक्ति की ओर से बात कर रहे हैं?",
-        "hinglish": "Kya aap kisi aur ke liye call kar rahe hain?"
+        "hinglish": "क्या किसी और के लिए बात कर रहे हैं?"
       }
     },
     {
@@ -388,9 +388,9 @@
       "question_templates": {
         "en": "Have you already applied before, and if so is it pending, stuck, or rejected?",
         "ta": "முன்பே விண்ணப்பித்துள்ளீர்களா? நிலுவையில் உள்ளதா அல்லது நிராகரிக்கப்பட்டதா?",
-        "tanglish": "Munnadiye apply pannirukkeengala? Adhu pending-a, stuck-a, illai reject aagiducha?",
+        "tanglish": "முன்னாடியே apply பண்ணி இருக்கீங்களா? அது என்ன ஆச்சு?",
         "hi": "क्या आपने पहले आवेदन किया है, और यदि हाँ तो वह लंबित है, अटका है या अस्वीकृत?",
-        "hinglish": "Kya aapne pehle apply kiya tha — pending hai, atka hai, ya reject hua?"
+        "hinglish": "क्या पहले अर्ज़ी दी थी? उसका क्या हुआ?"
       }
     },
     {
@@ -401,9 +401,9 @@
       "question_templates": {
         "en": "Please share only the last 4 digits of Aadhaar if you wish to include it on the draft.",
         "ta": "வரைவுப் படிவத்திற்கு ஆதாரின் கடைசி 4 இலக்கங்களை மட்டும் பகிரவும்.",
-        "tanglish": "Draft form-kaaga Aadhaar last 4 digits mattum sollunga (full number vendam).",
+        "tanglish": "மாதிரி விண்ணப்பத்துக்கு ஆதாரோட கடைசி நாலு நம்பர் மட்டும் சொல்லுங்க.",
         "hi": "ड्राफ्ट फॉर्म के लिए केवल आधार के अंतिम 4 अंक बताएं।",
-        "hinglish": "Draft form ke liye sirf Aadhaar ke last 4 digits batayein."
+        "hinglish": "नमूना फ़ॉर्म के लिए आधार के सिर्फ़ आख़िरी चार अंक बताइए।"
       }
     }
   ],

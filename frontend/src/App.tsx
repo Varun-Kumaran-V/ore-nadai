@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { MotionConfig } from 'motion/react';
+import { AlertTriangle, RefreshCw } from 'lucide-react';
 import type {
   AppView,
   AssistantResponsePayload,
   AudioOutPayload,
   ConnectionConfig,
+  ConnectionStatus,
   DocPlan,
   FSMState,
   InspectorDebugPayload,
-  LanguageCode,
   MockForm,
   ServerEvent,
   SessionRestoredPayload,
@@ -19,8 +20,9 @@ import {
   loadConnectionConfig,
   loadOrCreateSessionId,
   resetStoredSessionId,
-  VaaniClient,
-} from './services/vaaniClient';
+  VoiceClient,
+} from './services/voiceClient';
+import { photoToJpegBase64 } from './utils/photo';
 import { Navbar } from './components/Navbar';
 import { OverviewView } from './components/OverviewView';
 import { CitizenVoiceView } from './components/CitizenVoiceView';
@@ -37,14 +39,12 @@ export default function App() {
 
   const [sessionId, setSessionId] = useState<string>(() => loadOrCreateSessionId());
   const [config, setConfig] = useState<ConnectionConfig>(() => loadConnectionConfig());
-  const [connectionStatus, setConnectionStatus] = useState<'live' | 'demo' | 'connecting'>(
-    'connecting'
-  );
+  const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus>('connecting');
+  const [refreshNonce, setRefreshNonce] = useState(0);
+  const [clientInstance, setClientInstance] = useState<VoiceClient | null>(null);
 
   // Core FSM & Conversation State
   const [fsmState, setFsmState] = useState<FSMState>('INTAKE');
-  const [prevNonTrustState, setPrevNonTrustState] = useState<FSMState>('INTAKE');
-  const [language, setLanguage] = useState<LanguageCode>('tanglish');
   const [lowLiteracyMode, setLowLiteracyMode] = useState(false);
   const [sunlightMode, setSunlightMode] = useState(false);
 
@@ -74,18 +74,14 @@ export default function App() {
   const [citationDrawerOpen, setCitationDrawerOpen] = useState(false);
   const [selectedCitationId, setSelectedCitationId] = useState<string | null>(null);
 
-  const clientRef = useRef<VaaniClient | null>(null);
+  const clientRef = useRef<VoiceClient | null>(null);
 
   const handleServerEvent = useCallback((ev: ServerEvent) => {
-    if (ev.state !== 'TRUST_SIDEBAR') {
-      setPrevNonTrustState(ev.state);
-    }
     setFsmState(ev.state);
 
     switch (ev.event_type) {
       case 'session_restored': {
         const p = ev.payload as unknown as SessionRestoredPayload;
-        setLanguage(p.language ?? 'tanglish');
         setLowLiteracyMode(Boolean(p.low_literacy_mode));
         setActivePackId(p.active_pack_id ?? null);
         setProxyMode(Boolean(p.proxy_mode));
@@ -176,8 +172,9 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const client = new VaaniClient(sessionId, config);
+    const client = new VoiceClient(sessionId, config);
     clientRef.current = client;
+    setClientInstance(client);
 
     const unsubEvent = client.onEvent(handleServerEvent);
     const unsubStatus = client.onStatusChange(setConnectionStatus);
@@ -188,17 +185,23 @@ export default function App() {
       unsubStatus();
       client.destroy();
       clientRef.current = null;
+      setClientInstance(null);
     };
   }, []);
+
+  const handleRetryConnection = () => {
+    clientRef.current?.connect();
+    setRefreshNonce((n) => n + 1);
+  };
 
   const handleUpdateConfig = (next: ConnectionConfig) => {
     setConfig(next);
     clientRef.current?.updateConfig(next);
+    setRefreshNonce((n) => n + 1);
   };
 
   const resetLocalUiState = () => {
     setFsmState('INTAKE');
-    setPrevNonTrustState('INTAKE');
     setActivePackId(null);
     setProxyMode(false);
     setUserTranscript(null);
@@ -216,31 +219,31 @@ export default function App() {
     setSessionId(freshId);
     resetLocalUiState();
     clientRef.current?.setSessionId(freshId);
+    setRefreshNonce((n) => n + 1);
   };
 
-  const handleSetPreferences = (lang: LanguageCode, lowLiteracy: boolean) => {
-    setLanguage(lang);
+  const handleSetSlowAudio = (lowLiteracy: boolean) => {
     setLowLiteracyMode(lowLiteracy);
     clientRef.current?.sendEvent({
       event_type: 'set_preferences',
       payload: {
-        language: lang,
         low_literacy_mode: lowLiteracy,
       },
     });
   };
 
   const handleSendText = (text: string) => {
-    setUserTranscript(text);
-    clientRef.current?.sendEvent({
+    const sent = clientRef.current?.sendEvent({
       event_type: 'text_input',
       payload: {
         text,
-        language,
         low_literacy_mode: lowLiteracyMode,
         tts_enabled: false,
       },
     });
+    if (sent) {
+      setUserTranscript(text);
+    }
   };
 
   const handleSendAudioChunk = (audioBase64: string) => {
@@ -248,7 +251,18 @@ export default function App() {
       event_type: 'audio_chunk',
       payload: {
         audio_base64: audioBase64,
-        language,
+        tts_enabled: true,
+      },
+    });
+  };
+
+  const handleSendPhoto = async (file: File) => {
+    const imageBase64 = await photoToJpegBase64(file);
+    clientRef.current?.sendEvent({
+      event_type: 'status_photo',
+      payload: {
+        image_base64: imageBase64,
+        mime_type: 'image/jpeg',
         tts_enabled: true,
       },
     });
@@ -273,10 +287,9 @@ export default function App() {
     });
   };
 
-  const handleRunVoiceSample = (utterance: string, lang: LanguageCode) => {
+  const handleRunVoiceSample = (utterance: string) => {
     setActiveView('citizen');
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    handleSetPreferences(lang, lowLiteracyMode);
     handleSendText(utterance);
   };
 
@@ -289,6 +302,8 @@ export default function App() {
     setSelectedCitationId(cid);
     setCitationDrawerOpen(true);
   };
+
+  const isOffline = connectionStatus === 'offline';
 
   return (
     <MotionConfig reducedMotion="user">
@@ -305,9 +320,34 @@ export default function App() {
           onNewSession={handleNewSession}
         />
 
+        {isOffline && (
+          <div
+            role="alert"
+            className="fixed top-[72px] left-1/2 -translate-x-1/2 z-40 w-[min(94vw,680px)] rounded-xl bg-[#7F1D1D]/95 border border-[#EF4444]/60 px-4 py-2.5 shadow-xl backdrop-blur-md flex items-center justify-between gap-3 text-xs sm:text-sm text-white"
+          >
+            <div className="flex items-center gap-2 min-w-0">
+              <AlertTriangle className="w-4 h-4 text-[#FCA5A5] shrink-0" />
+              <span className="font-medium truncate">
+                Backend Offline (start uvicorn on :8000)
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={handleRetryConnection}
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-[#7F1D1D] text-xs font-semibold hover:bg-[#FEE2E2] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <RefreshCw className="w-3 h-3" />
+              Retry
+            </button>
+          </div>
+        )}
+
         <main>
           {activeView === 'overview' && (
             <OverviewView
+              client={clientInstance}
+              connectionStatus={connectionStatus}
+              refreshNonce={refreshNonce}
               onNavigate={handleNavigate}
               onRunVoiceSample={handleRunVoiceSample}
             />
@@ -316,23 +356,19 @@ export default function App() {
           {activeView === 'citizen' && (
             <CitizenVoiceView
               fsmState={fsmState}
-              language={language}
+              connectionStatus={connectionStatus}
               lowLiteracyMode={lowLiteracyMode}
               sunlightMode={sunlightMode}
               onToggleSunlight={() => setSunlightMode((s) => !s)}
-              onSetPreferences={handleSetPreferences}
+              onSetSlowAudio={handleSetSlowAudio}
               onSendText={handleSendText}
               onSendAudioChunk={handleSendAudioChunk}
+              onSendPhoto={handleSendPhoto}
               onUpdateSlot={handleUpdateSlot}
               onCancelTts={handleCancelTts}
               onOpenCitation={handleOpenCitation}
-              onResumeFromTrust={() => {
-                if (clientRef.current?.getMode() === 'live') {
-                  handleSendText('Resume');
-                } else {
-                  setFsmState(prevNonTrustState);
-                }
-              }}
+              onResumeFromTrust={() => handleSendText('Resume')}
+              onNewCall={handleNewSession}
               userTranscript={userTranscript}
               assistantResponse={assistantResponse}
               slots={slots}
@@ -344,9 +380,11 @@ export default function App() {
             />
           )}
 
-          {activeView === 'inspector' && clientRef.current && (
+          {activeView === 'inspector' && clientInstance && (
             <InspectorView
-              client={clientRef.current}
+              client={clientInstance}
+              connectionStatus={connectionStatus}
+              refreshNonce={refreshNonce}
               currentState={fsmState}
               latestDebug={latestDebug}
               turns={turnsHistory}
@@ -357,12 +395,12 @@ export default function App() {
           )}
         </main>
 
-        {clientRef.current && (
+        {clientInstance && (
           <CitationDrawer
             open={citationDrawerOpen}
             citationId={selectedCitationId}
-            activePackId={activePackId ?? 'TN-DWP'}
-            client={clientRef.current}
+            activePackId={activePackId}
+            client={clientInstance}
             onClose={() => setCitationDrawerOpen(false)}
           />
         )}

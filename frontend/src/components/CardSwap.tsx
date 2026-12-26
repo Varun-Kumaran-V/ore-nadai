@@ -1,12 +1,10 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-import type { LanguageCode } from '../types/contract';
 
 export interface VoiceCardItem {
   id: string;
   label: string;
-  language: LanguageCode;
   utterance: string;
   contextNote: string;
   packId: string;
@@ -14,41 +12,37 @@ export interface VoiceCardItem {
 
 const VOICE_CARDS: VoiceCardItem[] = [
   {
-    id: 'tamil-dwp',
-    label: 'Tamil · Widow Pension',
-    language: 'ta',
-    utterance: 'En husband poyitu rendu maasam aachu, enakku 42 vayasu, Chennai...',
-    contextNote: 'Triggers TN-DWP age 18+ eligibility & missing income check.',
-    packId: 'TN-DWP',
+    id: 'tamil-pension',
+    label: 'Tamil · Old age pension',
+    utterance: 'அம்மாவுக்கு முதியோர் பென்ஷன் ரெண்டு மாசமா வரல, மதுரை',
+    contextNote: 'Reads the proof you share and finds why the payment failed.',
+    packId: 'PENSION',
   },
   {
-    id: 'tanglish-inc',
-    label: 'Tanglish · Income Certificate',
-    language: 'tanglish',
-    utterance: 'College scholarship-ku urgent-aa income certificate venum, 1.2 lakhs, Coimbatore...',
-    contextNote: 'Routes directly to e-Sevai REV-101 checklist & VAO verification.',
-    packId: 'TN-INC',
+    id: 'mixed-gas',
+    label: 'Tamil + English · Gas subsidy',
+    utterance: 'Gas subsidy varala, reason enna-nu theriyala',
+    contextNote: 'Checks this year’s refill limit and the Aadhaar scan rule.',
+    packId: 'LPG',
   },
   {
-    id: 'hinglish-proxy',
-    label: 'Hinglish · Proxy Caller',
-    language: 'hinglish',
-    utterance: 'Main apni mummy ke liye old age pension check kar raha hoon, age 63, Madurai, income 4000 monthly...',
-    contextNote: 'Activates proxy_mode so applicant age/income stays separate from caller.',
-    packId: 'TN-OAP',
+    id: 'mixed-ration',
+    label: 'Hindi + English · Ration',
+    utterance: 'Mera ration band ho gaya, dukaan wala nahi de raha',
+    contextNote: 'Finds out whether the card is blocked, unused or waiting for e-KYC.',
+    packId: 'RATION',
   },
   {
     id: 'hindi-pmkisan',
-    label: 'Hindi · PM-KISAN Remediation',
-    language: 'hi',
-    utterance: "Mera installment hold pe hai, portal pe land seeding 'No' show ho raha...",
-    contextNote: 'Diagnoses PFMS Land Seeding blocker & generates Block Office remediation.',
+    label: 'Hindi · PM-KISAN',
+    utterance: 'पापा को पीएम किसान की किस्त नहीं आई',
+    contextNote: 'Checks e-KYC, land records, family rule and the last payment date.',
     packId: 'PM-KISAN',
   },
 ];
 
 interface CardSwapProps {
-  onRunUtterance: (utterance: string, language: LanguageCode) => void;
+  onRunUtterance: (utterance: string) => void;
 }
 
 export function CardSwap({ onRunUtterance }: CardSwapProps) {
@@ -140,7 +134,7 @@ export function CardSwap({ onRunUtterance }: CardSwapProps) {
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
-                      onRunUtterance(card.utterance, card.language);
+                      onRunUtterance(card.utterance);
                     }}
                     className="px-3.5 py-2 rounded-full bg-[#E8622C] hover:bg-[#F2723E] text-[#09090B] text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer"
                   >

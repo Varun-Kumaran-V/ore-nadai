@@ -1,5 +1,5 @@
 /**
- * Pure WebAudio & PCM16 WAV encoding/decoding utilities for VaaniSeva.
+ * Pure WebAudio & PCM16 WAV encoding/decoding utilities for Ore Nadai.
  */
 
 export function computeRms(samples: Float32Array): number {

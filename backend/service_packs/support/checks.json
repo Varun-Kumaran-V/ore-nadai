@@ -1,0 +1,134 @@
+{
+  "aadhaar_link": {
+    "ask": {"en": "Is that bank account linked with Aadhaar? Have you checked?", "ta": "அந்த பேங்க் அக்கவுண்ட்ல ஆதார் லிங்க் ஆயிருக்கா? செக் பண்ணிப் பாத்தீங்களா?", "hi": "वो बैंक खाता आधार से जुड़ा है? आपने जाँचा है?"},
+    "options": {
+      "linked": {"meaning": "yes, Aadhaar is linked to that account", "clears": ["aadhaar_not_linked"], "said": {"en": "Aadhaar is linked with the account", "ta": "அக்கவுண்ட்ல ஆதார் லிங்க் ஆயிருக்கு", "hi": "खाता आधार से जुड़ा है"}},
+      "not_linked": {"meaning": "no, Aadhaar is not linked to that account", "shows": "aadhaar_not_linked", "said": {"en": "Aadhaar is not linked with the account", "ta": "அக்கவுண்ட்ல ஆதார் லிங்க் ஆகல", "hi": "खाता आधार से नहीं जुड़ा है"}},
+      "not_sure": {"meaning": "does not know or has not checked", "next": "aadhaar_page"}
+    }
+  },
+  "aadhaar_page": {
+    "ask": {"en": "Let us check it now. Press the Aadhaar button on the screen, enter the OTP there, and open Bank Seeding Status. What does it say? If you cannot do it now, say later.", "ta": "இப்பவே பாத்துடலாம். ஸ்கிரீன்ல இருக்கற ஆதார் பட்டன அமுக்கி, அங்க OTP போட்டு, Bank Seeding Status-ஐ ஓபன் பண்ணுங்க. என்ன காட்டுது? இப்ப முடியலன்னா அப்புறம்னு சொல்லுங்க.", "hi": "अभी देख लेते हैं। स्क्रीन पर आधार वाला बटन दबाइए, वहाँ OTP डालिए और Bank Seeding Status खोलिए। क्या लिखा है? अभी नहीं हो सकता तो बाद में कहिए।"},
+    "page": "aadhaar_bank",
+    "options": {
+      "active": {"meaning": "it shows Active or shows a bank name", "clears": ["aadhaar_not_linked"], "said": {"en": "the Aadhaar page shows a linked bank", "ta": "ஆதார் பேஜ்ல பேங்க் லிங்க் ஆயிருக்குன்னு காட்டுது", "hi": "आधार की साइट पर बैंक जुड़ा दिख रहा है"}},
+      "inactive": {"meaning": "it shows Inactive, nothing, or no bank", "shows": "aadhaar_not_linked", "said": {"en": "the Aadhaar page shows no linked bank", "ta": "ஆதார் பேஜ்ல எந்த பேங்க்கும் லிங்க் ஆகலன்னு காட்டுது", "hi": "आधार की साइट पर कोई बैंक जुड़ा नहीं दिख रहा"}},
+      "later": {"meaning": "cannot do it now, or will do it later"}
+    }
+  },
+  "other_account": {
+    "ask": {"en": "Is there any other bank account in the same name? Did you check whether the money came there?", "ta": "அதே பேர்ல வேற பேங்க் அக்கவுண்ட் இருக்கா? அங்க பணம் வந்திருக்கான்னு பாத்தீங்களா?", "hi": "उसी नाम से कोई और बैंक खाता है? वहाँ पैसा आया या नहीं, देखा है?"},
+    "options": {
+      "money_there": {"meaning": "yes, the money came to the other account", "shows": "wrong_bank", "said": {"en": "the money came to another account", "ta": "வேற அக்கவுண்டுக்கு பணம் வந்திருக்கு", "hi": "पैसा दूसरे खाते में आया है"}},
+      "only_one": {"meaning": "no other account, or checked and no money there", "clears": ["wrong_bank"], "said": {"en": "the money did not come to any other account", "ta": "வேற அக்கவுண்டுக்கும் பணம் வரல", "hi": "किसी और खाते में भी पैसा नहीं आया"}},
+      "not_sure": {"meaning": "has another account but has not checked, or does not know"}
+    }
+  },
+  "account_used": {
+    "ask": {"en": "When was money last put into or taken out of that account?", "ta": "அந்த அக்கவுண்ட்ல கடைசியா எப்ப பணம் போட்டீங்க, இல்ல எடுத்தீங்க?", "hi": "उस खाते में आख़िरी बार पैसा कब डाला या निकाला था?"},
+    "options": {
+      "recent": {"meaning": "used within the last two years", "clears": ["account_inactive", "account_closed"], "said": {"en": "the account is in use", "ta": "அக்கவுண்ட் யூஸ்ல தான் இருக்கு", "hi": "खाता इस्तेमाल में है"}},
+      "long_ago": {"meaning": "not used for two years or more, or the bank said it is inactive", "shows": "account_inactive", "said": {"en": "the account has not been used for a long time", "ta": "அக்கவுண்ட் ரொம்ப நாளா யூஸ் பண்ணல", "hi": "खाता बहुत दिन से इस्तेमाल नहीं हुआ"}},
+      "closed": {"meaning": "the account is closed", "shows": "account_closed", "said": {"en": "the account is closed", "ta": "அக்கவுண்ட் க்ளோஸ் ஆயிடுச்சு", "hi": "खाता बंद हो चुका है"}},
+      "not_sure": {"meaning": "does not know"}
+    }
+  },
+  "names": {
+    "ask": {"en": "Is the name spelt the same way on the Aadhaar card, the passbook and the order?", "ta": "ஆதார் கார்டு, பாஸ்புக், ஆர்டர், மூணுலயும் பேர் ஒரே மாதிரி இருக்கா?", "hi": "आधार कार्ड, पासबुक और ऑर्डर, तीनों पर नाम एक जैसा लिखा है?"},
+    "options": {
+      "same": {"meaning": "the names are the same", "clears": ["name_mismatch"], "said": {"en": "the name is the same on all papers", "ta": "எல்லா பேப்பர்லயும் பேர் ஒரே மாதிரி இருக்கு", "hi": "सब काग़ज़ों पर नाम एक जैसा है"}},
+      "different": {"meaning": "the names or spellings are different", "shows": "name_mismatch", "said": {"en": "the name is different on the papers", "ta": "பேப்பர்ல பேர் வேற வேற மாதிரி இருக்கு", "hi": "काग़ज़ों पर नाम अलग-अलग है"}},
+      "not_sure": {"meaning": "does not know"}
+    }
+  },
+  "year_scan": {
+    "ask": {"en": "Did you do the face or finger scan this year?", "ta": "இந்த வருஷம் face இல்லன்னா finger scan பண்ணீங்களா?", "hi": "इस साल चेहरे या अंगूठे वाला स्कैन करवाया था?"},
+    "options": {
+      "done": {"meaning": "this year's scan is done", "clears": ["yearly_check", "scan_failed"], "said": {"en": "this year's scan is done", "ta": "இந்த வருஷ ஸ்கேன் முடிஞ்சுது", "hi": "इस साल का स्कैन हो गया है"}},
+      "not_done": {"meaning": "this year's scan is not done yet", "also": "do_scan", "said": {"en": "this year's scan is not done yet", "ta": "இந்த வருஷ ஸ்கேன் இன்னும் பண்ணல", "hi": "इस साल का स्कैन अभी नहीं हुआ है"}},
+      "failed": {"meaning": "the scan was tried but the machine did not accept it", "shows": "scan_failed", "said": {"en": "the scan was tried but failed", "ta": "ஸ்கேன் பண்ணப்ப மிஷின் எடுக்கல", "hi": "स्कैन किया पर मशीन ने नहीं लिया"}},
+      "not_sure": {"meaning": "does not know"}
+    }
+  },
+  "life_certificate": {
+    "ask": {"en": "When did you last give the life certificate, the Jeevan Pramaan?", "ta": "லைஃப் சர்டிஃபிகேட், அதாவது ஜீவன் பிரமாண், கடைசியா எப்ப குடுத்தீங்க?", "hi": "जीवन प्रमाण पत्र आख़िरी बार कब दिया था?"},
+    "options": {
+      "within_year": {"meaning": "given within the last 12 months", "clears": ["life_certificate"], "said": {"en": "the life certificate was given within a year", "ta": "லைஃப் சர்டிஃபிகேட் ஒரு வருஷத்துக்குள்ள குடுத்தாச்சு", "hi": "जीवन प्रमाण पत्र एक साल के अंदर दिया है"}},
+      "older": {"meaning": "given more than 12 months ago, or not given", "shows": "life_certificate", "said": {"en": "no life certificate was given in the last year", "ta": "ஒரு வருஷமா லைஃப் சர்டிஃபிகேட் குடுக்கல", "hi": "एक साल से जीवन प्रमाण पत्र नहीं दिया"}},
+      "not_sure": {"meaning": "does not know"}
+    }
+  },
+  "scheme_ekyc": {
+    "ask": {"en": "Is the PM-KISAN e-KYC done?", "ta": "PM கிசானுக்கு e-KYC முடிச்சீங்களா?", "hi": "पीएम किसान की e-KYC हो गई है?"},
+    "options": {
+      "done": {"meaning": "e-KYC is done", "clears": ["ekyc_pending"], "said": {"en": "the e-KYC is done", "ta": "e-KYC முடிஞ்சுது", "hi": "e-KYC हो गई है"}},
+      "not_done": {"meaning": "e-KYC is not done", "shows": "ekyc_pending", "said": {"en": "the e-KYC is not done", "ta": "e-KYC முடிக்கல", "hi": "e-KYC नहीं हुई है"}},
+      "not_sure": {"meaning": "does not know"}
+    }
+  },
+  "land_link": {
+    "ask": {"en": "Is the land in the farmer's own name, and is it linked with the PM-KISAN number or Farmer ID?", "ta": "நிலம் விவசாயி பேர்லயே இருக்கா? அத PM கிசான் நம்பர் இல்ல விவசாயி ஐடியோட லிங்க் பண்ணியாச்சா?", "hi": "ज़मीन किसान के अपने नाम पर है? वो पीएम किसान नंबर या किसान आईडी से जुड़ी है?"},
+    "options": {
+      "linked": {"meaning": "the land is in the farmer's name and linked", "clears": ["land_not_linked"], "said": {"en": "the land is linked", "ta": "நிலம் லிங்க் ஆயிருக்கு", "hi": "ज़मीन जुड़ी हुई है"}},
+      "not_linked": {"meaning": "the land is not linked, or is not in the farmer's name", "shows": "land_not_linked", "said": {"en": "the land is not linked", "ta": "நிலம் லிங்க் ஆகல", "hi": "ज़मीन जुड़ी नहीं है"}},
+      "not_sure": {"meaning": "does not know"}
+    }
+  },
+  "family_two": {
+    "ask": {"en": "Does anyone else in the family get this money too, or did the land come after February 2019?", "ta": "வீட்ல வேற யாருக்காவது இந்த பணம் வருதா? இல்ல அந்த நிலம் 2019 பிப்ரவரிக்கு அப்புறம் வந்ததா?", "hi": "घर में किसी और को भी ये पैसा मिलता है? या ज़मीन फ़रवरी 2019 के बाद मिली है?"},
+    "options": {
+      "yes": {"meaning": "yes to either", "shows": "under_verification", "said": {"en": "two people in the family are paid, or the land came after February 2019", "ta": "வீட்ல ரெண்டு பேருக்கு வருது, இல்ல நிலம் 2019-க்கு அப்புறம் வந்தது", "hi": "परिवार में दो लोगों को मिलता है या ज़मीन 2019 के बाद की है"}},
+      "no": {"meaning": "no to both", "clears": ["under_verification"], "said": {"en": "only one person in the family is paid", "ta": "வீட்ல ஒருத்தருக்கு மட்டும் தான் வருது", "hi": "परिवार में एक ही व्यक्ति को मिलता है"}},
+      "not_sure": {"meaning": "does not know"}
+    }
+  },
+  "family_change": {
+    "ask": {"en": "Has anyone in the family recently got a government job, a government pension or a car, or started paying income tax?", "ta": "வீட்ல யாருக்காவது புதுசா அரசு வேலை, அரசு பென்ஷன், கார் வந்துச்சா? இல்ல யாராவது வருமான வரி கட்றாங்களா?", "hi": "घर में किसी को हाल में सरकारी नौकरी, सरकारी पेंशन या कार मिली है? या कोई इनकम टैक्स भरता है?"},
+    "options": {
+      "yes": {"meaning": "yes to any of them", "shows": "removed", "said": {"en": "someone in the family has a government job, pension, car or pays income tax", "ta": "வீட்ல ஒருத்தருக்கு அரசு வேலை, பென்ஷன், கார் இல்ல வருமான வரி இருக்கு", "hi": "घर में किसी के पास सरकारी नौकरी, पेंशन, कार है या कोई टैक्स भरता है"}},
+      "no": {"meaning": "no to all", "clears": ["removed"], "said": {"en": "nothing changed in the family", "ta": "வீட்ல எதுவும் மாறல", "hi": "घर में कुछ नहीं बदला"}},
+      "not_sure": {"meaning": "does not know"}
+    }
+  },
+  "ration_gap": {
+    "ask": {"en": "Before this, had you bought anything on the card in the last six months?", "ta": "இதுக்கு முன்னாடி ஆறு மாசத்துக்குள்ள அந்த கார்டுல ஏதாவது வாங்குனீங்களா?", "hi": "इससे पहले छह महीने के अंदर उस कार्ड पर कुछ लिया था?"},
+    "options": {
+      "yes": {"meaning": "yes, bought within six months", "clears": ["ration_unused"], "said": {"en": "the card was used within six months", "ta": "ஆறு மாசத்துக்குள்ள பொருள் வாங்கியிருக்கீங்க", "hi": "छह महीने के अंदर राशन लिया था"}},
+      "no": {"meaning": "no, nothing bought for more than six months", "shows": "ration_unused", "said": {"en": "nothing was bought for over six months", "ta": "ஆறு மாசத்துக்கு மேல பொருள் வாங்கல", "hi": "छह महीने से ज़्यादा राशन नहीं लिया"}},
+      "not_sure": {"meaning": "does not know"}
+    }
+  },
+  "lpg_type": {
+    "ask": {"en": "Did you get this gas connection free under the Ujjwala scheme?", "ta": "இந்த கேஸ் கனெக்ஷன் உஜ்வாலா திட்டத்துல இலவசமா வந்ததா?", "hi": "ये गैस कनेक्शन उज्ज्वला योजना में मुफ़्त मिला था?"},
+    "options": {
+      "yes": {"meaning": "yes, it is an Ujjwala connection", "clears": ["lpg_not_ujjwala"], "said": {"en": "it is an Ujjwala connection", "ta": "உஜ்வாலா கனெக்ஷன்", "hi": "उज्ज्वला कनेक्शन है"}},
+      "no": {"meaning": "no, it is a normal connection", "shows": "lpg_not_ujjwala", "said": {"en": "it is a normal connection", "ta": "சாதாரண கனெக்ஷன்", "hi": "आम कनेक्शन है"}},
+      "not_sure": {"meaning": "does not know"}
+    }
+  },
+  "lpg_count": {
+    "ask": {"en": "How many cylinders have you taken since April?", "ta": "ஏப்ரல்ல இருந்து எத்தனை சிலிண்டர் வாங்கியிருக்கீங்க?", "hi": "अप्रैल से अब तक कितने सिलेंडर लिए हैं?"},
+    "number_split": {"above": 4, "over": "more", "within": "fewer"},
+    "options": {
+      "more": {"meaning": "five or more", "shows": "lpg_limit", "said": {"en": "more than four cylinders since April", "ta": "ஏப்ரல்ல இருந்து நாலு சிலிண்டருக்கு மேல வாங்கியாச்சு", "hi": "अप्रैल से चार से ज़्यादा सिलेंडर लिए हैं"}},
+      "fewer": {"meaning": "four or fewer", "clears": ["lpg_limit"], "said": {"en": "four cylinders or fewer since April", "ta": "ஏப்ரல்ல இருந்து நாலு சிலிண்டருக்கு மேல வாங்கல", "hi": "अप्रैल से चार या कम सिलेंडर लिए हैं"}},
+      "not_sure": {"meaning": "does not know"}
+    }
+  },
+  "lpg_scan": {
+    "ask": {"en": "Did you do the Aadhaar finger or face scan for the gas connection?", "ta": "கேஸ் கனெக்ஷனுக்கு ஆதார் கைரேகை இல்ல முகம் ஸ்கேன் பண்ணீங்களா?", "hi": "गैस कनेक्शन के लिए आधार वाला अंगूठे या चेहरे का स्कैन किया था?"},
+    "options": {
+      "done": {"meaning": "the scan is done", "clears": ["lpg_biometric"], "said": {"en": "the gas Aadhaar scan is done", "ta": "கேஸ் ஆதார் ஸ்கேன் முடிஞ்சுது", "hi": "गैस का आधार स्कैन हो गया है"}},
+      "not_done": {"meaning": "the scan is not done", "shows": "lpg_biometric", "said": {"en": "the gas Aadhaar scan is not done", "ta": "கேஸ் ஆதார் ஸ்கேன் பண்ணல", "hi": "गैस का आधार स्कैन नहीं हुआ है"}},
+      "not_sure": {"meaning": "does not know"}
+    }
+  },
+  "college_stage": {
+    "ask": {"en": "Has the college verified your application on the portal?", "ta": "உங்க விண்ணப்பத்த காலேஜ்ல போர்ட்டல்ல வெரிஃபை பண்ணிட்டாங்களா?", "hi": "कॉलेज ने पोर्टल पर आपका आवेदन वेरिफ़ाई कर दिया है?"},
+    "options": {
+      "done": {"meaning": "the college has verified it", "clears": ["institute_pending"], "said": {"en": "the college has verified the application", "ta": "காலேஜ்ல வெரிஃபை பண்ணிட்டாங்க", "hi": "कॉलेज ने वेरिफ़ाई कर दिया है"}},
+      "not_done": {"meaning": "the college has not verified it", "shows": "institute_pending", "said": {"en": "the college has not verified the application", "ta": "காலேஜ்ல இன்னும் வெரிஃபை பண்ணல", "hi": "कॉलेज ने अभी वेरिफ़ाई नहीं किया है"}},
+      "not_sure": {"meaning": "does not know"}
+    }
+  }
+}

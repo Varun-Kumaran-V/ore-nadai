@@ -25,7 +25,7 @@ A clear and concise description of the bug.
 4. Observed FSM state / response:
 
 ## Expected Behavior
-What should have happened according to `SPEC.md`?
+What should have happened according to `README.md`?
 
 ## Logs / Telemetry
 Paste relevant redacted logs, traceback, or evaluation scenario ID (e.g., `S03`, `S16`).

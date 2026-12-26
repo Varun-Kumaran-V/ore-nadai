@@ -1,112 +1,71 @@
-# Architecture Overview
+# Architecture
 
-Public-Service Navigator separates **real-time deterministic citizen guidance (Loop 1)** from **offline agentic scheme compilation (Loop 2)**. This guarantees low latency, zero hallucinated eligibility rules, strict citation grounding, and full auditability.
+Ore Nadai has one job: find out why a family's government support stopped, prove it, and send them to the right place once.
 
----
-
-## 1. Loop 1: Live Citizen Deterministic FSM
-
-Loop 1 never delegates eligibility decisions or flow control to an LLM. Gemini handles **unstructured multilingual extraction** and **empathetic verbalization**, while `fsm.py`, `rule_engine.py`, `doc_graph.py`, and `policy_guard.py` control state transitions and statutory evaluation.
-
-```mermaid
-stateDiagram-v2
-    [*] --> INTAKE
-    INTAKE --> DISAMBIGUATE : Confidence < 0.75 or multiple schemes
-    INTAKE --> SLOT_FILL : Scheme matched (LIVE pack)
-    INTAKE --> ESCALATE : Emergency (181/112) / legal dispute / adversarial
-    INTAKE --> MOCK_FORM_OR_REFERRAL : Uncompiled scheme (queue Loop 2 job)
-
-    DISAMBIGUATE --> SLOT_FILL : User selects scheme
-    DISAMBIGUATE --> INTAKE : User clarifies need
-
-    SLOT_FILL --> SLOT_FILL : Next missing mandatory slot (1 question/turn)
-    SLOT_FILL --> CONFIRM : All mandatory slots filled or unknown_by_user
-    SLOT_FILL --> ESCALATE : Safety trigger or prompt injection
-
-    CONFIRM --> SLOT_FILL : Mid-journey UPDATE_SLOT correction
-    CONFIRM --> ELIGIBILITY_EVAL : Citizen confirms high-stakes numbers
-
-    ELIGIBILITY_EVAL --> DOC_CHECK : Eligible or provisional guidance
-    ELIGIBILITY_EVAL --> MOCK_FORM_OR_REFERRAL : Ineligible (redirect + official link)
-
-    DOC_CHECK --> PREREQUISITE_PLAN : Missing prerequisite scheme (e.g. TN-INC)
-    DOC_CHECK --> MOCK_FORM_OR_REFERRAL : Docs checked & sequenced
-
-    PREREQUISITE_PLAN --> SLOT_FILL : Pivot to prerequisite pack (carry shared slots)
-    PREREQUISITE_PLAN --> MOCK_FORM_OR_REFERRAL : Action plan finalized
-
-    MOCK_FORM_OR_REFERRAL --> COMPLETE : Watermarked draft or e-Sevai referral delivered
-    COMPLETE --> [*]
-    ESCALATE --> [*]
-```
-
----
-
-## 2. Loop 2: Agentic Service Compiler (Offline Pipeline)
-
-When citizens ask for an unsupported scheme (or administrators submit an official URL/PDF circular), Loop 2 compiles a structured Service Pack into `backend/service_packs/staging/`. **Packs in `staging/` are strictly blocked from Loop 1** until a human reviewer verifies citations and promotes them to `backend/service_packs/live/`.
-
-```mermaid
-flowchart LR
-    Q["Demand Queue<br/>(service_packs/queue.json)"] --> ING["1. Ingest Agent<br/>(ingest_agent.py)<br/>Fetch Official Portal / PDF"]
-    ADMIN["Admin URL / Circular<br/>(POST /api/admin/compile)"] --> ING
-
-    ING --> COMP["2. Schema Compiler Agent<br/>(schema_compiler.py)<br/>Gemini 2.5 Pro -> ServicePack JSON"]
-    COMP --> QA["3. Citation & Adversarial QA<br/>(qa_verifier.py)<br/>Grounding >= 90% + Synthetic Cases"]
-
-    QA -- "Fails QA Gate" --> FAIL["Quarantine / Retry<br/>Log Citation Gaps"]
-    QA -- "Passes QA Gate" --> STG["4. STAGING Queue<br/>(service_packs/staging/)<br/>Blocked from Loop 1"]
-
-    STG --> REV{"Human Admin<br/>Approval?"}
-    REV -- "Approved" --> LIVE["LIVE Service Packs<br/>(service_packs/live/)<br/>Served by Loop 1"]
-    REV -- "Rejected" --> COMP
-```
-
----
-
-## 3. Real-Time Audio Streaming & Barge-In Pipeline
-
-The WebSocket gateway (`ws_citizen.py`) coordinates streaming audio, barge-in cancellation (`<= 300 ms`), PII redaction, deterministic FSM evaluation, and cached/streamed TTS playback.
+## One turn of a call
 
 ```mermaid
 sequenceDiagram
-    autonumber
-    participant C as Citizen Browser (WebAudio)
-    participant WS as FastAPI WS (ws_citizen.py)
-    participant STT as Sarvam Saaras v4 (codemix)
-    participant PG as Policy Guard (policy_guard.py)
-    participant LLM as Gemini 2.5 Flash (llm_router.py)
-    participant FSM as Deterministic FSM & Rules
-    participant TTS as Sarvam Bulbul v4 Flash + Cache
+    participant C as Web app
+    participant W as Server (ws_citizen.py)
+    participant S as Sarvam Saaras v4
+    participant P as Policy guard
+    participant G as Gemini 3.5 Flash-Lite
+    participant R as Case and reason rules
+    participant T as Sarvam Bulbul v4 Flash
 
-    C->>WS: Binary PCM/WebM audio chunks + lang preference
-    WS->>STT: Stream audio + per-service domain hotwords
-    STT-->>WS: Partial / Final transcript + ASR confidence
-
-    Note over C,WS: If citizen speaks during playback -> cancel TTS stream <= 300ms
-
-    WS->>PG: Scan transcript (redact OTP / 12-digit Aadhaar, check 181/112)
-    alt Emergency or Policy Escalation
-        PG-->>FSM: Force ESCALATE state
-    else Safe Input
-        WS->>LLM: Extract intent + typed slots (structured JSON)
-        LLM-->>FSM: Candidate slot updates
-        FSM->>FSM: Validate transitions, rule_engine.py, doc_graph.py
-        FSM-->>LLM: Allowed response spec + citations (1 question max)
-        LLM-->>WS: Target-language response text
+    C->>W: Voice, text or a photo
+    W->>S: Audio, mixed-language mode
+    S-->>W: Transcript and confidence
+    W->>P: Remove Aadhaar and OTP, look for danger words
+    alt The caller sounds in danger
+        P-->>C: 112 or 14416 first
+    else Safe
+        W->>G: What did the caller say?
+        G-->>W: Scheme, month, place and answers as JSON
+        W->>R: Facts and proof so far
+        R-->>W: Next question, summary, or reason and fix
+        W->>T: Reply in the caller's language
+        T-->>C: Spoken reply and result card
     end
-
-    WS->>TTS: Check static cache -> else stream Bulbul v4 Flash (Indian numerals)
-    TTS-->>WS: Audio chunks + telemetry (stt_ms, llm_ms, fsm_ms, tts_ms)
-    WS-->>C: Audio stream + UI card + Judge Inspector debug event
 ```
 
----
+## The support case
 
-## 4. Module Responsibilities
+```mermaid
+stateDiagram-v2
+    [*] --> Scheme : "My money stopped"
+    Scheme --> Details : Which scheme, district and month
+    Details --> Proof : Number, photo, SMS or a direct answer
+    Proof --> Proof : One proof question at a time
+    Proof --> Summary : Enough is known
+    Summary --> Details : The caller corrects something
+    Summary --> Answer : The caller says yes
+    Answer --> [*]
+```
 
-- **`backend/app/models/`**: Pydantic v2 schemas for Service Packs (`service_pack.py`), FSM sessions (`session.py`), and WebSocket/REST payloads (`protocol.py`).
-- **`backend/app/core/`**: Deterministic runtime (`fsm.py`, `rule_engine.py`, `doc_graph.py`, `policy_guard.py`, `telemetry.py`). Zero LLM math; full auditability.
-- **`backend/app/services/`**: External I/O adapters (`speech_gateway.py`, `llm_router.py`, `mock_form.py`).
-- **`backend/app/compiler/`**: Loop 2 offline compilation (`ingest_agent.py`, `schema_compiler.py`, `qa_verifier.py`, `registry.py`).
-- **`backend/app/api/`**: Transport layer (`ws_citizen.py` for Loop 1 real-time voice, `rest_admin.py` for Judge Inspector & Loop 2 management).
+- `support_talk.py` runs the conversation. It asks one question at a time and reads everything back once.
+- `support_case.py` holds the reason rules. A reason counts only when a record, a photo, an official message or a direct answer shows it. Gemini and news never choose the reason.
+- `support_cues.py` recognises everyday phrases when Gemini is not available.
+- `support_words.py` holds the reply sentences in three languages, so facts do not change in translation.
+- `support_guide.py` loads the facts in `service_packs/support/`.
+
+## Limits built in
+
+- There is no connection to a government system. Official status pages ask for a captcha or an OTP, so the family opens them and shares the result.
+- Payment records are made up and carry a "Practice record" label on screen.
+- Aadhaar and OTP digits are removed before anything is saved.
+- After two unclear answers the call moves to typing or to a person.
+- The reply always leaves the final decision to the office.
+
+## New schemes and rule changes
+
+`backend/app/compiler/` reads an official page or PDF, drafts a service pack with Gemini, and checks its citations. Drafts stay in `service_packs/staging/` until a person approves them. Callers are never served from staging.
+
+## The older application flow
+
+`fsm.py`, `rule_engine.py`, `doc_graph.py` and `mock_form.py` came first. They help a person prepare a widow pension or income certificate application, and produce a draft marked as not submitted. The support case above is now the main journey.
+
+## Records
+
+`telemetry.py` saves the time, cost and state of each turn in SQLite. The Inspector page in the web app shows them for the current call.

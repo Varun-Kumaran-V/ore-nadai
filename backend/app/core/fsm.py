@@ -3,11 +3,22 @@
 from dataclasses import dataclass, field
 from typing import Any
 
+from app.core import replies, support_talk
 from app.core.doc_graph import DocumentGraph, DocumentPlan
 from app.core.policy_guard import GuardResult
 from app.core.rule_engine import EligibilityVerdict, RuleEngine, RuleEvaluationResult
+from app.core.safety_lexicon import safety_reply
+from app.core.support_cues import starts_a_case
+from app.core.support_guide import SupportGuide, get_guide
 from app.models.service_pack import ServicePack, SlotDefinition
-from app.models.session import AuditEvent, CitizenSession, FSMState, SlotStatus, SlotValue
+from app.models.session import (
+    AuditEvent,
+    CitizenSession,
+    FSMState,
+    SlotStatus,
+    SlotValue,
+    SupportCase,
+)
 from app.services.mock_form import generate_mock_form
 
 
@@ -28,6 +39,7 @@ class ExtractedTurnData:
     is_denial: bool = False
     out_of_scope: bool = False
     out_of_scope_topic: str | None = None
+    safety_concern: str = "none"
 
 
 @dataclass(slots=True)
@@ -44,6 +56,7 @@ class FSMTurnResult:
     mock_form: dict[str, Any] | None = None
     audio_chunks_plan: list[list[str]] = field(default_factory=list)
     demand_job_query: str | None = None
+    support_case: dict[str, Any] | None = None
 
 
 class ConversationFSM:
@@ -57,9 +70,51 @@ class ConversationFSM:
         self,
         rule_engine: RuleEngine | None = None,
         doc_graph: DocumentGraph | None = None,
+        support_guide: SupportGuide | None = None,
     ) -> None:
         self.rule_engine = rule_engine or RuleEngine()
         self.doc_graph = doc_graph or DocumentGraph(self.rule_engine)
+        self.support_guide = support_guide or get_guide()
+
+    def _support_case_turn(
+        self,
+        session: CitizenSession,
+        utterance: str,
+        ext: ExtractedTurnData,
+        guard_result: GuardResult,
+    ) -> FSMTurnResult:
+        if session.support_case is None or session.support_case.done:
+            session.support_case = SupportCase()
+        turn = support_talk.take_turn(
+            session.support_case,
+            utterance,
+            ext.extracted_slots,
+            self.support_guide,
+            language=session.language,
+            agrees=ext.is_confirmation,
+            disagrees=ext.is_denial,
+        )
+        self._record_transition(
+            session, turn.state, turn.reason, redacted_fields=guard_result.redacted_fields
+        )
+        return FSMTurnResult(
+            state=session.state,
+            response_intent=turn.intent,
+            prompt_spec={"fallback_text": turn.text},
+            support_case=turn.result,
+        )
+
+    def _answer_after_case(
+        self, session: CitizenSession, case: SupportCase, utterance: str
+    ) -> FSMTurnResult:
+        turn = support_talk.answer_after(case, utterance, self.support_guide, session.language)
+        self._record_transition(session, turn.state, turn.reason)
+        return FSMTurnResult(
+            state=session.state,
+            response_intent=turn.intent,
+            prompt_spec={"fallback_text": turn.text},
+            support_case=turn.result,
+        )
 
     def missing_mandatory_slots(
         self, session: CitizenSession, pack: ServicePack
@@ -240,6 +295,7 @@ class ConversationFSM:
         eval_res = self.rule_engine.evaluate_pack(pack, session.slots)
         eval_summary, trace_dicts = self._serialize_eval(eval_res)
         session.last_eligibility = eval_summary
+        service = replies.service_name(pack.pack_id, session.language, pack.name_en)
 
         self._record_transition(
             session,
@@ -272,11 +328,11 @@ class ConversationFSM:
                     "verdict": EligibilityVerdict.INELIGIBLE.value,
                     "failed_rules": trace_dicts,
                     "referrals": pack.referrals.model_dump(),
-                    "fallback_text": (
-                        f"Based on the statutory rules for {pack.name_en}, this profile is currently "
-                        f"ineligible ({', '.join(eval_res.failed_rules)}). "
-                        f"You may verify details or raise a query at {pack.referrals.portal_url} "
-                        f"or call helpline {pack.referrals.helpline_numbers[0].number if pack.referrals.helpline_numbers else '1100'}."
+                    "fallback_text": replies.reply(
+                        "not_a_match",
+                        session.language,
+                        service=service,
+                        reasons=replies.reasons(eval_res.failed_rules, session.language),
                     ),
                 },
                 citations=eval_res.citations,
@@ -310,7 +366,6 @@ class ConversationFSM:
                 f"Missing/expired prerequisite {prereq_id} required before {pack.pack_id}",
                 citations=eval_res.citations,
             )
-            step1 = plan.steps[0]
             return FSMTurnResult(
                 state=session.state,
                 response_intent="prerequisite_plan",
@@ -320,10 +375,8 @@ class ConversationFSM:
                     "verdict": eval_res.verdict.value,
                     "steps": serialized_plan["steps"],
                     "warnings": serialized_plan["warnings"],
-                    "fallback_text": (
-                        f"You appear {eval_res.verdict.value.lower()} for {pack.name_en}, "
-                        f"but you need {prereq_id} first (Step 1: {step1.title}, then Step 2: {pack.name_en}). "
-                        "Shall we prepare your Step 1 prerequisite with the details you already shared?"
+                    "fallback_text": replies.reply(
+                        "certificate_first", session.language, service=service
                     ),
                 },
                 citations=eval_res.citations,
@@ -355,10 +408,15 @@ class ConversationFSM:
                 "warnings": serialized_plan["warnings"],
                 "audio_chunks_plan": chunks,
                 "referrals": pack.referrals.model_dump(),
-                "fallback_text": (
-                    f"Good news: based on your inputs, your profile is {eval_res.verdict.value} for {pack.name_en}. "
-                    f"I have prepared an unofficial DRAFT / MOCK APPLICATION (not officially submitted) "
-                    f"and a {len(plan.required_documents)}-item document checklist for {pack.referrals.service_center_type}."
+                "fallback_text": replies.reply(
+                    "ready"
+                    if eval_res.verdict == EligibilityVerdict.ELIGIBLE
+                    else "ready_not_sure",
+                    session.language,
+                    service=service,
+                    papers=replies.paper_names(
+                        serialized_plan["required_documents"], session.language
+                    ),
                 ),
             },
             citations=eval_res.citations,
@@ -389,7 +447,7 @@ class ConversationFSM:
         if guard_result.escalate:
             target_state = (
                 FSMState.EMERGENCY_ESCALATE
-                if guard_result.escalation_type == "emergency"
+                if guard_result.escalation_type in ("emergency", "self_harm")
                 else FSMState.ESCALATE
             )
             session.escalation_info = {
@@ -403,7 +461,6 @@ class ConversationFSM:
                 guard_result.escalation_reason or "Policy escalation triggered",
                 redacted_fields=guard_result.redacted_fields,
             )
-            helpline_text = ", ".join(guard_result.helplines) if guard_result.helplines else "1100"
             return FSMTurnResult(
                 state=session.state,
                 response_intent=f"escalate_{guard_result.escalation_type}",
@@ -411,9 +468,8 @@ class ConversationFSM:
                     "escalation_type": guard_result.escalation_type,
                     "helplines": guard_result.helplines,
                     "reason": guard_result.escalation_reason,
-                    "fallback_text": (
-                        f"{guard_result.escalation_reason} "
-                        f"Please contact verified helpline(s): {helpline_text}."
+                    "fallback_text": safety_reply(
+                        guard_result.escalation_type, session.language
                     ),
                 },
             )
@@ -432,8 +488,12 @@ class ConversationFSM:
                 source_turn=session.turn_count,
             )
 
-        # 3. Consecutive ASR garbled input fallback (RQ-20)
-        if event_type == "audio_chunk" and (
+        # 3. Consecutive ASR garbled input fallback (RQ-20). A support case judges the words
+        # instead, because a clear one-word answer such as "Chennai" gets a low score.
+        about_support = session.active_pack_id is None and (
+            session.support_case is not None or starts_a_case(utterance)
+        )
+        if event_type == "audio_chunk" and not about_support and (
             asr_confidence < self.ASR_GARBLED_THRESHOLD or not utterance.strip()
         ):
             session.retry_count += 1
@@ -451,10 +511,7 @@ class ConversationFSM:
                     response_intent="multimodal_fallback",
                     prompt_spec={
                         "retry_count": session.retry_count,
-                        "fallback_text": (
-                            "Audio is unclear right now. Please type your message or tap one of the "
-                            "on-screen options to continue."
-                        ),
+                        "fallback_text": replies.reply("please_type", session.language),
                     },
                 )
             return FSMTurnResult(
@@ -462,7 +519,7 @@ class ConversationFSM:
                 response_intent="asr_retry_once",
                 prompt_spec={
                     "retry_count": session.retry_count,
-                    "fallback_text": "Sorry, I could not hear clearly. Please repeat slowly.",
+                    "fallback_text": replies.reply("say_again", session.language),
                 },
             )
 
@@ -492,11 +549,7 @@ class ConversationFSM:
                 response_intent="trust_sidebar",
                 prompt_spec={
                     "resume_state": session.resume_state.value if session.resume_state else "INTAKE",
-                    "fallback_text": (
-                        "This is an unofficial preparation assistant — we never ask for or store OTPs, "
-                        "bank PINs, or full 12-digit Aadhaar numbers, and we only guide you using verified "
-                        "Tamil Nadu / India government circulars. Ready to continue where we left off?"
-                    ),
+                    "fallback_text": replies.reply("trust", session.language),
                 },
             )
 
@@ -509,7 +562,27 @@ class ConversationFSM:
                 "Resumed from TRUST_SIDEBAR without losing slot state",
             )
 
-        # 5. Mid-journey UPDATE_SLOT correction & immediate re-evaluation (RQ-06 / S10)
+        # 5. Support the caller already gets has stopped or did not arrive
+        in_case = session.support_case is not None and not session.support_case.done
+        new_case = session.active_pack_id is None and (
+            event_type == "status_photo"
+            or ext.intent == "support_stopped"
+            or starts_a_case(utterance)
+        )
+        if session.support_case is not None and session.support_case.handed_over and not new_case:
+            support_talk.reopen(session.support_case)
+            in_case = True
+        if event_type != "update_slot" and (in_case or new_case):
+            return self._support_case_turn(session, utterance, ext, guard_result)
+        if (
+            session.support_case is not None
+            and session.active_pack_id is None
+            and event_type != "update_slot"
+            and (support_talk.asks_about_result(utterance) or not (ext.pack_id or ext.out_of_scope))
+        ):
+            return self._answer_after_case(session, session.support_case, utterance)
+
+        # 6. Mid-journey UPDATE_SLOT correction & immediate re-evaluation (RQ-06 / S10)
         if event_type == "update_slot" and update_slots:
             active_pack = (
                 available_packs.get(session.active_pack_id) if session.active_pack_id else None
@@ -533,7 +606,7 @@ class ConversationFSM:
             available_packs.get(session.active_pack_id) if session.active_pack_id else None
         )
 
-        # 6. Handle PREREQUISITE_PLAN pivot into Step 1 pack (e.g., TN-INC)
+        # 7. Handle PREREQUISITE_PLAN pivot into Step 1 pack (e.g., TN-INC)
         if session.state == FSMState.PREREQUISITE_PLAN and session.last_doc_plan:
             prereq_ids = session.last_doc_plan.get("prerequisite_pack_ids", [])
             if prereq_ids and (ext.is_confirmation or ext.intent == "confirm" or not ext.is_denial):
@@ -570,7 +643,7 @@ class ConversationFSM:
                         reason_prefix="Prerequisite pack evaluation",
                     )
 
-        # 7. Handle mid-journey corrections during CONFIRM / post-evaluation states
+        # 8. Handle mid-journey corrections during CONFIRM / post-evaluation states
         if ext.is_correction and ext.extracted_slots and active_pack is not None:
             self._apply_extracted_slots(
                 session,
@@ -593,8 +666,8 @@ class ConversationFSM:
                     reason_prefix="Mid-journey correction recomputation",
                 )
 
-        # 8. State-specific progression
-        if session.state in (FSMState.INTAKE, FSMState.DISAMBIGUATE):
+        # 9. State-specific progression
+        if session.state in (FSMState.INTAKE, FSMState.DISAMBIGUATE) or active_pack is None:
             if ext.out_of_scope:
                 self._record_transition(
                     session,
@@ -609,11 +682,7 @@ class ConversationFSM:
                         "topic": ext.out_of_scope_topic or utterance,
                         "portal_url": "https://www.tnesevai.tn.gov.in/",
                         "helpline": "1100",
-                        "fallback_text": (
-                            "This scheme is not yet in our human-verified LIVE service packs, so I cannot "
-                            "assess your eligibility directly. Please check https://www.tnesevai.tn.gov.in/ "
-                            "or call helpline 1100, and I have queued this scheme for verification."
-                        ),
+                        "fallback_text": replies.reply("out_of_scope", session.language),
                     },
                 )
 
@@ -638,15 +707,12 @@ class ConversationFSM:
                     FSMState.DISAMBIGUATE,
                     f"Low intent confidence ({ext.confidence:.2f}) or vague opener -> disambiguate",
                 )
-                names = [available_packs[pid].name_en for pid in candidates]
                 return FSMTurnResult(
                     state=session.state,
                     response_intent="disambiguate_scheme",
                     prompt_spec={
                         "candidates": candidates,
-                        "fallback_text": (
-                            f"Which service are you looking for today: {' or '.join(names)}?"
-                        ),
+                        "fallback_text": replies.reply("which_service", session.language),
                     },
                 )
 
@@ -696,10 +762,7 @@ class ConversationFSM:
                 response_intent="complete",
                 prompt_spec={
                     "pack_id": active_pack.pack_id,
-                    "fallback_text": (
-                        "Your unofficial preparation checklist and draft summary are ready. "
-                        "Take your original documents to your nearest e-Sevai / CSC centre."
-                    ),
+                    "fallback_text": replies.reply("done", session.language),
                 },
                 mock_form=session.last_mock_form,
                 doc_plan=session.last_doc_plan,
@@ -743,17 +806,17 @@ class ConversationFSM:
             FSMState.CONFIRM,
             f"All mandatory slots collected for {active_pack.pack_id}; awaiting high-stakes confirmation",
         )
-        summary_parts = [f"{k}={v}" for k, v in high_stakes_summary.items()]
-        summary_str = ", ".join(summary_parts) if summary_parts else "your submitted details"
+        told_us = {
+            name: session.slots[name].value
+            for name in active_pack.required_slots
+            if name in session.slots and session.slots[name].value is not None
+        }
         return FSMTurnResult(
             state=session.state,
             response_intent="confirm_high_stakes",
             prompt_spec={
                 "pack_id": active_pack.pack_id,
                 "summary": high_stakes_summary,
-                "fallback_text": (
-                    f"Before I check eligibility for {active_pack.name_en}, please confirm: {summary_str}. "
-                    "Is everything accurate?"
-                ),
+                "fallback_text": replies.application_summary(told_us, session.language),
             },
         )

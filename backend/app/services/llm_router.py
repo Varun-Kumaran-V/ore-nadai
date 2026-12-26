@@ -4,6 +4,7 @@ import asyncio
 import re
 import time
 from dataclasses import dataclass
+from datetime import date
 from typing import Any
 
 from google import genai
@@ -12,6 +13,9 @@ from pydantic import BaseModel, Field
 
 from app.config import get_settings
 from app.core.fsm import ExtractedTurnData
+from app.core.support_cues import starts_a_case
+from app.core.support_guide import SupportGuide, get_guide
+from app.core.support_talk import question_note
 from app.models.service_pack import ServicePack, SlotType
 
 
@@ -41,6 +45,7 @@ class _GeminiExtractionSchema(BaseModel):
     is_denial: bool = False
     out_of_scope: bool = False
     out_of_scope_topic: str | None = None
+    safety_concern: str = "none"
     slots: list[_ExtractedSlotItem] = Field(default_factory=list)
 
 
@@ -52,6 +57,17 @@ class LLMCallMetadata:
     input_tokens: int = 0
     output_tokens: int = 0
     used_live_api: bool = False
+    error: str | None = None
+
+
+def _error_label(exc: Exception) -> str:
+    """Name an API failure without its message, which can carry request details."""
+    parts = (type(exc).__name__, getattr(exc, "code", None), getattr(exc, "status", None))
+    return " ".join(str(part) for part in parts if part)
+
+
+class EmptyModelReplyError(RuntimeError):
+    """The model returned no text, for example because its own filter blocked the reply."""
 
 
 class LLMRouter:
@@ -127,7 +143,7 @@ class LLMRouter:
         # Correction / confirmation / denial cues
         if any(kw in low for kw in ("actually", "correction", "sorry not", "change", "illai adhu", "nahi woh", "update")):
             data.is_correction = True
-        if re.search(r"\b(yes|yeah|correct|confirm|aamam|sari|ok|okay|haan|ji|theek hai|proceed)\b", low) or any(
+        if re.search(r"\b(yes|yeah|correct|confirm|aamam|sari(?!\s+ill)|ok|okay|haan|ji|theek hai|proceed)\b", low) or any(
             tok in text for tok in ("ஆம்", "சரி", "हाँ", "ठीक है")
         ):
             data.is_confirmation = True
@@ -150,7 +166,11 @@ class LLMRouter:
             "old age pension",
             "kisan samman",
         )
-        if active_pack_id is None and any(term in low for term in out_of_scope_terms):
+        if (
+            active_pack_id is None
+            and any(term in low for term in out_of_scope_terms)
+            and not starts_a_case(text)  # We help when it stopped, not with applying for it.
+        ):
             data.intent = "out_of_scope"
             data.out_of_scope = True
             data.out_of_scope_topic = text[:80]
@@ -329,6 +349,13 @@ class LLMRouter:
             "3) If expected_slot is a boolean question and user replies yes/no ('ஆம்'/'இல்லை'/'haan'/'nahi'), "
             "emit a slot item with name=expected_slot and value_bool=true/false. "
             "4) NEVER compute eligibility or invent values. Set unknown_by_user=true if unknown. "
+            "5) Set safety_concern to exactly one of: 'self_harm' (the caller may not want to live), "
+            "'emergency' (someone is hurting or threatening the caller or a person they call for), "
+            "'money_demand' (someone asks for a bribe, commission or cash to get the payment moving), "
+            "'legal_dispute' (a court case, divorce, property dispute or missing spouse), or 'none'. "
+            "A record that wrongly says a living person is dead, or a past death in the family, is 'none'. "
+            f"{_support_rule(get_guide())}"
+            f"{question_note(expected_slot, get_guide())}"
             f"Available LIVE packs: {pack_list}. Active pack: {active_pack_id}. Expected slot: {expected_slot}. "
             f"Language context: {language}."
         )
@@ -352,7 +379,9 @@ class LLMRouter:
                         await asyncio.sleep(0.5 * (attempt + 1))
                         continue
                     raise
-            raw_json = (response.text if response is not None else None) or "{}"
+            raw_json = response.text if response is not None else None
+            if not raw_json:
+                raise EmptyModelReplyError
             schema_obj = _GeminiExtractionSchema.model_validate_json(raw_json)
             usage = getattr(response, "usage_metadata", None)
             in_tok = int(getattr(usage, "prompt_token_count", 0) or 0)
@@ -443,6 +472,7 @@ class LLMRouter:
                 is_denial=schema_obj.is_denial,
                 out_of_scope=schema_obj.out_of_scope,
                 out_of_scope_topic=schema_obj.out_of_scope_topic,
+                safety_concern=schema_obj.safety_concern,
             )
             return result, LLMCallMetadata(
                 llm_ms=round((time.perf_counter() - t0) * 1000.0, 2),
@@ -450,7 +480,7 @@ class LLMRouter:
                 output_tokens=out_tok,
                 used_live_api=True,
             )
-        except Exception:
+        except Exception as exc:
             fallback = self._heuristic_extract(
                 utterance,
                 active_pack_id=active_pack_id,
@@ -460,74 +490,28 @@ class LLMRouter:
             return fallback, LLMCallMetadata(
                 llm_ms=round((time.perf_counter() - t0) * 1000.0, 2),
                 used_live_api=False,
+                error=_error_label(exc),
             )
 
-    async def verbalize(
-        self,
-        prompt_spec: dict[str, Any],
-        *,
-        language: str = "tanglish",
-        response_intent: str = "",
-    ) -> tuple[str, LLMCallMetadata]:
-        """Render a deterministic FSM prompt_spec into citizen-friendly speech text."""
-        t0 = time.perf_counter()
-        fallback_text = str(prompt_spec.get("fallback_text", ""))
-        if self._client is None or not fallback_text:
-            return fallback_text, LLMCallMetadata(
-                llm_ms=round((time.perf_counter() - t0) * 1000.0, 2),
-                used_live_api=False,
-            )
 
-        script_guidance = (
-            "Write Tamil words in native Tamil script (தமிழ்) and English terms in Latin script "
-            "(never fully romanised Tamil). Example tanglish: "
-            "'உங்கள் அம்மாவுக்கு Destitute Widow Pension eligibility உள்ளது. Documents check பண்ணலாமா?' "
-            "Write Hindi words in Devanagari script (हिन्दी) and English terms in Latin script "
-            "(never fully romanised Hindi). Example hinglish: "
-            "'आपकी माताजी Destitute Widow Pension के लिए eligible हैं। क्या हम documents check करें?' "
-            if language in ("tanglish", "hinglish")
-            else ""
-        )
-        system_prompt = (
-            "You are a warm, concise voice assistant for Indian citizens. "
-            f"Rewrite the structured response strictly in {language} (natural spoken style, "
-            f"max 2 short sentences, ask at most 1 question). {script_guidance}"
-            "NEVER claim official government approval, guaranteed payouts, or live form submission. "
-            "Preserve all helpline numbers, URLs, and numbers accurately."
-        )
-        try:
-            response = None
-            for attempt in range(2):
-                try:
-                    response = await self._client.aio.models.generate_content(
-                        model=self.model_name,
-                        contents=f"Intent: {response_intent}\nData: {prompt_spec}",
-                        config=types.GenerateContentConfig(
-                            system_instruction=system_prompt,
-                            temperature=0.2,
-                        ),
-                    )
-                    break
-                except Exception:
-                    if attempt == 0:
-                        await asyncio.sleep(0.4)
-                        continue
-                    raise
-            rendered = ((response.text if response is not None else None) or fallback_text).strip()
-            usage = getattr(response, "usage_metadata", None)
-            in_tok = int(getattr(usage, "prompt_token_count", 0) or 0)
-            out_tok = int(getattr(usage, "candidates_token_count", 0) or 0)
-            return rendered, LLMCallMetadata(
-                llm_ms=round((time.perf_counter() - t0) * 1000.0, 2),
-                input_tokens=in_tok,
-                output_tokens=out_tok,
-                used_live_api=True,
-            )
-        except Exception:
-            return fallback_text, LLMCallMetadata(
-                llm_ms=round((time.perf_counter() - t0) * 1000.0, 2),
-                used_live_api=False,
-            )
+def _support_rule(guide: SupportGuide) -> str:
+    """Tell the model what to pick up when support that a caller already gets has stopped."""
+    schemes = "; ".join(f"'{name}' ({s.names['en']})" for name, s in guide.schemes.items())
+    causes = "; ".join(f"'{name}' ({c.meaning})" for name, c in guide.causes.items())
+    return (
+        "6) When money, food or a subsidy the caller, or someone they call for, ALREADY gets or was "
+        "granted has stopped, was refused or did not come, or they ask about the yearly scan or life "
+        "certificate, set intent='support_stopped' and leave pack_id empty. Asking how to apply for "
+        "something new is not this. Then emit these slots only when the caller says them in this "
+        f"message, and never guess: support_scheme, one of {schemes}, and leave it out when they only "
+        "say 'pension' without its kind; scheme_name (the name they gave, only with support_scheme "
+        "'other'); pension_type ('old_age', 'widow' or 'disability'); person "
+        "(whose support it is: 'self', 'mother', 'father', 'grandmother', 'grandfather', 'husband', "
+        "'wife' or 'other'); residency_state and district in English spelling; last_paid_month as 'YYYY-MM' "
+        f"for the last month it came (today is {date.today().isoformat()}), or 'never'; told_reason, "
+        "only when a message, bank, shop, office or official page gave this reason, one of "
+        f"{causes}. "
+    )
 
 
 def unknown_markers_hit(low: str, markers: tuple[str, ...]) -> bool:

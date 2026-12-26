@@ -69,6 +69,10 @@ backend/cache/tts/*.pcm
 logs/
 *.log
 
+# Local backups and voice test recordings
+_backup_*/
+_voice_test_*/
+
 # IDE & OS Files
 .vscode/
 .idea/

@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { RefreshCw, Server, X } from 'lucide-react';
-import type { AppView, ConnectionConfig } from '../types/contract';
+import type { AppView, ConnectionConfig, ConnectionStatus } from '../types/contract';
 
 interface NavbarProps {
   activeView: AppView;
   onSelectView: (view: AppView) => void;
-  connectionStatus: 'live' | 'demo' | 'connecting';
+  connectionStatus: ConnectionStatus;
   config: ConnectionConfig;
   sessionId: string;
   onUpdateConfig: (next: ConnectionConfig) => void;
@@ -31,13 +31,11 @@ export function Navbar({
   const [popoverOpen, setPopoverOpen] = useState(false);
   const [restInput, setRestInput] = useState(config.restBaseUrl);
   const [wsInput, setWsInput] = useState(config.wsBaseUrl);
-  const [offlineToggle, setOfflineToggle] = useState(config.offlineDemoMode);
   const popoverRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     setRestInput(config.restBaseUrl);
     setWsInput(config.wsBaseUrl);
-    setOfflineToggle(config.offlineDemoMode);
   }, [config]);
 
   useEffect(() => {
@@ -54,14 +52,24 @@ export function Navbar({
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
     onUpdateConfig({
-      restBaseUrl: restInput.trim() || 'http://localhost:8000',
-      wsBaseUrl: wsInput.trim() || 'ws://localhost:8000',
-      offlineDemoMode: offlineToggle,
+      restBaseUrl: restInput.trim(),
+      wsBaseUrl: wsInput.trim(),
     });
     setPopoverOpen(false);
   };
 
-  const isLive = connectionStatus === 'live';
+  const dotColor =
+    connectionStatus === 'live'
+      ? 'bg-[#22C55E]'
+      : connectionStatus === 'connecting'
+        ? 'bg-[#F59E0B]'
+        : 'bg-[#EF4444]';
+  const statusLabel =
+    connectionStatus === 'live'
+      ? 'Live'
+      : connectionStatus === 'connecting'
+        ? 'Connecting'
+        : 'Offline';
 
   return (
     <header className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[min(96vw,680px)]">
@@ -78,7 +86,7 @@ export function Navbar({
             transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
             className="hidden sm:inline-block w-2 h-2 rounded-full bg-[#E8622C]"
           />
-          <span>VaaniSeva</span>
+          <span>Ore Nadai</span>
         </button>
 
         {/* 3-Tab Segmented Switcher */}
@@ -119,13 +127,8 @@ export function Navbar({
             aria-label="Backend connection settings"
             className="flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-full text-[11px] sm:text-xs font-medium bg-white/[0.05] hover:bg-white/[0.09] border border-white/[0.08] text-[#F5F3EE] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <span
-              aria-hidden="true"
-              className={`w-1.5 h-1.5 rounded-full ${
-                isLive ? 'bg-[#22C55E]' : 'bg-[#F59E0B]'
-              }`}
-            />
-            <span>{isLive ? 'Live' : 'Demo'}</span>
+            <span aria-hidden="true" className={`w-1.5 h-1.5 rounded-full ${dotColor}`} />
+            <span>{statusLabel}</span>
           </button>
 
           <AnimatePresence>
@@ -140,7 +143,7 @@ export function Navbar({
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-2 text-xs font-medium text-[#F5F3EE]">
                     <Server className="w-3.5 h-3.5 text-[#E8622C]" />
-                    <span>Backend & Session</span>
+                    <span>Live Backend & Session</span>
                   </div>
                   <button
                     type="button"
@@ -158,14 +161,15 @@ export function Navbar({
                       htmlFor="rest-base-url"
                       className="block text-[11px] text-[#9A9892] mb-1"
                     >
-                      REST Base URL
+                      REST Base URL (blank = Vite proxy)
                     </label>
                     <input
                       id="rest-base-url"
                       type="text"
                       value={restInput}
                       onChange={(e) => setRestInput(e.target.value)}
-                      className="w-full rounded-lg bg-[#09090B] border border-white/10 px-2.5 py-1.5 text-xs font-mono-tabular text-[#F5F3EE] focus:outline-none focus:border-[#E8622C]"
+                      placeholder="Same-origin proxy (/api, /health)"
+                      className="w-full rounded-lg bg-[#09090B] border border-white/10 px-2.5 py-1.5 text-xs font-mono-tabular text-[#F5F3EE] placeholder:text-[#9A9892]/60 focus:outline-none focus:border-[#E8622C]"
                     />
                   </div>
 
@@ -174,30 +178,15 @@ export function Navbar({
                       htmlFor="ws-base-url"
                       className="block text-[11px] text-[#9A9892] mb-1"
                     >
-                      WebSocket Base URL
+                      WebSocket Base URL (blank = Vite proxy)
                     </label>
                     <input
                       id="ws-base-url"
                       type="text"
                       value={wsInput}
                       onChange={(e) => setWsInput(e.target.value)}
-                      className="w-full rounded-lg bg-[#09090B] border border-white/10 px-2.5 py-1.5 text-xs font-mono-tabular text-[#F5F3EE] focus:outline-none focus:border-[#E8622C]"
-                    />
-                  </div>
-
-                  <div className="flex items-center justify-between pt-1">
-                    <label
-                      htmlFor="offline-demo-toggle"
-                      className="text-xs text-[#F5F3EE] cursor-pointer"
-                    >
-                      Offline Demo Simulator
-                    </label>
-                    <input
-                      id="offline-demo-toggle"
-                      type="checkbox"
-                      checked={offlineToggle}
-                      onChange={(e) => setOfflineToggle(e.target.checked)}
-                      className="accent-[#E8622C] w-4 h-4 cursor-pointer"
+                      placeholder="Same-origin proxy (/ws/citizen/...)"
+                      className="w-full rounded-lg bg-[#09090B] border border-white/10 px-2.5 py-1.5 text-xs font-mono-tabular text-[#F5F3EE] placeholder:text-[#9A9892]/60 focus:outline-none focus:border-[#E8622C]"
                     />
                   </div>
 
@@ -210,9 +199,7 @@ export function Navbar({
                     </div>
                     <button
                       type="button"
-                      onClick={() => {
-                        onNewSession();
-                      }}
+                      onClick={() => onNewSession()}
                       className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-white/[0.06] hover:bg-white/[0.1] text-[#F5F3EE] whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       <RefreshCw className="w-3 h-3" />

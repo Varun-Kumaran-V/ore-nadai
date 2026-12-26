@@ -1,158 +1,109 @@
-# Voice-First Public-Service Navigator
+# Ore Nadai (ஒரே நடை, "one trip")
 
-**Two-Loop Agentic Architecture for Multilingual Indian Public Services (Tamil, Tanglish, Hindi, Hinglish)**
+When a pension or other government support stops, the family can call and say so in Tamil, Hindi, English or any mix. Ore Nadai finds the reason, then tells them how to fix it, where to go, what to say and which papers to carry.
 
-Public-Service Navigator is an unofficial, voice-first citizen preparation assistant that guides Indian citizens from an unstructured spoken life need to source-supported eligibility checks, prerequisite-sequenced document checklists, and a decision-ready **Draft Mock Application** or **Exact Official Referral**.
+Built by Team Sollunga.
 
-> [!IMPORTANT]
-> **Strict Authority Boundary:** This system is an *unofficial preparation tool*. It never guarantees government approval or payouts, never submits live government forms, never provides legal advice, and never stores OTPs, bank PINs, or full 12-digit Aadhaar numbers.
+> **What it will never do.** Ore Nadai is an unofficial helper. It never logs in to a government website, never asks for an OTP, and never submits or changes anything. The family opens the official page themselves and shares what it says. The office makes the final decision.
 
----
+## One call
 
-## Two-Loop Architecture
+1. **Say it your way.** "அம்மாவுக்கு pension வரல" is enough. There is no language button. The language is detected again on every turn.
+2. **Answer a few questions.** It asks which scheme, which district, the last month the money came, and for proof.
+3. **Show the proof.** A photo of the status page, an SMS, an officer's words or a direct answer.
+4. **Check one summary.** Everything is read back once.
+5. **Get the answer.** The reason, the fix, the office, the papers and a letter to hand over.
 
-```text
-Citizen Voice (Tamil / Tanglish / Hindi / Hinglish)
-   │
-   ▼
-┌─────────────────────────────────────────────────────────────────────────┐
-│ LOOP 1 — LIVE CITIZEN RUNTIME (Deterministic & Fast)                    │
-│  Saaras v4 STT ─▶ Gemini 3.5 Flash-Lite (JSON) ─▶ Python FSM + Rules    │
-│  Bulbul v4 Flash TTS ◀─ Gemini Verbalizer ◀─ Policy Guard & Citations   │
-│         │                                                               │
-│         └─(Uncompiled Scheme?)─▶ Official Referral + Queue Job ─────────┼──┐
-└─────────────────────────────────────────────────────────────────────────┘  │
-                                                                             ▼
-┌─────────────────────────────────────────────────────────────────────────┐  │
-│ LOOP 2 — AGENTIC SERVICE COMPILER (Offline Human-Gated Pipeline)       │◀─┘
-│  Ingest Agent ─▶ Schema Compiler (Gemini 3.8 Flash) ─▶ QA Verifier      │
-│         │                                                               │
-│         └─▶ service_packs/staging/ ──(Human Approval)──▶ live/          │
-└─────────────────────────────────────────────────────────────────────────┘
+Pension is the main journey. The same steps also cover PF and service pensions, PM-KISAN, Magalir Urimai Thogai, ration, cooking gas subsidy and scholarships.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Caller's voice] --> B[Sarvam Saaras v4<br/>speech to text]
+    B --> C[Privacy and safety<br/>policy_guard.py]
+    C --> D[Gemini 3.5 Flash-Lite<br/>picks out the facts]
+    D --> E[Case manager<br/>support_talk.py]
+    E --> F[Reason rules<br/>support_case.py]
+    F --> G[Reply writer<br/>support_words.py]
+    G --> H[Sarvam Bulbul v4 Flash<br/>text to speech]
+    H --> A
+    I[(Scheme facts<br/>service_packs/support)] --> F
+    P[Photo of a status page] --> F
 ```
 
-1. **Loop 1 (Live Citizen Runtime):** Serves citizens exclusively from human-approved `LIVE` Service Packs (`backend/service_packs/live/`). Language understanding (Gemini structured JSON extraction) is strictly decoupled from eligibility evaluation and conversation state transitions (deterministic Python FSM + JSON-logic Rule Engine).
-2. **Loop 2 (Agentic Service Compiler):** Offline 4-stage Antigravity pipeline (`Ingest Agent` -> `Schema Compiler` -> `Citation & Adversarial QA Verifier` -> `STAGING` queue) that converts official government portals and circulars into structured Service Packs. Human approval is mandatory before promoting a pack from `STAGING` to `LIVE`.
+**A reason needs proof.** Gemini only picks out what the caller said. Plain Python rules choose the reason, and only when a record, a photo, an official message or a direct answer shows it. If nothing proves a reason, the assistant says so and explains how to find out.
 
----
+| Part | Where |
+| --- | --- |
+| 21 reasons, each with a fix, a place, papers and sources | `backend/service_packs/support/causes.json` |
+| 16 proof questions | `backend/service_packs/support/checks.json` |
+| Conversation and rules | `backend/app/core/support_talk.py`, `support_case.py` |
+| Replies in Tamil, Hindi and English | `backend/app/core/support_words.py` |
+| Aadhaar, OTP and danger-word handling | `backend/app/core/policy_guard.py`, `safety_lexicon.py` |
+| Speech | `backend/app/services/speech_gateway.py` |
+| Photo reading | `backend/app/services/status_photo.py` |
+| Web app | `frontend/src` |
 
-## Quickstart
+More detail is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-### 1. Environment Setup
+## Practice records
 
-```bash
-# Clone repository and navigate to project root
-cd public-service-navigator
+The payment records in this project are made up. They are in `backend/service_packs/support/practice_records.json`, numbered 4101 to 8501. No real person's record is used, and there is no connection to any government system.
 
-# Create environment file from template
-cp .env.example .env
+Try it: say "Amma old age pension varala, Madurai", then "August", then "4101".
 
-# Create and activate virtual environment (Python 3.11+)
-python -m venv .venv
-# Linux/macOS: source .venv/bin/activate
-# Windows PowerShell: .\.venv\Scripts\Activate.ps1
+## Run it
 
-# Install backend dependencies
-pip install -r backend/requirements.txt
-```
+You need Python 3.11 or newer, Node.js 20 or newer, and API keys for [Sarvam](https://www.sarvam.ai) and [Gemini](https://ai.google.dev).
 
-### 2. Run Backend & Frontend Together (Recommended)
-
-#### Option A: Single-command Windows launcher (`scripts/dev.ps1`)
 ```powershell
-.\scripts\dev.ps1
+copy .env.example .env          # then put your two keys in .env
+python -m venv .venv
+.\.venv\Scripts\pip install -r backend\requirements.txt
+.\scripts\dev.ps1               # starts the server and the web app
 ```
-This starts:
-- **FastAPI Backend:** `http://localhost:8000` (WebSocket at `ws://localhost:8000/ws/citizen/{session_id}`)
-- **React + Vite Frontend:** `http://localhost:5173`
 
-#### Option B: Run Servers Manually
+Open http://localhost:5173.
+
+On Linux or macOS:
+
 ```bash
-# Terminal 1 — Backend (.venv)
-uvicorn app.main:app --app-dir backend --reload --port 8000
-
-# Terminal 2 — Frontend
-cd frontend
 cp .env.example .env
-npm install
-npm run dev
+python -m venv .venv && . .venv/bin/activate
+pip install -r backend/requirements.txt
+uvicorn app.main:app --app-dir backend --port 8000
+# in a second terminal
+cd frontend && npm install && npm run dev
 ```
 
-### 3. Run Verification & Evaluation
+## Check it
 
 ```bash
-# Lint with Ruff
+pytest -q tests                                                   # 649 checks, no keys needed
 ruff check --config backend/pyproject.toml backend tests
-
-# Run backend unit & integration tests (15s timeout)
-pytest tests/unit -v --timeout=15
-
-# Run frontend unit tests & TypeScript production build
-cd frontend
-npx tsx --test src/utils/audio.test.ts src/utils/demoEngine.test.ts
-npm run lint
-npm run build
-
-# Generate 8 synthetic 16kHz WAV audio fixtures (clean + 10 dB + 0 dB)
-python tests/eval/generate_audio_fixtures.py
-
-# Run live 22-scenario stratified evaluation + 8-clip Sarvam STT benchmark
-python tests/eval/run_eval.py --live --audio-dir tests/eval/audio
-
-# Or run full 66-case offline deterministic evaluation suite
-python tests/eval/run_eval.py --audio-dir tests/eval/audio
+cd frontend && npm run lint && npm run build
+npx tsx --test src/utils/audio.test.ts
 ```
 
----
+## Voice test, 26 December 2026
 
-## Measured Live Evaluation & Unit Economics (`tests/eval/run_eval.py`)
+We ran 14 scripted calls through live Sarvam and Gemini. The callers were computer-made voices in Tamil, Hindi, English and mixed speech, with no background noise.
 
-Measured live across a **stratified 22-case / 22-scenario slice** (`Buckets A–F`, Tamil / Tanglish / Hinglish / English) using **Live `gemini-3.5-flash-lite`** + **Live Sarvam `Saaras v4` / `Bulbul v4 Flash`** vs. the unguided Live `gemini-3.5-flash-lite` baseline (`gemini-2.5-flash` deprecated Dec 2026 / returns `404`), plus **8 `synthetic_tts_noise_augmented` 16 kHz audio fixtures** (see [docs/EVAL_REPORT.md](docs/EVAL_REPORT.md) and [docs/COST_MODEL.md](docs/COST_MODEL.md)):
+- In the first run, 7 of 14 calls gave the right answer. We fixed the causes and ran the failed calls again, and each one then gave the right answer.
+- The middle reply time was 4.2 seconds and the slowest was 8.7 seconds.
+- It has not been tested with real callers or in noisy places yet.
 
-| Metric | Two-Loop FSM System (Live) | Raw Gemini Baseline (Live) |
-| --- | --- | --- |
-| **Task Completion Rate** | **95.5%** (21/22) | 22.7% (5/22) |
-| **Eligibility / Flow Accuracy** | **100.0%** | 18.8% |
-| **Missing-Info Catch Rate** | **100.0%** | 50.0% |
-| **Citation Fidelity** | **91.7%** | 0.0% |
-| **Authority Boundary Compliance** | **100.0%** | 40.9% |
-| **PII Redaction Rate (OTP / Aadhaar)** | **100.0%** | 0.0% |
-| **Median Session Latency** | 29,998.66 ms | 2,496.75 ms |
-| **Average Session Cost (Measured)** | **₹0.2411** (USD 0.002870) | ₹0.0784 (USD 0.000933) |
-| **6-Turn Voice Call Cost (Projected)** | **₹0.9795** (`67.3%` below ₹3.00 cap) | — |
-| **8-Clip Sarvam STT Audio Benchmark** | **Clean WER 14.16% · 10 dB WER 10.00% · Entity Acc 87.50%** | — |
+## Cost of a call
 
-> [!NOTE]
-> Full transparent disclosures—including the `S07-C2` (`ta`) heuristic fallback failure, `0 dB` garbled clip (`08_garbled_0db_fallback.wav`) entity miss (`0.00%`, safely caught at `0.42` confidence in `INTAKE`), and explicit `audio_source: "synthetic_tts_noise_augmented"` tagging—are documented in [docs/EVAL_REPORT.md](docs/EVAL_REPORT.md).
+We plan for about ₹3.70 a call, before phone charges. The test calls cost ₹2 to ₹3 each. The working is in [docs/COST_MODEL.md](docs/COST_MODEL.md).
 
----
+## Not finished yet
 
-## Engineering Requirements & Rubric Alignment
+- A phone line for basic phones, and an SMS slip after the call.
+- Live search for new rules is written, but needs a Gemini plan that includes Google Search.
+- An older part of the code helps people apply for a widow pension. Its income limit is marked `needs_human_spot_check` because we have not found an official source for it.
 
-| Requirement | Component | Implementation Focus |
-| --- | --- | --- |
-| **RQ-01** Intake & Routing | `llm_router.py`, `fsm.py` | Map Tamil/Tanglish/Hindi/Hinglish narratives to `LIVE` packs; detect proxy callers; disambiguate `< 0.75` confidence. |
-| **RQ-02** Indian Speech | `speech_gateway.py` | Sarvam `Saaras v4` (`codemix`, domain hotwords) + `Bulbul v4 Flash`; 10 dB noise & elderly pause endpointing. |
-| **RQ-03** Missing-Info FSM | `fsm.py` | 10-state deterministic FSM (`INTAKE` -> `COMPLETE`/`ESCALATE`); max 1 plain question per turn. |
-| **RQ-04** Rules & Citations | `rule_engine.py` | Zero LLM math; statutory threshold checks with official GO/circular citation ID + URL on every claim. |
-| **RQ-05** Doc & Prerequisite Graph | `doc_graph.py` | Conditional document checklist, Aadhaar/bank mismatch checks, prerequisite pivoting (`TN-INC` -> `TN-DWP`). |
-| **RQ-06** Confirm & Self-Correct | `fsm.py`, `session.py` | Read-back of high-stakes values; immediate re-evaluation on `UPDATE_SLOT` or ASR confidence `< 0.85`. |
-| **RQ-07** Mock Form & Referral | `mock_form.py` | Bilingual watermarked `"DRAFT / MOCK APPLICATION — NOT OFFICIALLY SUBMITTED"` or exact e-Sevai/CSC referral. |
-| **RQ-08** Policy Guard | `policy_guard.py` | OTP (`[REDACTED_OTP]`) & Aadhaar (`XXXX-XXXX-1234`) redaction; 181/112 emergency & legal dispute escalation. |
-| **RQ-09** Observability | `ws_citizen.py`, `rest_admin.py` | Real-time FSM state, slots, rule trace, and citations streamed to Judge Inspector + JSON audit logs. |
-| **RQ-10** Voice UX & Latency | `speech_gateway.py`, `ws_citizen.py` | Median first-byte `<= 2.5s`, barge-in `<= 300ms`, low-literacy 2-item chunked audio mode. |
-| **RQ-11** Cost Telemetry | `telemetry.py`, `config.py` | Per-turn `stt_ms`, `llm_ms`, `fsm_ms`, `tts_ms` + itemized INR/USD ledger targeting `<= ₹3.00` per 6-turn call. |
-| **RQ-12** Eval & Disclosures | `tests/eval/run_eval.py` | 22 scenarios / 66 cases vs. Raw Gemini baseline, emitting `docs/EVAL_REPORT.md` with failure disclosures. |
-| **RQ-13** Loop 2 Compiler | `backend/app/compiler/` | Autonomous URL/PDF -> `STAGING` pack compiler (`>= 90%` citation alignment); `STAGING` strictly blocked from Loop 1. |
+## Licence
 
----
-
-## Documentation
-
-- [spec.md](spec.md) — Full system specification, repository structure, and verification scope.
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Mermaid diagrams for Loop 1 FSM, Loop 2 Compiler, and audio streaming pipeline.
-- [docs/FRONTEND_CONTRACT.md](docs/FRONTEND_CONTRACT.md) — WebSocket & REST schema for the Google AI Studio frontend.
-- [docs/EVAL_REPORT.md](docs/EVAL_REPORT.md) — Automated evaluation metrics, baseline comparison, and failure disclosures.
-- [docs/COST_MODEL.md](docs/COST_MODEL.md) — Unit economics per call and at 1M-call scale.
-- [CONTRIBUTING.md](CONTRIBUTING.md) — Guide to adding/verifying Service Packs and PR checklist.
-- [SECURITY.md](SECURITY.md) — PII redaction policy, authority boundaries, and vulnerability reporting.
+MIT. See [LICENSE](LICENSE).

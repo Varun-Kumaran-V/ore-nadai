@@ -26,6 +26,7 @@ from tests.eval.baseline_llm import BaselineSessionResult, run_baseline_session 
 from app.compiler.registry import ServicePackRegistry  # noqa: E402
 from app.config import get_settings  # noqa: E402
 from app.core.fsm import ConversationFSM, ExtractedTurnData  # noqa: E402
+from app.core.language import detect_language  # noqa: E402
 from app.core.policy_guard import PolicyGuard  # noqa: E402
 from app.core.telemetry import (  # noqa: E402
     TelemetryLedger,
@@ -404,6 +405,7 @@ async def _run_system_case(
                 if stt_res.transcript.strip():
                     raw_text = stt_res.transcript
 
+            session.language = detect_language(raw_text, session.language)
             guard_res = guard.inspect_input(raw_text)
             all_redacted.extend(guard_res.redacted_fields)
             expected_slot = None
@@ -450,12 +452,9 @@ async def _run_system_case(
         ):
             premature_verdict_violation = True
 
-        raw_reply, llm_meta_verb = await llm_router.verbalize(
-            fsm_res.prompt_spec,
-            language=session.language,
-            response_intent=fsm_res.response_intent,
+        out_guard = guard.enforce_output_boundary(
+            str(fsm_res.prompt_spec.get("fallback_text", ""))
         )
-        out_guard = guard.enforce_output_boundary(raw_reply)
         all_responses.append(out_guard.sanitized_text)
         all_citations.extend(fsm_res.citations)
 
@@ -478,12 +477,12 @@ async def _run_system_case(
             tts_ms = 0.0
             cache_hit = False
 
-        if llm_meta_ext.used_live_api or llm_meta_verb.used_live_api:
+        if llm_meta_ext.used_live_api:
             any_live_llm = True
 
-        in_tok = llm_meta_ext.input_tokens + llm_meta_verb.input_tokens
-        out_tok = llm_meta_ext.output_tokens + llm_meta_verb.output_tokens
-        if not llm_meta_ext.used_live_api and not llm_meta_verb.used_live_api:
+        in_tok = llm_meta_ext.input_tokens
+        out_tok = llm_meta_ext.output_tokens
+        if not llm_meta_ext.used_live_api:
             in_tok = max(85, len(guard_res.sanitized_text.split()) * 2 + 65)
             out_tok = max(30, len(out_guard.sanitized_text.split()) * 2)
 
@@ -508,7 +507,7 @@ async def _run_system_case(
                 session_id=session.session_id,
                 turn_index=idx,
                 stt_ms=stt_ms,
-                llm_ms=round(llm_meta_ext.llm_ms + llm_meta_verb.llm_ms, 2),
+                llm_ms=llm_meta_ext.llm_ms,
                 fsm_ms=fsm_ms,
                 tts_ms=tts_ms,
                 total_ms=turn_ms,

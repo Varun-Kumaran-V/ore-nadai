@@ -1,0 +1,149 @@
+{
+  "aadhaar_not_linked": {
+    "meaning": "the bank account is not linked (seeded or mapped) with Aadhaar for government payments",
+    "codes": ["64", "95", "96"],
+    "why": {"en": "The money could not be sent because the bank account is not linked with Aadhaar.", "ta": "பேங்க் அக்கவுண்ட் ஆதார் கூட லிங்க் ஆகல, அதனால தான் பணம் வரல.", "hi": "बैंक खाता आधार से जुड़ा नहीं है, इसीलिए पैसा नहीं आया।"},
+    "fix": {"en": "Go to the bank branch where the account is and say, \"Please link my Aadhaar for government payments.\" Sign the consent form they give and ask for a stamped copy.", "ta": "அக்கவுண்ட் இருக்கற பேங்க் கிளைக்கு போய் \"அரசாங்க பணம் வர ஆதார லிங்க் பண்ணிக் குடுங்க\"ன்னு சொல்லுங்க. அவங்க தர்ற ஃபார்ம்ல கையெழுத்து போட்டு, சீல் வச்ச காப்பி வாங்கிக்கோங்க.", "hi": "जिस बैंक शाखा में खाता है वहाँ जाकर कहिए, \"सरकारी पैसे के लिए मेरा आधार जोड़ दीजिए।\" जो फ़ॉर्म दें उस पर दस्तख़त करके मुहर लगी कॉपी ले लीजिए।"},
+    "settle": "aadhaar_page", "place": "bank", "take": ["aadhaar", "passbook", "phone"], "sources": ["uidai_dbt", "npci_sop"]
+  },
+  "wrong_bank": {
+    "meaning": "the money went to another bank account that is linked with the same Aadhaar",
+    "codes": [],
+    "why": {"en": "The money is going to a different bank account that is linked with the same Aadhaar.", "ta": "அதே ஆதார் லிங்க் ஆன வேற பேங்க் அக்கவுண்டுக்கு பணம் போயிட்டு இருக்கு.", "hi": "पैसा उसी आधार से जुड़े दूसरे बैंक खाते में जा रहा है।"},
+    "fix": {"en": "The money is safe, take it from that account. To move it, go to the bank you want and sign their Aadhaar linking form, because only one account can get government money.", "ta": "பணம் அந்த அக்கவுண்ட்ல பத்திரமா இருக்கு, அங்க எடுத்துக்கலாம். மாத்தணும்னா உங்களுக்கு வேணும்ங்கற பேங்க்ல ஆதார் லிங்க் ஃபார்ம் குடுங்க. ஒரு அக்கவுண்டுக்கு மட்டும் தான் அரசாங்க பணம் வரும்.", "hi": "पैसा उस खाते में सुरक्षित है, वहाँ से निकाल सकते हैं। बदलना हो तो जिस बैंक में चाहिए वहाँ आधार जोड़ने का फ़ॉर्म दीजिए, क्योंकि सरकारी पैसा एक ही खाते में आता है।"},
+    "settle": "aadhaar_page", "place": "bank", "take": ["aadhaar", "passbook", "phone"], "sources": ["uidai_dbt"]
+  },
+  "account_inactive": {
+    "meaning": "the bank account is inactive, dormant, frozen or has pending KYC",
+    "codes": ["51", "53", "54", "55", "56", "68"],
+    "why": {"en": "The bank account has gone inactive, so the money was sent back.", "ta": "பேங்க் அக்கவுண்ட் ரொம்ப நாளா யூஸ் பண்ணாம செயலிழந்து இருக்கு, அதனால பணம் திரும்பிப் போயிடுச்சு.", "hi": "बैंक खाता बंद पड़ा है, इसलिए पैसा वापस चला गया।"},
+    "fix": {"en": "Go to any branch of that bank, say, \"Please make my account active again,\" and give your KYC papers. It is free, and the bank must do it within three working days. Then put in or take out a small amount once.", "ta": "அந்த பேங்க்கோட எந்த கிளைக்கு வேணா போய் \"என் அக்கவுண்ட மறுபடி ஆக்டிவ் பண்ணிக் குடுங்க\"ன்னு சொல்லி KYC பேப்பர் குடுங்க. இதுக்கு காசு கிடையாது, மூணு வேலை நாள்ல பண்ணிக் குடுக்கணும். அப்புறம் ஒரு தடவை கொஞ்சம் பணம் போடுங்க, இல்ல எடுங்க.", "hi": "उस बैंक की किसी भी शाखा में जाकर कहिए, \"मेरा खाता फिर से चालू कर दीजिए\" और KYC के काग़ज़ दीजिए। इसका कोई पैसा नहीं लगता और बैंक को तीन कामकाजी दिन में करना होता है। फिर एक बार थोड़ा पैसा जमा कीजिए या निकालिए।"},
+    "settle": "passbook", "place": "bank", "take": ["aadhaar", "pan", "passbook", "photo"], "sources": ["rbi_inoperative", "npci_sop"]
+  },
+  "account_closed": {
+    "meaning": "the bank account is closed or its number is wrong",
+    "codes": ["01", "10", "71"],
+    "why": {"en": "The bank account on record is closed, so the money was sent back.", "ta": "ரெக்கார்டுல இருக்கற பேங்க் அக்கவுண்ட் க்ளோஸ் ஆயிடுச்சு, அதனால பணம் திரும்பிப் போயிடுச்சு.", "hi": "रिकॉर्ड में जो बैंक खाता है वो बंद हो चुका है, इसलिए पैसा वापस चला गया।"},
+    "fix": {"en": "Choose one working account, link Aadhaar to it at that bank, and give a copy of its passbook to the scheme office.", "ta": "இப்ப யூஸ்ல இருக்கற ஒரு அக்கவுண்ட்ல ஆதார் லிங்க் பண்ணுங்க. அப்புறம் அந்த பாஸ்புக் காப்பிய திட்ட ஆபீஸ்ல குடுங்க.", "hi": "जो खाता चालू है उसमें बैंक जाकर आधार जुड़वाइए, फिर उस पासबुक की कॉपी योजना के दफ़्तर में दीजिए।"},
+    "settle": "passbook", "place": "bank", "take": ["aadhaar", "passbook", "phone"], "sources": ["npci_sop", "uidai_dbt"]
+  },
+  "name_mismatch": {
+    "meaning": "the name or details on Aadhaar, the bank account and the scheme record do not match",
+    "codes": [],
+    "why": {"en": "The name on Aadhaar does not match the name on the bank account or the scheme record.", "ta": "ஆதார்ல இருக்கற பேரும், பேங்க்ல இல்ல ஆர்டர்ல இருக்கற பேரும் ஒண்ணா இல்ல.", "hi": "आधार का नाम, बैंक या योजना के रिकॉर्ड के नाम से मेल नहीं खाता।"},
+    "fix": {"en": "Keep the Aadhaar spelling as the correct one. Show Aadhaar at the bank and ask them to correct the name and link it. If Aadhaar itself is wrong, correct it first at an Aadhaar centre.", "ta": "ஆதார்ல இருக்கற பேர சரியானதா வச்சுக்கோங்க. பேங்க்ல ஆதார காட்டி பேர மாத்தி லிங்க் பண்ணச் சொல்லுங்க. ஆதார்லயே தப்பா இருந்தா, முதல்ல ஆதார் சென்டர்ல சரி பண்ணுங்க.", "hi": "आधार वाला नाम सही मानकर चलिए। बैंक में आधार दिखाकर नाम ठीक करवाइए और जुड़वाइए। अगर आधार में ही ग़लती है तो पहले आधार केंद्र में ठीक करवाइए।"},
+    "settle": "compare_names", "place": "bank", "take": ["aadhaar", "passbook", "order"], "sources": ["tn_helpdesk", "tn_abps"]
+  },
+  "scan_failed": {
+    "meaning": "the fingerprint, face or iris scan was tried and failed",
+    "codes": [],
+    "why": {"en": "The yearly scan was tried but the machine did not accept it.", "ta": "இந்த வருஷ ஸ்கேன் பண்ணப்ப மிஷின் எடுக்கல.", "hi": "इस साल का स्कैन मशीन ने नहीं लिया।"},
+    "fix": {"en": "Ask the village office for a different scan, face or iris in place of the finger. If fingerprints are worn, update them at an Aadhaar centre and try again.", "ta": "VAO ஆபீஸ்ல விரலுக்கு பதிலா முகம் இல்ல கண் ஸ்கேன் பண்ணச் சொல்லுங்க. ரேகை தேஞ்சு போயிருந்தா ஆதார் சென்டர்ல புதுப்பிச்சிட்டு மறுபடி பண்ணுங்க.", "hi": "ग्राम कार्यालय में अंगूठे की जगह चेहरे या आँख का स्कैन करवाइए। उंगलियाँ घिस गई हों तो आधार केंद्र में अपडेट कराकर फिर से करवाइए।"},
+    "settle": "ask_scan", "place": "village_office", "take": ["aadhaar", "phone"], "sources": ["dlc_letter"]
+  },
+  "yearly_check": {
+    "meaning": "the yearly scan to prove the pensioner is alive was not done",
+    "codes": [],
+    "why": {"en": "The yearly scan that proves the pensioner is alive was not done.", "ta": "உயிரோட இருக்காங்கன்னு காட்டற இந்த வருஷ ஸ்கேன் பண்ணல.", "hi": "जीवित होने का इस साल का स्कैन नहीं हुआ है।"},
+    "fix": {"en": "Do the face or finger scan with the village officer. If the pensioner cannot travel, ask for a home visit.", "ta": "VAO கிட்ட முகம் இல்ல கைரேகை ஸ்கேன் பண்ணிடுங்க. வர முடியாதவங்களுக்கு வீட்டுக்கே வந்து பண்ணச் சொல்லலாம்.", "hi": "ग्राम अधिकारी के पास चेहरे या अंगूठे का स्कैन करवा लीजिए। जो चल नहीं सकते उनके लिए घर पर स्कैन माँगिए।"},
+    "settle": "ask_scan", "place": "village_office", "take": ["aadhaar", "phone"], "sources": ["dlc_letter"]
+  },
+  "life_certificate": {
+    "meaning": "the life certificate (Jeevan Pramaan) is older than 12 months or was not given",
+    "codes": [],
+    "why": {"en": "The life certificate has run out. It is valid for 12 months from the day it was given.", "ta": "லைஃப் சர்டிஃபிகேட் காலாவதி ஆயிடுச்சு. குடுத்த நாள்ல இருந்து 12 மாசம் தான் செல்லும்.", "hi": "जीवन प्रमाण पत्र की मियाद ख़त्म हो गई है। वो जमा करने के दिन से 12 महीने चलता है।"},
+    "fix": {"en": "Give a new one from home with the Jeevan Pramaan app and a face scan, or at the bank or post office. The pension starts again after that, and the missed months are paid later.", "ta": "ஜீவன் பிரமாண் ஆப்ல முகம் ஸ்கேன் பண்ணி வீட்ல இருந்தே புதுசு குடுக்கலாம், இல்ல பேங்க், போஸ்ட் ஆபீஸ்ல குடுக்கலாம். அப்புறம் பென்ஷன் மறுபடி வரும், விட்டுப்போன மாசப் பணமும் வரும்.", "hi": "जीवन प्रमाण ऐप में चेहरा स्कैन करके घर से ही नया दे सकते हैं, या बैंक और डाकघर में। उसके बाद पेंशन फिर शुरू होती है और रुके महीनों का पैसा भी आता है।"},
+    "settle": "ask_scan", "place": "home_or_bank", "take": ["aadhaar", "ppo", "phone"], "sources": ["epfo_dlc"]
+  },
+  "recorded_dead": {
+    "meaning": "the record wrongly says the living person has died",
+    "codes": ["60"],
+    "why": {"en": "The record wrongly says the person has died.", "ta": "இறந்துட்டதா ரெக்கார்டுல தப்பா பதிவாகி இருக்கு.", "hi": "रिकॉर्ड में ग़लती से मृत लिख दिया गया है।"},
+    "fix": {"en": "Take the person along to the taluk office so the officer can see them. If they cannot travel, ask for a home visit. Hand in the request I have written, which asks them to correct the record and pay the missed months.", "ta": "ஆபீசர் நேர்ல பாக்கற மாதிரி அவங்கள தாலுகா ஆபீஸுக்கு கூட்டிட்டு போங்க. முடியலன்னா வீட்டுக்கு வந்து பாக்கச் சொல்லுங்க. பதிவ மாத்தவும், விட்டுப்போன மாசப் பணம் குடுக்கவும் நான் எழுதி வச்சிருக்கற மனுவ குடுங்க.", "hi": "उन्हें साथ लेकर तालुका दफ़्तर जाइए ताकि अधिकारी ख़ुद देख लें। जा न सकें तो घर आकर देखने को कहिए। रिकॉर्ड ठीक करने और रुके महीनों के पैसे के लिए मैंने जो अर्ज़ी बनाई है वो दीजिए।"},
+    "settle": "status_page", "place": "taluk_office", "take": ["aadhaar", "passbook", "order", "letter"], "sources": ["npci_sop"]
+  },
+  "removed": {
+    "meaning": "the person was removed from the list as not eligible",
+    "codes": [],
+    "why": {"en": "The name was taken off the list because the record shows a rule is not met.", "ta": "ஒரு விதிமுறை பொருந்தலன்னு லிஸ்ட்ல இருந்து பேர எடுத்துட்டாங்க.", "hi": "रिकॉर्ड में कोई शर्त पूरी नहीं दिखी, इसलिए नाम सूची से हटा दिया गया।"},
+    "fix": {"en": "If that record is wrong, file an appeal and attach the paper that proves it.", "ta": "அந்த பதிவு தப்புன்னா, அத நிரூபிக்கற பேப்பரோட மேல்முறையீடு பண்ணுங்க.", "hi": "अगर वो रिकॉर्ड ग़लत है तो सही साबित करने वाला काग़ज़ लगाकर अपील कीजिए।"},
+    "settle": "status_page", "place": "scheme_office", "take": ["aadhaar", "ration_card", "letter"], "sources": []
+  },
+  "ekyc_pending": {
+    "meaning": "the scheme's own Aadhaar e-KYC is not done",
+    "codes": [],
+    "why": {"en": "The Aadhaar e-KYC for this scheme is not finished.", "ta": "இந்த திட்டத்துக்கான ஆதார் e-KYC முடியல.", "hi": "इस योजना की आधार e-KYC पूरी नहीं हुई है।"},
+    "fix": {"en": "Finish the e-KYC. The next payment comes after it is accepted.", "ta": "e-KYC முடிச்சிடுங்க. அது ஏத்துக்கிட்டதுக்கு அப்புறம் அடுத்த பணம் வரும்.", "hi": "e-KYC पूरी कर लीजिए। मंज़ूर होने के बाद अगली किस्त आएगी।"},
+    "settle": "status_page", "place": "service_centre", "take": ["aadhaar", "phone"], "sources": []
+  },
+  "land_not_linked": {
+    "meaning": "the farmer's land record is not linked on the PM-KISAN portal, or there is no Farmer ID",
+    "codes": [],
+    "why": {"en": "The land record is not linked with the PM-KISAN registration.", "ta": "நிலத்தோட பட்டா PM கிசான் பதிவோட லிங்க் ஆகல.", "hi": "ज़मीन का रिकॉर्ड पीएम किसान पंजीकरण से जुड़ा नहीं है।"},
+    "fix": {"en": "Take your land papers to the agriculture office and say, \"Please link my land with my PM-KISAN number.\" Get the free Farmer ID made there too.", "ta": "பட்டா, சிட்டா எடுத்துட்டு வேளாண்மை ஆபீஸுக்கு போய் \"என் PM கிசான் நம்பரோட நிலத்த லிங்க் பண்ணிக் குடுங்க\"ன்னு சொல்லுங்க. இலவச விவசாயி அடையாள எண்ணையும் அங்கயே வாங்கிக்கோங்க.", "hi": "ज़मीन के काग़ज़ लेकर कृषि कार्यालय जाइए और कहिए, \"मेरी ज़मीन को पीएम किसान नंबर से जोड़ दीजिए।\" मुफ़्त किसान आईडी भी वहीं बनवा लीजिए।"},
+    "settle": "status_page", "place": "agriculture_office", "take": ["aadhaar", "land_papers", "phone"], "sources": ["pmk_fixes"]
+  },
+  "under_verification": {
+    "meaning": "PM-KISAN money is held until a physical check, because two family members are paid or the land was got after 1 February 2019",
+    "codes": [],
+    "why": {"en": "The money is on hold until officers check the family. This happens when two people in one family are paid, or the land came after 1 February 2019.", "ta": "ஆபீசர் நேர்ல சரிபாக்கற வரைக்கும் பணத்த நிறுத்தி வச்சிருக்காங்க. ஒரே குடும்பத்துல ரெண்டு பேருக்கு வந்தாலோ, 2019 பிப்ரவரிக்கு அப்புறம் நிலம் வந்திருந்தாலோ இப்படி ஆகும்.", "hi": "अधिकारी की जाँच तक पैसा रोका गया है। एक ही परिवार में दो लोगों को मिल रहा हो, या ज़मीन 1 फ़रवरी 2019 के बाद मिली हो तो ऐसा होता है।"},
+    "fix": {"en": "Doing e-KYC again will not clear this. Ask the agriculture office to finish the physical check, and show the ration card and land papers. Only one person in a family can get this money.", "ta": "மறுபடி e-KYC பண்ணா இது சரியாகாது. வேளாண்மை ஆபீஸ்ல நேரடி சரிபார்ப்ப முடிக்கச் சொல்லி ரேஷன் கார்டும் பட்டாவும் காட்டுங்க. ஒரு குடும்பத்துல ஒருத்தருக்கு மட்டும் தான் இந்த பணம் வரும்.", "hi": "दोबारा e-KYC करने से ये ठीक नहीं होगा। कृषि कार्यालय से जाँच पूरी करने को कहिए और राशन कार्ड व ज़मीन के काग़ज़ दिखाइए। एक परिवार में एक ही व्यक्ति को ये पैसा मिलता है।"},
+    "settle": "status_page", "place": "agriculture_office", "take": ["aadhaar", "ration_card", "land_papers"], "sources": ["pmk_hold", "pmk_fixes"]
+  },
+  "not_due_yet": {
+    "meaning": "nothing is wrong, the next payment is not due yet",
+    "codes": [],
+    "why": {"en": "Nothing has stopped. The next payment has not been sent to anyone yet.", "ta": "பணம் நிக்கல. அடுத்த பணம் இன்னும் யாருக்குமே அனுப்பல.", "hi": "पैसा रुका नहीं है। अगली किस्त अभी किसी को नहीं भेजी गई है।"},
+    "fix": {"en": "You do not need to go anywhere now.", "ta": "இப்ப நீங்க எங்கயும் போக வேண்டாம்.", "hi": "अभी आपको कहीं जाने की ज़रूरत नहीं है।"},
+    "settle": "status_page", "place": "nowhere", "take": [], "sources": []
+  },
+  "on_the_way": {
+    "meaning": "the payment order is made and the money is on its way",
+    "codes": [],
+    "why": {"en": "The payment has been approved and is on its way.", "ta": "பணம் அனுப்ப ஆர்டர் போட்டாச்சு, வந்துட்டு இருக்கு.", "hi": "भुगतान मंज़ूर हो चुका है और रास्ते में है।"},
+    "fix": {"en": "Check the passbook in a few days. You do not need to visit any office. If it still has not come, call me again.", "ta": "சில நாள் கழிச்சு பாஸ்புக் பாருங்க. எந்த ஆபீஸுக்கும் போக வேண்டாம். அப்பவும் வரலன்னா மறுபடி கூப்பிடுங்க.", "hi": "कुछ दिन बाद पासबुक देखिए। किसी दफ़्तर जाने की ज़रूरत नहीं है। तब भी न आए तो फिर फ़ोन कीजिए।"},
+    "settle": "status_page", "place": "nowhere", "take": [], "sources": []
+  },
+  "ration_ekyc": {
+    "meaning": "the ration shop refused because e-KYC or fingerprint verification is pending or failed",
+    "codes": [],
+    "why": {"en": "The shop refused because the e-KYC scan is pending.", "ta": "e-KYC முடிக்கலன்னு கடையில பொருள் குடுக்கல.", "hi": "e-KYC बाकी होने की वजह से दुकान ने राशन नहीं दिया।"},
+    "fix": {"en": "Each person on the card does the finger or eye scan at any ration shop.", "ta": "கார்டுல இருக்கற ஒவ்வொருத்தரும் எந்த ரேஷன் கடையில வேணா விரல் இல்ல கண் ஸ்கேன் பண்ணலாம்.", "hi": "कार्ड पर जितने लोग हैं, सब किसी भी राशन दुकान पर अंगूठे या आँख का स्कैन करवा लें।"},
+    "settle": "ask_shop", "place": "ration_shop", "take": ["ration_card", "aadhaar"], "sources": ["ration_ekyc_rule", "ration_order", "ration_home"]
+  },
+  "ration_unused": {
+    "meaning": "the ration card was not used for more than six months, so supplies are on hold",
+    "codes": [],
+    "why": {"en": "The card was not used for more than six months, so supplies are on hold.", "ta": "ஆறு மாசத்துக்கு மேல கார்டுல பொருள் வாங்கல, அதனால நிறுத்தி வச்சிருக்காங்க.", "hi": "छह महीने से ज़्यादा कार्ड पर राशन नहीं लिया, इसलिए रोक दिया गया है।"},
+    "fix": {"en": "Go to the ration shop with the whole family, do the e-KYC scan, and ask them to open the card again.", "ta": "குடும்பத்தோட ரேஷன் கடைக்கு போய் e-KYC ஸ்கேன் பண்ணி, கார்ட மறுபடி ஓபன் பண்ணச் சொல்லுங்க.", "hi": "पूरे परिवार के साथ राशन दुकान जाकर e-KYC स्कैन करवाइए और कार्ड फिर से चालू करने को कहिए।"},
+    "settle": "ask_shop", "place": "ration_shop", "take": ["ration_card", "aadhaar"], "sources": ["ration_six_months"]
+  },
+  "lpg_biometric": {
+    "meaning": "the gas connection has not had its Aadhaar fingerprint or face check",
+    "codes": [],
+    "why": {"en": "Since 1 October the subsidised cylinder needs an Aadhaar scan, and it is not done for this connection.", "ta": "அக்டோபர் 1-ல இருந்து மானிய சிலிண்டருக்கு ஆதார் ஸ்கேன் வேணும், இந்த கனெக்ஷனுக்கு அது பண்ணல.", "hi": "1 अक्टूबर से सब्सिडी वाले सिलेंडर के लिए आधार स्कैन ज़रूरी है, और इस कनेक्शन का नहीं हुआ है।"},
+    "fix": {"en": "Do the face scan in the gas company's app, or the finger scan at the gas agency or with the delivery person. It is needed only once.", "ta": "கேஸ் கம்பெனி ஆப்ல முகம் ஸ்கேன் பண்ணுங்க, இல்ல ஏஜென்சியிலயோ சிலிண்டர் கொண்டு வர்றவர் கிட்டயோ கைரேகை வைங்க. ஒரு தடவை பண்ணா போதும்.", "hi": "गैस कंपनी के ऐप में चेहरा स्कैन कीजिए, या एजेंसी में या सिलेंडर लाने वाले के पास अंगूठा लगाइए। ये एक ही बार करना है।"},
+    "settle": "status_page", "place": "gas_agency", "take": ["aadhaar", "gas_book"], "sources": ["lpg_biometric"]
+  },
+  "lpg_limit": {
+    "meaning": "all subsidised refills for this year are used up",
+    "codes": [],
+    "why": {"en": "This year the subsidy covers only four cylinders, not nine, and those four are used up.", "ta": "இந்த வருஷம் ஒன்பது இல்ல, நாலு சிலிண்டருக்கு மட்டும் தான் மானியம். அந்த நாலும் முடிஞ்சிடுச்சு.", "hi": "इस साल नौ नहीं, सिर्फ़ चार सिलेंडर पर सब्सिडी है, और वो चारों पूरे हो चुके हैं।"},
+    "fix": {"en": "The subsidy starts again with the first refill after 1 April. You do not need to go anywhere for this.", "ta": "ஏப்ரல் 1-க்கு அப்புறம் வாங்கற முதல் சிலிண்டர்ல இருந்து மானியம் மறுபடி வரும். இதுக்கு எங்கயும் போக வேண்டாம்.", "hi": "1 अप्रैल के बाद पहले सिलेंडर से सब्सिडी फिर शुरू होगी। इसके लिए कहीं जाने की ज़रूरत नहीं है।"},
+    "settle": "status_page", "place": "nowhere", "take": [], "sources": ["lpg_four"]
+  },
+  "lpg_not_ujjwala": {
+    "meaning": "the connection is not an Ujjwala connection, so this subsidy does not apply",
+    "codes": [],
+    "why": {"en": "The Rs 300 refill subsidy is only for Ujjwala connections, and this is a normal connection.", "ta": "300 ரூபா மானியம் உஜ்வாலா கனெக்ஷனுக்கு மட்டும் தான், இது சாதாரண கனெக்ஷன்.", "hi": "300 रुपये की सब्सिडी सिर्फ़ उज्ज्वला कनेक्शन पर है, और ये आम कनेक्शन है।"},
+    "fix": {"en": "If the family has no other gas connection, ask the gas agency whether an adult woman in the house can apply for Ujjwala.", "ta": "வீட்ல இருக்கற பெண் பேர்ல உஜ்வாலாவுக்கு விண்ணப்பிக்க முடியுமான்னு கேஸ் ஏஜென்சியில கேளுங்க.", "hi": "घर की किसी महिला के नाम पर उज्ज्वला के लिए आवेदन हो सकता है या नहीं, ये गैस एजेंसी से पूछिए।"},
+    "settle": "status_page", "place": "gas_agency", "take": ["aadhaar", "ration_card"], "sources": ["lpg_status"]
+  },
+  "institute_pending": {
+    "meaning": "the college or school has not verified the scholarship application",
+    "codes": [],
+    "why": {"en": "The college has not verified the application yet, so no payment was made.", "ta": "காலேஜ்ல விண்ணப்பத்த இன்னும் சரிபாக்கல, அதனால பணம் அனுப்பல.", "hi": "कॉलेज ने अभी आवेदन की जाँच नहीं की है, इसलिए पैसा नहीं भेजा गया।"},
+    "fix": {"en": "Meet the scholarship officer at the college, give the application number, and ask them to verify it on the portal. Do this before the last date.", "ta": "காலேஜ்ல ஸ்காலர்ஷிப் பாத்துக்கறவர பாத்து விண்ணப்ப நம்பர குடுத்து போர்ட்டல்ல சரிபாக்கச் சொல்லுங்க. கடைசி தேதிக்கு முன்னாடி பண்ணிடுங்க.", "hi": "कॉलेज के छात्रवृत्ति अधिकारी से मिलकर आवेदन नंबर दीजिए और पोर्टल पर जाँच करने को कहिए। आख़िरी तारीख़ से पहले करवा लीजिए।"},
+    "settle": "status_page", "place": "college", "take": ["aadhaar", "application", "marksheet"], "sources": ["nsp_payment"]
+  }
+}

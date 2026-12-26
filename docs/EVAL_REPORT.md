@@ -1,5 +1,7 @@
 # Evaluation Report (Two-Loop FSM vs. Raw Gemini Baseline)
 
+> **About this report:** it measures the first prototype from 23 December 2026, which helped people apply for a widow pension, at the speech prices we had then. The current app finds out why a payment stopped. Its test results and costs are in the [README](../README.md) and [COST_MODEL.md](COST_MODEL.md).
+
 > **Generated:** 2026-12-23T08:01:55.724059+00:00 | **Evaluated Scope:** 22/66 Stratified Cases across 22 Scenarios
 > **Execution Mode:** Two-Loop FSM (`Live gemini-3.5-flash-lite + Deterministic FSM + Live Sarvam Saaras v4 / Bulbul v4 Flash`) vs. Raw Baseline (`Live gemini-3.5-flash-lite (raw prompt)`)
 

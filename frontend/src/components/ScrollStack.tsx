@@ -11,9 +11,9 @@ interface StackStep {
 const STEPS: StackStep[] = [
   {
     step: '01',
-    title: 'Unstructured Spoken Need',
+    title: 'Say It Your Way',
     summary:
-      'Citizens speak naturally with code-switching, background noise, and family proxy context—no menu trees or form jargon.',
+      'The caller speaks in Tamil, Hindi, English or any mix, often for a parent. There are no menus and no language button.',
     detail: (
       <div className="mt-6 rounded-xl bg-[#09090B] border border-white/[0.08] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
@@ -27,7 +27,7 @@ const STEPS: StackStep[] = [
             ))}
           </div>
           <div className="text-sm text-[#F5F3EE]">
-            “Enga amma widow pension venum, Madurai…”
+            “அம்மாவுக்கு pension வரல, Madurai…”
           </div>
         </div>
         <div className="text-xs font-mono-tabular text-[#F49342] whitespace-nowrap">
@@ -38,21 +38,21 @@ const STEPS: StackStep[] = [
   },
   {
     step: '02',
-    title: 'Missing-Info Gate',
+    title: 'Answer a Few Questions',
     summary:
-      'The state machine confirms what was already heard and asks strictly one crisp question at a time for any missing statutory input.',
+      'It asks one question at a time, only for what is still missing, then reads everything back once.',
     detail: (
       <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div className="rounded-xl bg-[#09090B] border border-white/[0.08] p-4">
           <div className="text-xs text-[#9A9892]">Confirmed</div>
           <div className="mt-1 text-sm font-medium text-[#22C55E] tabular-nums">
-            Applicant Age: 52 · District: Madurai
+            Old age pension · District: Madurai
           </div>
         </div>
         <div className="rounded-xl bg-[#09090B] border border-white/[0.08] p-4">
-          <div className="text-xs text-[#9A9892]">Missing Gate (1 Question)</div>
+          <div className="text-xs text-[#9A9892]">Still missing (1 question)</div>
           <div className="mt-1 text-sm font-medium text-[#F59E0B]">
-            Monthly or annual household income?
+            Which month did it last come?
           </div>
         </div>
       </div>
@@ -60,31 +60,31 @@ const STEPS: StackStep[] = [
   },
   {
     step: '03',
-    title: 'Deterministic Rules & Citations',
+    title: 'Find the Reason From Proof',
     summary:
-      'Zero LLM math. Eligibility is computed strictly by a Python RuleEngine linked to verifiable government order clause IDs.',
+      'Fixed Python rules match a status photo, an SMS or a direct answer to one reason. The AI never guesses it.',
     detail: (
       <div className="mt-6 rounded-xl bg-[#09090B] border border-white/[0.08] p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="font-mono-tabular text-sm text-[#F5F3EE]">
-          ₹60,000 ≤ ₹72,000 <span className="text-[#22C55E] ml-2">→ PASS</span>
+          Bank return code 64 <span className="text-[#22C55E] ml-2">→ Aadhaar not linked</span>
         </div>
         <div className="text-xs font-mono-tabular text-[#9A9892]">
-          Rule TN-DWP-INCOME-CAP · Clause TN-SWD-DWP-03
+          Practice record 4101
         </div>
       </div>
     ),
   },
   {
     step: '04',
-    title: 'Draft Form & Referral',
+    title: 'Go Once, With the Right Papers',
     summary:
-      'Produces a bilingual watermarked draft application, personalized prerequisite checks, and a ready-to-scan e-Sevai / CSC handoff card.',
+      'It gives the fix, the right office, the papers to carry and a letter to hand over. The office makes the final decision.',
     detail: (
       <div className="mt-6 rounded-xl bg-[#09090B] border border-white/[0.08] p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="text-xs font-mono-tabular text-[#F5F3EE]">
-          DRAFT / MOCK APPLICATION — NOT OFFICIALLY SUBMITTED
+          Bank branch: “Please link my Aadhaar for government payments.”
         </div>
-        <div className="text-xs text-[#F49342]">e-Sevai REV-114 · CSC Handoff Ready</div>
+        <div className="text-xs text-[#F49342]">Letter ready to print</div>
       </div>
     ),
   },

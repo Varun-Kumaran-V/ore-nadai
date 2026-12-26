@@ -58,6 +58,7 @@ export default defineConfig(() => {
         '/ws': {
           target: 'ws://localhost:8000',
           ws: true,
+          changeOrigin: true,
         },
       },
       // HMR is disabled in AI Studio via DISABLE_HMR env var.

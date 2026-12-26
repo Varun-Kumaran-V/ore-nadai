@@ -2,7 +2,7 @@
 
 ## 1. Non-Negotiable Citizen Data & Authority Rules
 
-Public-Service Navigator is an **unofficial citizen preparation tool**. Because it handles vulnerable citizens' life circumstances and government scheme inquiries, all contributors and deployments MUST enforce the following safeguards in `backend/app/core/policy_guard.py` and across the stack:
+Ore Nadai is an **unofficial citizen preparation tool**. Because it handles vulnerable citizens' life circumstances and government scheme inquiries, all contributors and deployments MUST enforce the following safeguards in `backend/app/core/policy_guard.py` and across the stack:
 
 ### Zero-OTP & Zero-Full-Aadhaar Rule
 - **Never store, log, or echo One-Time Passwords (OTPs) or bank PINs.** Any spoken or typed 4–8 digit OTP/PIN detected by `policy_guard.py` must be immediately redacted to `[REDACTED_OTP]` before persistence, telemetry logging, or LLM context forwarding.

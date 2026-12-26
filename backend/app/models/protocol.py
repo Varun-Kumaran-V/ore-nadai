@@ -1,4 +1,4 @@
-"""WebSocket event contracts between the AI Studio frontend and Loop 1 backend."""
+"""WebSocket event contracts between the web frontend and Loop 1 backend."""
 
 from enum import StrEnum
 from typing import Any
@@ -15,6 +15,7 @@ class WSEventType(StrEnum):
     AUDIO_CHUNK = "audio_chunk"
     TEXT_INPUT = "text_input"
     UPDATE_SLOT = "update_slot"
+    STATUS_PHOTO = "status_photo"
     CANCEL_TTS = "cancel_tts"
     BARGE_IN = "barge_in"
     SET_PREFERENCES = "set_preferences"
@@ -30,7 +31,7 @@ class WSEventType(StrEnum):
 
 
 class ClientEvent(BaseModel):
-    """Inbound event sent by the AI Studio frontend."""
+    """Inbound event sent by the web frontend."""
 
     model_config = ConfigDict(extra="forbid")
 

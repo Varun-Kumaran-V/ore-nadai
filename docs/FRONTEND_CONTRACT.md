@@ -115,6 +115,20 @@ Updates language (`ta`, `tanglish`, `hi`, `hinglish`, `en`) or `low_literacy_mod
 }
 ```
 
+#### `status_photo`
+Sends a photo of a status page or SMS. The server reads the status, month and return code from it.
+```json
+{
+  "event_type": "status_photo",
+  "session_id": "sess-123",
+  "payload": {
+    "image_base64": "<base64-encoded JPEG>",
+    "mime_type": "image/jpeg",
+    "tts_enabled": true
+  }
+}
+```
+
 ---
 
 ### Server -> Client (`ServerEvent`)

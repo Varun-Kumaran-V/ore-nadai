@@ -1,4 +1,4 @@
-# Contributing to Public-Service Navigator
+# Contributing to Ore Nadai
 
 Thank you for helping make Indian public services accessible through deterministic, source-grounded voice guidance!
 

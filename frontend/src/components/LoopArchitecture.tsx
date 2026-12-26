@@ -18,15 +18,15 @@ const LOOP_DATA: Record<
   }
 > = {
   loop1: {
-    title: 'Sub-second voice runtime with zero LLM math',
+    title: 'AI listens, fixed rules find the reason',
     description:
-      'Audio streams into Sarvam Saaras v4, Gemini extracts structured slots only, and a deterministic Python FSM computes statutory verdicts.',
+      'Sarvam Saaras v4 turns speech into text, Gemini picks out the facts, and plain Python rules find the reason from the proof.',
     nodes: [
       { id: 'mic', label: 'Citizen Audio', sub: '16kHz PCM16' },
       { id: 'stt', label: 'Saaras v4 STT', sub: 'codemix + hotwords' },
       { id: 'extract', label: 'Slot Extractor', sub: 'Gemini structured JSON' },
-      { id: 'fsm', label: 'Python FSM', sub: 'RuleEngine <5ms' },
-      { id: 'tts', label: 'Bulbul v4 TTS', sub: '<250ms + barge-in' },
+      { id: 'fsm', label: 'Python FSM', sub: 'Reasons and proof' },
+      { id: 'tts', label: 'Bulbul v4 TTS', sub: 'Speech + barge-in' },
     ],
   },
   loop2: {

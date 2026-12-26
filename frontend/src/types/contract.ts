@@ -21,6 +21,7 @@ export type ClientEventType =
   | 'audio_chunk'
   | 'text_input'
   | 'update_slot'
+  | 'status_photo'
   | 'cancel_tts'
   | 'barge_in'
   | 'set_preferences';
@@ -152,6 +153,39 @@ export interface DisambiguateCandidate {
   summary: string;
 }
 
+export interface SupportSource {
+  name: string;
+  url: string;
+  published?: string | null;
+}
+
+export interface OfficialPage {
+  url: string;
+  asks_for: { en: string; ta: string; hi: string };
+}
+
+/** While questions are open, only `open_page` can be set. The rest arrives with the answer. */
+export interface SupportCase {
+  open_page?: OfficialPage | null;
+  proven?: boolean;
+  scheme?: string;
+  about?: string;
+  place?: string;
+  record?: { number: string; shown: string; practice: boolean } | null;
+  phone?: string | null;
+  notice?: string;
+  live_news?: Array<{ text: string; source: string; url: string; published?: string | null }>;
+  still_possible?: Array<{ reason: string; how_to_be_sure: string }>;
+  reason?: string;
+  how_we_know?: string;
+  fix?: string[];
+  where_to_go?: string;
+  take_with_you?: string[];
+  news?: { text: string; sources: SupportSource[] } | null;
+  sources?: SupportSource[];
+  letter?: string | null;
+}
+
 export interface AssistantResponsePayload {
   text: string;
   response_intent: string;
@@ -161,6 +195,7 @@ export interface AssistantResponsePayload {
   eligibility_verdict?: 'ELIGIBLE' | 'INELIGIBLE' | 'PROVISIONAL' | string | null;
   doc_plan?: DocPlan | null;
   mock_form?: MockForm | null;
+  support_case?: SupportCase | null;
   audio_chunks_plan?: string[][];
   boundary_violations_blocked?: string[];
   candidates?: DisambiguateCandidate[];
@@ -361,8 +396,9 @@ export interface ApprovePackResponse {
   message: string;
 }
 
+export type ConnectionStatus = 'live' | 'offline' | 'connecting';
+
 export interface ConnectionConfig {
   restBaseUrl: string;
   wsBaseUrl: string;
-  offlineDemoMode: boolean;
 }

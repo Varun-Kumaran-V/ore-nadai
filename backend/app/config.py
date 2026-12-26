@@ -46,10 +46,10 @@ class Settings(BaseSettings):
         default_factory=lambda: Path(__file__).resolve().parents[1] / "cache" / "tts"
     )
 
-    # Unit economics & pricing constants (USD rates from Gemini Developer API pricing)
-    usd_to_inr: float = 84.0
-    sarvam_stt_inr_per_min: float = 0.50
-    sarvam_tts_inr_per_1k_chars: float = 0.30
+    # Prices from https://www.sarvam.ai/api-pricing and https://ai.google.dev/pricing (26 Dec 2026)
+    usd_to_inr: float = 90.0
+    sarvam_stt_inr_per_min: float = 0.49
+    sarvam_tts_inr_per_1k_chars: float = 2.00
     gemini_flash_input_usd_per_1m: float = 0.30
     gemini_flash_output_usd_per_1m: float = 2.50
     gemini_pro_input_usd_per_1m: float = 0.75

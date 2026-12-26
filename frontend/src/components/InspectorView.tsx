@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { CheckCircle2, Download, Flame, Play, RefreshCw, Sparkles } from 'lucide-react';
 import type {
   AdminPacksResponse,
+  ConnectionStatus,
   DemandJob,
   FSMState,
   InspectorDebugPayload,
@@ -9,11 +10,13 @@ import type {
   StagedPackEntry,
   TelemetryResponse,
 } from '../types/contract';
-import { VaaniClient } from '../services/vaaniClient';
+import { VoiceClient } from '../services/voiceClient';
 import { InspectorCostLineChart, InspectorLatencyBarChart } from './BklitCharts';
 
 interface InspectorViewProps {
-  client: VaaniClient;
+  client: VoiceClient;
+  connectionStatus: ConnectionStatus;
+  refreshNonce: number;
   currentState: FSMState;
   latestDebug: InspectorDebugPayload | null;
   turns: InspectorDebugPayload[];
@@ -24,6 +27,8 @@ interface InspectorViewProps {
 
 export function InspectorView({
   client,
+  connectionStatus,
+  refreshNonce,
   currentState,
   latestDebug,
   turns,
@@ -35,16 +40,16 @@ export function InspectorView({
   const [packs, setPacks] = useState<AdminPacksResponse | null>(null);
   const [stagingPacks, setStagingPacks] = useState<StagedPackEntry[]>([]);
   const [queueJobs, setQueueJobs] = useState<DemandJob[]>([]);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [prewarmStatus, setPrewarmStatus] = useState<string | null>(null);
   const [auditDownloading, setAuditDownloading] = useState(false);
 
-  // Loop 2 compiler controls state
-  const [compilePackId, setCompilePackId] = useState('IN-PMK');
-  const [compileServiceName, setCompileServiceName] = useState(
-    'Pradhan Mantri Kisan Samman Nidhi (PM-KISAN)'
-  );
-  const [compileSourceUrl, setCompileSourceUrl] = useState('https://pmkisan.gov.in/');
+  // Loop 2 compiler controls state (starts empty — zero hardcoded example clutter)
+  const [compilePackId, setCompilePackId] = useState('');
+  const [compileServiceName, setCompileServiceName] = useState('');
+  const [compileSourceUrl, setCompileSourceUrl] = useState('');
   const [compileRawText, setCompileRawText] = useState('');
+  const [compileJobId, setCompileJobId] = useState<string | null>(null);
   const [compileBusy, setCompileBusy] = useState(false);
   const [approvingId, setApprovingId] = useState<string | null>(null);
   const [expandedStagingId, setExpandedStagingId] = useState<string | null>(null);
@@ -54,31 +59,43 @@ export function InspectorView({
   } | null>(null);
 
   const loadAdminData = async () => {
-    const [tel, pk] = await Promise.all([client.fetchTelemetry(), client.fetchAdminPacks()]);
-    setTelemetry(tel);
-    setPacks(pk);
-    setQueueJobs(pk.queue ?? []);
-
+    setLoadError(null);
     try {
-      const [stg, q] = await Promise.all([
+      const [tel, pk, stg, q] = await Promise.all([
+        client.fetchTelemetry(),
+        client.fetchAdminPacks(),
         client.fetchStagingPacks(),
         client.fetchCompilerQueue(),
       ]);
+      setTelemetry(tel);
+      setPacks(pk);
       setStagingPacks(stg.packs ?? []);
       setQueueJobs(q.jobs ?? pk.queue ?? []);
-    } catch {
-      // keep fallback pack lists when offline
+    } catch (err) {
+      setTelemetry(null);
+      setPacks(null);
+      setStagingPacks([]);
+      setQueueJobs([]);
+      setLoadError(
+        err instanceof Error
+          ? `Failed to reach FastAPI backend (${err.message}).`
+          : 'Failed to reach FastAPI backend.'
+      );
     }
   };
 
   useEffect(() => {
     loadAdminData();
-  }, [client, turns.length, currentState]);
+  }, [client, turns.length, currentState, connectionStatus, refreshNonce]);
 
   const handlePrewarm = async () => {
     setPrewarmStatus('Warming…');
-    const res = await client.prewarmTtsCache();
-    setPrewarmStatus(res.ok ? `Warmed ${res.warmed_prompts} prompts` : 'Prewarm failed');
+    try {
+      const res = await client.prewarmTtsCache();
+      setPrewarmStatus(res.ok ? `Warmed ${res.warmed_prompts} prompts` : 'Prewarm failed');
+    } catch {
+      setPrewarmStatus('Backend offline');
+    }
     window.setTimeout(() => setPrewarmStatus(null), 3000);
   };
 
@@ -90,36 +107,46 @@ export function InspectorView({
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `vaaniseva-audit-${audit.session_id}.json`;
+      a.download = `ore-nadai-audit-${audit.session_id}.json`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
+    } catch (err) {
+      setCompilerBanner({
+        kind: 'err',
+        text: err instanceof Error ? err.message : 'No live session audit available yet',
+      });
     } finally {
       setAuditDownloading(false);
     }
   };
 
-  const handleCompile = async (
-    e?: React.FormEvent,
-    override?: { packId: string; serviceName: string; sourceUrl: string; jobId?: string }
-  ) => {
-    if (e) e.preventDefault();
+  const handleCompile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!compilePackId.trim() || !compileServiceName.trim() || !compileSourceUrl.trim()) {
+      setCompilerBanner({
+        kind: 'err',
+        text: 'Pack ID, Official Scheme Name, and Official Portal URL are required.',
+      });
+      return;
+    }
     setCompileBusy(true);
     setCompilerBanner(null);
     try {
       const res = await client.compileServicePack({
-        pack_id: override?.packId ?? compilePackId.trim(),
-        service_name: override?.serviceName ?? compileServiceName.trim(),
-        source_url: override?.sourceUrl ?? compileSourceUrl.trim(),
+        pack_id: compilePackId.trim(),
+        service_name: compileServiceName.trim(),
+        source_url: compileSourceUrl.trim(),
         raw_text: compileRawText.trim() ? compileRawText.trim() : null,
-        job_id: override?.jobId ?? null,
+        job_id: compileJobId,
       });
       const passedCount = res.qa_report.synthetic_tests.filter((t) => t.passed).length;
       setCompilerBanner({
         kind: 'ok',
         text: `Compiled ${res.pack_id} -> STAGING (citation alignment ${Math.round(res.qa_report.citation_alignment_score * 100)}%, QA ${passedCount}/${res.qa_report.synthetic_tests.length})`,
       });
+      setCompileJobId(null);
       await loadAdminData();
     } catch (err) {
       setCompilerBanner({
@@ -158,13 +185,25 @@ export function InspectorView({
   const displayRules = latestDebug?.rule_trace ?? [];
   const guardEvents = latestDebug?.guard_events ?? [];
 
-  const medianLatency = telemetry ? `${telemetry.median_total_ms.toFixed(0)} ms` : '468 ms';
-  const totalCostInr = telemetry ? `₹${telemetry.total_cost_inr.toFixed(4)}` : '₹0.0185';
-  const totalCostUsd = telemetry ? `$${telemetry.total_cost_usd.toFixed(4)}` : '$0.0002';
-  const cacheRate = telemetry ? `${Math.round(telemetry.cache_hit_rate * 100)}%` : '78%';
+  const medianLatency = telemetry
+    ? telemetry.total_turns > 0
+      ? `${telemetry.median_total_ms.toFixed(0)} ms`
+      : '0 ms'
+    : '—';
+  const totalCostInr = telemetry ? `₹${telemetry.total_cost_inr.toFixed(4)}` : '—';
+  const totalCostUsd = telemetry ? `$${telemetry.total_cost_usd.toFixed(4)}` : '—';
+  const cacheRate = telemetry ? `${Math.round(telemetry.cache_hit_rate * 100)}%` : '—';
 
   return (
     <div className="max-w-7xl mx-auto pt-24 pb-20 px-6 space-y-6 text-[#F5F3EE]">
+      {loadError && (
+        <div
+          role="alert"
+          className="rounded-xl bg-[#7F1D1D]/40 border border-[#EF4444]/40 px-4 py-3 text-xs text-[#FCA5A5] font-mono-tabular"
+        >
+          {loadError}
+        </div>
+      )}
       {/* Header Row */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
@@ -225,17 +264,17 @@ export function InspectorView({
             {medianLatency}
           </div>
           <div className="mt-1 text-[11px] font-mono-tabular text-[#22C55E]">
-            FSM eval: {latestDebug ? `${latestDebug.latency_ms.fsm_ms.toFixed(1)} ms` : '<5 ms'}
+            FSM eval: {latestDebug ? `${latestDebug.latency_ms.fsm_ms.toFixed(1)} ms` : '—'}
           </div>
         </div>
 
         <div className="rounded-xl bg-[#111114] border border-white/[0.08] p-4">
-          <div className="text-xs text-[#9A9892]">Total Session Cost</div>
+          <div className="text-xs text-[#9A9892]">Total Backend Cost</div>
           <div className="mt-1.5 font-mono-tabular text-2xl font-medium text-[#F5F3EE]">
             {totalCostInr}
           </div>
           <div className="mt-1 text-[11px] font-mono-tabular text-[#9A9892]">
-            {totalCostUsd} USD · {telemetry?.total_turns ?? turns.length} turns
+            {totalCostUsd} USD · {telemetry?.total_turns ?? 0} turns
           </div>
         </div>
 
@@ -245,7 +284,7 @@ export function InspectorView({
             {cacheRate}
           </div>
           <div className="mt-1 text-[11px] font-mono-tabular text-[#F49342]">
-            Sessions: {telemetry?.total_sessions ?? 1}
+            Sessions: {telemetry?.total_sessions ?? 0}
           </div>
         </div>
       </div>
@@ -422,7 +461,7 @@ export function InspectorView({
 
         {/* Compile Trigger Form */}
         <form
-          onSubmit={(e) => handleCompile(e)}
+          onSubmit={handleCompile}
           className="rounded-xl bg-[#09090B] border border-white/[0.07] p-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-end"
         >
           <div className="md:col-span-2">
@@ -434,7 +473,8 @@ export function InspectorView({
               type="text"
               value={compilePackId}
               onChange={(e) => setCompilePackId(e.target.value)}
-              className="w-full rounded-lg bg-[#111114] border border-white/10 px-2.5 py-1.5 text-xs font-mono-tabular text-[#F5F3EE]"
+              placeholder="e.g. IN-PMK"
+              className="w-full rounded-lg bg-[#111114] border border-white/10 px-2.5 py-1.5 text-xs font-mono-tabular text-[#F5F3EE] placeholder:text-[#9A9892]/50"
             />
           </div>
           <div className="md:col-span-3">
@@ -446,7 +486,8 @@ export function InspectorView({
               type="text"
               value={compileServiceName}
               onChange={(e) => setCompileServiceName(e.target.value)}
-              className="w-full rounded-lg bg-[#111114] border border-white/10 px-2.5 py-1.5 text-xs text-[#F5F3EE]"
+              placeholder="Scheme name"
+              className="w-full rounded-lg bg-[#111114] border border-white/10 px-2.5 py-1.5 text-xs text-[#F5F3EE] placeholder:text-[#9A9892]/50"
             />
           </div>
           <div className="md:col-span-3">
@@ -458,7 +499,8 @@ export function InspectorView({
               type="text"
               value={compileSourceUrl}
               onChange={(e) => setCompileSourceUrl(e.target.value)}
-              className="w-full rounded-lg bg-[#111114] border border-white/10 px-2.5 py-1.5 text-xs font-mono-tabular text-[#F5F3EE]"
+              placeholder="https://example.gov.in/"
+              className="w-full rounded-lg bg-[#111114] border border-white/10 px-2.5 py-1.5 text-xs font-mono-tabular text-[#F5F3EE] placeholder:text-[#9A9892]/50"
             />
           </div>
           <div className="md:col-span-2">
@@ -627,19 +669,21 @@ export function InspectorView({
                       {job.status === 'QUEUED' && (
                         <button
                           type="button"
-                          onClick={() =>
-                            handleCompile(undefined, {
-                              packId: job.pack_id || 'IN-PMK',
-                              serviceName:
-                                job.detected_topic ?? job.topic ?? job.query ?? 'Scheme',
-                              sourceUrl: 'https://pmkisan.gov.in/',
-                              jobId: job.job_id,
-                            })
-                          }
+                          onClick={() => {
+                            setCompilePackId(job.pack_id || '');
+                            setCompileServiceName(
+                              job.detected_topic ?? job.topic ?? job.query ?? ''
+                            );
+                            setCompileJobId(job.job_id);
+                            setCompilerBanner({
+                              kind: 'ok',
+                              text: `Loaded ${job.job_id} into compiler form — enter Pack ID and official .gov.in URL to compile.`,
+                            });
+                          }}
                           className="inline-flex items-center gap-1 px-2 py-1 rounded bg-[#E8622C]/20 hover:bg-[#E8622C]/30 text-[#E8622C] text-[10px] font-medium cursor-pointer"
                         >
                           <Play className="w-2.5 h-2.5" />
-                          Compile
+                          Load
                         </button>
                       )}
                     </div>

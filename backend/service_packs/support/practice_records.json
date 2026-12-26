@@ -1,0 +1,13 @@
+{
+  "note": "Made-up people for practice and demonstrations. The status lines use the reasons that banks and the scheme portals give. No record here belongs to a real person.",
+  "records": {
+    "4101": {"scheme": "social_pension", "last_paid": "2026-08", "shown": {"en": "September to December: returned by bank, code 64, Aadhaar not mapped to account", "ta": "செப்டம்பர்ல இருந்து டிசம்பர் வரைக்கும் பேங்க் பணத்த திருப்பி அனுப்பிடுச்சு. கோட் 64: அக்கவுண்ட்ல ஆதார் லிங்க் ஆகல", "hi": "सितंबर से दिसंबर तक बैंक ने पैसा लौटा दिया। कोड 64: खाते से आधार नहीं जुड़ा"}, "cause": "aadhaar_not_linked"},
+    "4102": {"scheme": "social_pension", "last_paid": "2026-08", "shown": {"en": "September to December: returned by bank, code 54, account dormant", "ta": "செப்டம்பர்ல இருந்து டிசம்பர் வரைக்கும் பேங்க் பணத்த திருப்பி அனுப்பிடுச்சு. கோட் 54: அக்கவுண்ட் ரொம்ப நாளா யூஸ்ல இல்ல", "hi": "सितंबर से दिसंबर तक बैंक ने पैसा लौटा दिया। कोड 54: खाता लंबे समय से बंद पड़ा है"}, "cause": "account_inactive"},
+    "4103": {"scheme": "social_pension", "last_paid": "2026-07", "shown": {"en": "Stopped from August: beneficiary marked deceased", "ta": "ஆகஸ்ட்ல இருந்து நிறுத்திருக்கு: பென்ஷன் வாங்கறவர் இறந்துட்டதா பதிவாகி இருக்கு", "hi": "अगस्त से रोकी गई: पेंशन पाने वाले को मृत दर्ज किया है"}, "cause": "recorded_dead"},
+    "5201": {"scheme": "pm_kisan", "last_paid": "2026-06", "shown": {"en": "24th instalment withheld: physical verification pending, two members of one family", "ta": "24வது தவணை நிறுத்தி வச்சிருக்கு: நேர்ல சரிபார்க்கணும், ஒரே குடும்பத்துல ரெண்டு பேர் வாங்கறாங்க", "hi": "24वीं किस्त रोकी गई: मौके पर जांच बाकी है, एक ही परिवार के दो लोग ले रहे हैं"}, "cause": "under_verification"},
+    "5202": {"scheme": "pm_kisan", "last_paid": "2026-06", "shown": {"en": "24th instalment not processed: land seeding, No", "ta": "24வது தவணை அனுப்பல: நிலம் லிங்க் ஆகல", "hi": "24वीं किस्त नहीं भेजी गई: ज़मीन नहीं जुड़ी है"}, "cause": "land_not_linked"},
+    "6301": {"scheme": "kmut", "last_paid": "2026-09", "shown": {"en": "Removed in October review: family member receives a government pension", "ta": "அக்டோபர் சரிபார்ப்புல பேர எடுத்துட்டாங்க: குடும்பத்துல ஒருத்தர் அரசு பென்ஷன் வாங்கறார்", "hi": "अक्टूबर की जांच में नाम हटाया गया: परिवार में किसी को सरकारी पेंशन मिलती है"}, "cause": "removed"},
+    "7401": {"scheme": "scholarship", "last_paid": "never", "shown": {"en": "Pending at institute level", "ta": "காலேஜ்ல சரிபார்ப்பு இன்னும் முடியல", "hi": "कॉलेज में जांच अभी बाकी है"}, "cause": "institute_pending"},
+    "8501": {"scheme": "lpg", "last_paid": "2026-08", "shown": {"en": "Subsidised refills used: 4 of 4", "ta": "மானியம் வர்ற சிலிண்டர்: 4-ல 4 வாங்கியாச்சு", "hi": "सब्सिडी वाले सिलेंडर: 4 में से 4 ले लिए"}, "cause": "lpg_limit"}
+  }
+}

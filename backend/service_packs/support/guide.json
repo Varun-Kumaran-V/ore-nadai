@@ -1,0 +1,53 @@
+{
+  "checked_on": "2026-12-26",
+  "sources": {
+    "uidai_dbt": {"name": "UIDAI, Direct Benefit Transfer", "url": "https://uidai.gov.in/en/direct-benefit-transfer", "official": true},
+    "npci_sop": {"name": "NPCI, Aadhaar Payments Bridge procedure", "url": "https://dbtbharat.gov.in/data/dbt_payments/Standard-Operating-Procedure-of-Aadhaar-Payments-Bridge-(APB).pdf", "official": true},
+    "rbi_inoperative": {"name": "Reserve Bank of India, inoperative accounts circular", "url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12589", "published": "2024-01-01", "official": true},
+    "nsap_payment": {"name": "Rural Development Ministry, pension payment page", "url": "https://nsap.dord.gov.in/ledgerHistroy.do?method=intialize", "official": true},
+    "nsap_home": {"name": "Rural Development Ministry, pension portal", "url": "https://nsap.dord.gov.in/", "official": true},
+    "tn_helpdesk": {"name": "DT Next, on the Tamil Nadu government statement", "url": "https://www.dtnext.in/news/tamilnadu/approach-helpdesk-to-address-difficulties-in-receiving-social-security-pensions-tamil-nadu-government", "published": "2026-09-24", "official": false, "state": "Tamil Nadu"},
+    "tn_abps": {"name": "Minnambalam", "url": "https://minnambalam.com/tn-old-age-pension-delay-aadhaar-link-abps-update/", "published": "2026-09-25", "official": false, "state": "Tamil Nadu"},
+    "tn_camps": {"name": "Kalki Online", "url": "https://kalkionline.com/news/tn-social-security-pension-aadhaar-link-dbt-special-camps", "published": "2026-09-28", "official": false, "state": "Tamil Nadu"},
+    "dlc_letter": {"name": "Rural Development Ministry, yearly check letter", "url": "https://socialjustice.mp.gov.in/uploads/schemes/NSAP_DLC_Letter_11-08-2025.pdf", "published": "2025-08-11", "official": true},
+    "epfo_dlc": {"name": "Business Today, on the EPFO rule", "url": "https://businesstoday.in/personal-finance/retirement-planning/story/82-lakh-eps-95-pensioners-how-to-submit-jeevan-pramaan-from-home-and-avoid-pension-payment-disruption-548529-2026-08-11", "published": "2026-08-11", "official": false},
+    "pmk_status": {"name": "PM-KISAN, Know Your Status", "url": "https://pmkisan.gov.in/BeneficiaryStatus_New.aspx", "official": true},
+    "pmk_release": {"name": "Press Information Bureau, 24th PM-KISAN instalment", "url": "https://www.pib.gov.in/PressReleseDetailm.aspx?PRID=2330414", "published": "2026-10-30", "official": true},
+    "pmk_hold": {"name": "Transclew, on the PM-KISAN hold notice", "url": "https://transclew.com/news/pm-kisan-24th-instalment-payment-on-hold/", "official": false},
+    "pmk_fixes": {"name": "UNQ Information, PM-KISAN payment fixes", "url": "https://unqinformation.com/pm-kisan-scheme-2026/", "published": "2026-12-21", "official": false},
+    "kmut_portal": {"name": "RTI Wiki, on the KMUT portal and FAQ", "url": "https://righttoinformation.wiki/check-status/kalaignar-magalir-status", "official": false, "state": "Tamil Nadu"},
+    "kmut_nov": {"name": "Oneindia Tamil, on the Tamil Nadu government statement", "url": "https://tamil.oneindia.com/news/chennai/tn-government-denies-that-beneficiaries-removed-from-magalir-urimai-thogai-scheme-846427.html", "official": false, "state": "Tamil Nadu"},
+    "kmut_bank": {"name": "Zee News Tamil", "url": "https://zeenews.india.com/tamil/photo-gallery/magalir-urimai-thogai-rs-1000-credited-what-if-you-have-not-received-it-661826", "official": false, "state": "Tamil Nadu"},
+    "ration_home": {"name": "Tamil Nadu Civil Supplies", "url": "https://www.tnpds.gov.in/", "official": true, "state": "Tamil Nadu"},
+    "ration_complaint": {"name": "National Food Security portal, complaint page", "url": "https://nfsa.gov.in/public/frmRegisterPublicGrievance.aspx", "official": true},
+    "ration_ekyc_rule": {"name": "Food Ministry, ration card e-KYC advisory", "url": "https://dfpd.gov.in/WriteReadData/CircularManagement/8e4e0815-9251-40b9-a72e-22ba172aaa84_100%20e-KYC%20and%20Adhaar%20Validation%20Advisory_compressed.pdf", "published": "2024-06-25", "official": true},
+    "ration_order": {"name": "GKToday, on the Tamil Nadu ration order", "url": "https://www.gktoday.in/tamil-nadu-assures-ration-supplies-despite-pending-e-kyc/", "published": "2026-09-30", "official": false, "state": "Tamil Nadu"},
+    "ration_six_months": {"name": "Top Tamil News, on ration cards not used for six months", "url": "https://www.toptamilnews.com/thamizhagam/family-card-will-not-be-suspended-if-ration-items-are-not/cid19319145.htm", "published": "2026-09-30", "official": false},
+    "lpg_biometric": {"name": "All India Radio News", "url": "https://newsonair.gov.in/biometric-aadhaar-authentication-mandatory-for-subsidised-lpg-refills-from-october-1/", "published": "2026-09-20", "official": true},
+    "lpg_four": {"name": "The Wire", "url": "https://thewire.in/energy/union-govt-cuts-subsidised-lpg-refills-under-ujjwala-scheme-from-nine-to-four", "published": "2026-06-09", "official": false},
+    "lpg_status": {"name": "RTI Wiki, gas subsidy status", "url": "https://righttoinformation.wiki/check-status/lpg-subsidy-status", "official": false},
+    "nsp_payment": {"name": "Your Scholarship Help, payment status guide", "url": "https://yourscholarshiphelp.com/nsp-scholarship-payment-status-2026-27/", "official": false}
+  },
+  "pages": {
+    "nsap": {"url": "https://nsap.dord.gov.in/ledgerHistroy.do?method=intialize", "asks_for": {"en": "Type the order number and the letters shown there", "ta": "அங்க ஆர்டர் நம்பரும், அதுல தெரியற எழுத்தும் போடுங்க", "hi": "वहाँ ऑर्डर नंबर और दिखने वाले अक्षर डालिए"}, "source": "nsap_payment"},
+    "pmkisan": {"url": "https://pmkisan.gov.in/BeneficiaryStatus_New.aspx", "asks_for": {"en": "Type the registration number, and the OTP that comes to your phone", "ta": "அங்க ரெஜிஸ்ட்ரேஷன் நம்பரும், போனுக்கு வர்ற OTP-யும் போடுங்க", "hi": "वहाँ रजिस्ट्रेशन नंबर और फ़ोन पर आया OTP डालिए"}, "source": "pmk_status"},
+    "kmut": {"url": "https://kmut.tn.gov.in/", "asks_for": {"en": "Type the registered phone number, and the OTP that comes to it", "ta": "அங்க பதிவு பண்ண போன் நம்பரும், அதுக்கு வர்ற OTP-யும் போடுங்க", "hi": "वहाँ रजिस्टर्ड फ़ोन नंबर और उस पर आया OTP डालिए"}, "source": "kmut_portal"},
+    "aadhaar_bank": {"url": "https://myaadhaar.uidai.gov.in/", "asks_for": {"en": "Type the Aadhaar number, and the OTP that comes to your phone", "ta": "அங்க ஆதார் நம்பரும், போனுக்கு வர்ற OTP-யும் போடுங்க", "hi": "वहाँ आधार नंबर और फ़ोन पर आया OTP डालिए"}, "source": "uidai_dbt"},
+    "lpg": {"url": "https://www.mylpg.in/", "asks_for": {"en": "Type the 17-digit LPG ID", "ta": "அங்க 17 நம்பர் LPG ID போடுங்க", "hi": "वहाँ 17 अंकों की LPG ID डालिए"}, "source": "lpg_status"},
+    "nsp": {"url": "https://scholarships.gov.in/", "asks_for": {"en": "Type the application number", "ta": "அங்க விண்ணப்ப நம்பர் போடுங்க", "hi": "वहाँ आवेदन नंबर डालिए"}, "source": "nsp_payment"}
+  },
+  "news": [
+    {"id": "tn_aadhaar_payment", "schemes": ["social_pension"], "state": "Tamil Nadu", "since": "2026-09", "about": "aadhaar_not_linked", "sources": ["tn_helpdesk", "tn_abps"],
+      "say": {"en": "Since September, Tamil Nadu sends this pension only to a bank account linked with Aadhaar.", "ta": "செப்டம்பர்ல இருந்து ஆதார் லிங்க் ஆன அக்கவுண்டுக்கு மட்டும் தான் இந்த பென்ஷன அனுப்புறாங்க.", "hi": "सितंबर से तमिलनाडु में ये पेंशन सिर्फ़ आधार से जुड़े खाते में आती है।"}},
+    {"id": "ration_must_give", "schemes": ["ration"], "state": "Tamil Nadu", "since": "2026-09", "about": "ration_ekyc", "sources": ["ration_order"],
+      "say": {"en": "On 30 September, Tamil Nadu told shops not to stop supplies just because e-KYC is pending.", "ta": "e-KYC முடிக்கலன்னு சொல்லி ரேஷன நிறுத்தக் கூடாதுன்னு செப்டம்பர் 30-ல அரசாங்கம் சொல்லியிருக்கு.", "hi": "30 सितंबर को तमिलनाडु सरकार ने कहा है कि e-KYC बाकी होने पर भी राशन नहीं रोकना है।"}},
+    {"id": "ration_six_months", "schemes": ["ration"], "since": "2026-10", "about": "ration_unused", "sources": ["ration_six_months"],
+      "say": {"en": "Since 1 October, the central government holds supplies for priority cards not used for over six months.", "ta": "அக்டோபர் 1-ல இருந்து ஆறு மாசத்துக்கு மேல பொருள் வாங்காத PHH, AAY கார்டுக்கு மத்திய அரசு பொருள நிறுத்தி வச்சிருக்கு.", "hi": "1 अक्टूबर से छह महीने से ज़्यादा इस्तेमाल न हुए PHH और AAY कार्ड का राशन केंद्र ने रोक रखा है।"}},
+    {"id": "lpg_biometric", "schemes": ["lpg"], "since": "2026-10", "about": "lpg_biometric", "sources": ["lpg_biometric"],
+      "say": {"en": "Since 1 October, the subsidised gas refill needs a one-time fingerprint or face check.", "ta": "அக்டோபர் 1-ல இருந்து மானிய சிலிண்டருக்கு ஒரு தடவை கைரேகை இல்ல முகம் ஸ்கேன் பண்ணியிருக்கணும்.", "hi": "1 अक्टूबर से सब्सिडी वाले सिलेंडर के लिए एक बार अंगूठे या चेहरे की जाँच ज़रूरी है।"}},
+    {"id": "lpg_four", "schemes": ["lpg"], "since": "2026-06", "about": "lpg_limit", "sources": ["lpg_four"],
+      "say": {"en": "This year the subsidy covers only four refills, down from nine.", "ta": "இந்த வருஷம் ஒன்பது இல்ல, நாலு சிலிண்டருக்கு மட்டும் தான் மானியம்.", "hi": "इस साल नौ नहीं, सिर्फ़ चार सिलेंडर पर सब्सिडी है।"}},
+    {"id": "pmk_oct", "schemes": ["pm_kisan"], "since": "2026-10", "about": "not_due_yet", "sources": ["pmk_release"],
+      "say": {"en": "The last PM-KISAN money was sent on 30 October 2026.", "ta": "கடைசி PM கிசான் பணம் அக்டோபர் 30-ல தான் அனுப்புனாங்க.", "hi": "पीएम किसान की पिछली किस्त 30 अक्टूबर को आई थी।"}}
+  ]
+}

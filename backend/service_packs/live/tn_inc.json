@@ -65,9 +65,9 @@
       "question_templates": {
         "en": "What is the applicant's age in completed years?",
         "ta": "விண்ணப்பதாரரின் வயது எவ்வளவு?",
-        "tanglish": "Applicant-oda age enna?",
+        "tanglish": "வயசு என்ன?",
         "hi": "आवेदक की आयु कितने वर्ष है?",
-        "hinglish": "Applicant ki age kitne saal hai?"
+        "hinglish": "उम्र कितनी है?"
       },
       "metadata": {
         "needs_human_spot_check": true,
@@ -85,9 +85,9 @@
       "question_templates": {
         "en": "Confirm the applicant's state of residence.",
         "ta": "விண்ணப்பதாரர் வசிக்கும் மாநிலம் எது?",
-        "tanglish": "Neenga Tamil Nadu-la dhaan irukkeengala?",
+        "tanglish": "தமிழ்நாட்டுல தான் இருக்கீங்களா?",
         "hi": "आवेदक किस राज्य के निवासी हैं?",
-        "hinglish": "Aap Tamil Nadu mein rehte hain na?"
+        "hinglish": "क्या तमिलनाडु में ही रहते हैं?"
       }
     },
     {
@@ -100,9 +100,9 @@
       "question_templates": {
         "en": "Which district in Tamil Nadu is the residence located in?",
         "ta": "தமிழ்நாட்டில் எந்த மாவட்டம்?",
-        "tanglish": "Endha district-la apply pannanum?",
+        "tanglish": "எந்த மாவட்டம்?",
         "hi": "तमिलनाडु का कौन सा जिला है?",
-        "hinglish": "Kis district mein apply karna hai?"
+        "hinglish": "कौन सा ज़िला है?"
       }
     },
     {
@@ -115,9 +115,9 @@
       "question_templates": {
         "en": "Which taluk does the applicant's address fall under?",
         "ta": "உங்கள் முகவரி எந்த தாலுகாவில் வருகிறது?",
-        "tanglish": "Unga address endha taluk-la varudhu?",
+        "tanglish": "எந்த தாலுகா?",
         "hi": "आपका पता किस तालुका में आता है?",
-        "hinglish": "Aapka address kis taluk mein aata hai?"
+        "hinglish": "कौन सा तालुका है?"
       }
     },
     {
@@ -145,9 +145,9 @@
       "question_templates": {
         "en": "What total annual household income should be declared on the certificate?",
         "ta": "சான்றிதழில் அறிவிக்க வேண்டிய ஆண்டு குடும்ப வருமானம் எவ்வளவு?",
-        "tanglish": "Income certificate-la declare panna vendiya varusha income evvalavu?",
+        "tanglish": "வீட்டுல மொத்தமா எவ்வளவு வருமானம் வருது? மாசத்துக்கா, வருஷத்துக்கா?",
         "hi": "प्रमाण पत्र में घोषित की जाने वाली कुल वार्षिक पारिवारिक आय कितनी है?",
-        "hinglish": "Income certificate ke liye annual household income kitni declare karni hai?"
+        "hinglish": "घर की कुल आमदनी कितनी है? महीने की बताइए या साल की।"
       },
       "metadata": {
         "needs_human_spot_check": false,
@@ -164,9 +164,9 @@
       "question_templates": {
         "en": "Do you have a Tamil Nadu Ration Card or address proof?",
         "ta": "உங்களிடம் தமிழ்நாடு குடும்ப அட்டை (ரேஷன் கார்டு) அல்லது முகவரிச் சான்று உள்ளதா?",
-        "tanglish": "Unga kitta Tamil Nadu ration card illai address proof irukka?",
+        "tanglish": "ரேஷன் கார்டு இல்ல முகவரி சான்று இருக்கா?",
         "hi": "क्या आपके पास तमिलनाडु राशन कार्ड या निवास प्रमाण है?",
-        "hinglish": "Kya aapke paas Tamil Nadu ration card ya address proof hai?"
+        "hinglish": "क्या राशन कार्ड या पते का सबूत है?"
       }
     },
     {
@@ -178,9 +178,9 @@
       "question_templates": {
         "en": "What is the applicant's full name?",
         "ta": "விண்ணப்பதாரரின் முழுப் பெயர் என்ன?",
-        "tanglish": "Applicant full name enna?",
+        "tanglish": "பேர் என்ன?",
         "hi": "आवेदक का पूरा नाम क्या है?",
-        "hinglish": "Applicant ka poora naam kya hai?"
+        "hinglish": "नाम क्या है?"
       }
     },
     {
@@ -191,9 +191,9 @@
       "question_templates": {
         "en": "Is anyone in the household in salaried employment?",
         "ta": "குடும்பத்தில் யாராவது மாதச் சம்பள வேலையில் உள்ளார்களா?",
-        "tanglish": "Veetla yaaraavadhu monthly salary job-la irukkangala?",
+        "tanglish": "வீட்டுல யாராவது மாச சம்பளத்துக்கு வேலை பாக்கறாங்களா?",
         "hi": "क्या परिवार में कोई वेतनभोगी नौकरी में है?",
-        "hinglish": "Kya ghar mein koi salaried job karta hai?"
+        "hinglish": "क्या घर में कोई नौकरी करता है?"
       }
     },
     {
@@ -204,9 +204,9 @@
       "question_templates": {
         "en": "Is the household income from farming, daily wage, or self-employment?",
         "ta": "குடும்ப வருமானம் விவசாயம், கூலி வேலை அல்லது சுயதொழில் மூலம் வருகிறதா?",
-        "tanglish": "Income daily wage, farming, illai self-employment moolama varudha?",
+        "tanglish": "கூலி வேலை, விவசாயம் இல்ல சொந்த தொழில்ல இருந்து தான் வருமானமா?",
         "hi": "क्या पारिवारिक आय खेती, दिहाड़ी या स्वरोजगार से है?",
-        "hinglish": "Kya income kheti, mazdoori, ya self-employment se aati hai?"
+        "hinglish": "क्या आमदनी मज़दूरी, खेती या अपने काम से है?"
       }
     },
     {
@@ -217,9 +217,9 @@
       "question_templates": {
         "en": "Share only the last 4 digits of Aadhaar if needed for the draft.",
         "ta": "ஆதாரின் கடைசி 4 இலக்கங்களை மட்டும் பகிரவும்.",
-        "tanglish": "Aadhaar last 4 digits mattum sollunga.",
+        "tanglish": "ஆதாரோட கடைசி நாலு நம்பர் மட்டும் சொல்லுங்க.",
         "hi": "आधार के अंतिम 4 अंक बताएं।",
-        "hinglish": "Aadhaar ke last 4 digits batayein."
+        "hinglish": "आधार के सिर्फ़ आख़िरी चार अंक बताइए।"
       }
     }
   ],

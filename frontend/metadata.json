@@ -1,6 +1,6 @@
 {
-  "name": "VaaniSeva",
-  "description": "Voice-First Indian Public-Service Navigator — from unstructured spoken need in Tamil, Tanglish, Hindi, and Hinglish to verified eligibility, personalized checklists, and draft applications.",
+  "name": "Ore Nadai",
+  "description": "Finds out by voice, in Tamil, Hindi, English or any mix, why a pension or other government support stopped and how to fix it.",
   "requestFramePermissions": ["microphone"],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

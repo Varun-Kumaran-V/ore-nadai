@@ -22,7 +22,7 @@ if (-not (Test-Path (Join-Path $FrontendDir "node_modules"))) {
 
 Write-Host "Starting FastAPI backend at http://localhost:8000 ..." -ForegroundColor Green
 $BackendProc = Start-Process -FilePath $VenvPython `
-    -ArgumentList "-m", "uvicorn", "app.main:app", "--app-dir", $BackendDir, "--host", "0.0.0.0", "--port", "8000", "--reload" `
+    -ArgumentList "-m", "uvicorn", "app.main:app", "--app-dir", "`"$BackendDir`"", "--host", "0.0.0.0", "--port", "8000", "--reload" `
     -WorkingDirectory $RepoRoot `
     -PassThru
 
@@ -33,7 +33,7 @@ $FrontendProc = Start-Process -FilePath "npm.cmd" `
     -PassThru
 
 Write-Host ""
-Write-Host "Public-Service Navigator is running:" -ForegroundColor Cyan
+Write-Host "Ore Nadai is running:" -ForegroundColor Cyan
 Write-Host "  Frontend UI : http://localhost:5173"
 Write-Host "  Backend API : http://localhost:8000/health"
 Write-Host "  Citizen WS  : ws://localhost:8000/ws/citizen/{session_id}"
