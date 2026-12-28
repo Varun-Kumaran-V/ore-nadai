@@ -211,6 +211,25 @@ COMPLAIN: Text = {
     "ta": "அரசாங்கத்தோட புகார் தளமான pgportal.gov.in-ல புகார் போட்டு, காரணத்த எழுத்துல குடுக்கச் சொல்லுங்க.",
     "hi": "सरकार की शिकायत वाली साइट pgportal.gov.in पर शिकायत डालिए और लिखित में वजह माँगिए।",
 }
+# For a caller with a keypad phone. One visit settles every reason that is still open.
+VISIT_ONCE: Text = {
+    "en": "You do not need a smartphone for this. Go here once: {place}. Say, \"Please open my "
+    "record and tell me why my {about} stopped.\"",
+    "ta": "இதுக்கு ஸ்மார்ட்ஃபோன் வேண்டாம். ஒரு தடவை இங்க போங்க: {place}. \"என் ரெக்கார்ட பாத்து, "
+    "{about} ஏன் நின்னுச்சுன்னு சொல்லுங்க\"-ன்னு கேளுங்க.",
+    "hi": "इसके लिए स्मार्टफ़ोन नहीं चाहिए। एक बार यहाँ जाइए: {place}। कहिए, \"मेरा रिकॉर्ड देखकर "
+    "बताइए कि {about} क्यों बंद है।\"",
+}
+CALL_FROM_THERE: Text = {
+    "en": "Call me from there and tell me what they say. I will tell you the exact fix before you leave.",
+    "ta": "அங்க இருந்தே எனக்கு போன் பண்ணி, அவங்க சொன்னத சொல்லுங்க. என்ன பண்ணணும்னு அப்பவே சரியா சொல்றேன்.",
+    "hi": "वहीं से मुझे फ़ोन करके बताइए कि उन्होंने क्या कहा। मैं उसी समय सही उपाय बताऊँगी।",
+}
+CANNOT_TRAVEL: Text = {
+    "en": "If you cannot go, call {phone} and ask a person for the reason on your record.",
+    "ta": "போக முடியலன்னா {phone}-க்கு போன் பண்ணி, உங்க ரெக்கார்டுல என்ன காரணம் இருக்குன்னு கேளுங்க.",
+    "hi": "जा नहीं सकते तो {phone} पर फ़ोन करके पूछिए कि आपके रिकॉर्ड में क्या वजह लिखी है।",
+}
 THEN_CALL_BACK: Text = {
     "en": "Tell me what it shows and I will give you the exact fix.",
     "ta": "என்ன காட்டுதுன்னு சொல்லுங்க, என்ன பண்ணணும்னு சரியா சொல்றேன்.",

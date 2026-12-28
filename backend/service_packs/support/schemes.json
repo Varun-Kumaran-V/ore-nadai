@@ -4,7 +4,7 @@
     "names": {"en": "central old age, widow or disability pension", "ta": "முதியோர், விதவை, மாற்றுத்திறனாளி பென்ஷன் (மத்திய அரசு)", "hi": "केंद्र की वृद्धा, विधवा या दिव्यांग पेंशन"},
     "said": {"en": "pension", "ta": "பென்ஷன்", "hi": "पेंशन"},
     "group": "pension", "number": {"en": "pension order number", "ta": "பென்ஷன் ஆர்டர் நம்பர்", "hi": "पेंशन ऑर्डर नंबर"},
-    "page": "nsap", "needs_place": true,
+    "page": "nsap", "needs_place": true, "desk": "taluk_office",
     "checks": ["aadhaar_link", "other_account", "account_used", "names", "year_scan"],
     "causes": ["aadhaar_not_linked", "account_inactive", "name_mismatch", "wrong_bank", "account_closed", "scan_failed", "yearly_check", "recorded_dead", "removed"],
     "then": {"state": "Tamil Nadu", "causes": ["aadhaar_not_linked", "account_inactive", "account_closed", "name_mismatch"], "sources": ["tn_helpdesk", "tn_camps"],
@@ -15,7 +15,7 @@
     "names": {"en": "EPFO pension (EPS-95)", "ta": "PF பென்ஷன் (EPS-95)", "hi": "ईपीएफओ पेंशन (EPS-95)"},
     "said": {"en": "PF pension", "ta": "PF பென்ஷன்", "hi": "पीएफ पेंशन"},
     "group": "pension", "number": {"en": "PPO number", "ta": "PPO நம்பர்", "hi": "PPO नंबर"},
-    "needs_place": false,
+    "needs_place": false, "desk": "scheme_office",
     "checks": ["life_certificate", "account_used", "names"],
     "causes": ["life_certificate", "account_inactive", "account_closed", "name_mismatch"]
   },
@@ -24,7 +24,7 @@
     "names": {"en": "government or defence service pension", "ta": "அரசு வேலை, ராணுவ பென்ஷன்", "hi": "सरकारी या फ़ौज की पेंशन"},
     "said": {"en": "service pension", "ta": "சர்வீஸ் பென்ஷன்", "hi": "सर्विस पेंशन"},
     "group": "pension", "number": {"en": "PPO number", "ta": "PPO நம்பர்", "hi": "PPO नंबर"},
-    "needs_place": false,
+    "needs_place": false, "desk": "bank",
     "checks": ["life_certificate", "account_used", "names"],
     "causes": ["life_certificate", "account_inactive", "account_closed", "name_mismatch"]
   },
@@ -33,7 +33,7 @@
     "names": {"en": "PM-KISAN farmer money", "ta": "PM கிசான் விவசாயி பணம்", "hi": "पीएम किसान सम्मान निधि"},
     "said": {"en": "PM-KISAN money", "ta": "PM கிசான் பணம்", "hi": "पीएम किसान की किस्त"},
     "group": "farmer", "number": {"en": "PM-KISAN registration number", "ta": "PM கிசான் ரெஜிஸ்ட்ரேஷன் நம்பர்", "hi": "पीएम किसान रजिस्ट्रेशन नंबर"},
-    "page": "pmkisan", "needs_place": false,
+    "page": "pmkisan", "needs_place": false, "desk": "agriculture_office",
     "last_sent": {"month": "2026-10", "source": "pmk_release"},
     "checks": ["scheme_ekyc", "land_link", "family_two", "aadhaar_link", "other_account", "account_used"],
     "causes": ["ekyc_pending", "land_not_linked", "under_verification", "aadhaar_not_linked", "wrong_bank", "account_inactive", "account_closed", "name_mismatch", "removed", "not_due_yet", "on_the_way"],
@@ -45,7 +45,7 @@
     "names": {"en": "Magalir Urimai Thogai, Rs 1,000 a month", "ta": "மகளிர் உரிமைத் தொகை, மாசம் 1,000 ரூபா", "hi": "मगलिर उरिमै तोगै, महीने के 1,000 रुपये"},
     "said": {"en": "monthly Rs 1,000", "ta": "மாசம் 1,000 ரூபா", "hi": "महीने के 1,000 रुपये"},
     "group": "women", "number": {"en": "ration card number", "ta": "ரேஷன் கார்டு நம்பர்", "hi": "राशन कार्ड नंबर"},
-    "page": "kmut", "needs_place": false, "state": "Tamil Nadu",
+    "page": "kmut", "needs_place": false, "desk": "eservice_centre", "state": "Tamil Nadu",
     "checks": ["other_account", "family_change", "aadhaar_link", "account_used"],
     "causes": ["wrong_bank", "removed", "aadhaar_not_linked", "account_inactive", "account_closed", "name_mismatch", "ekyc_pending"],
     "fix_for": {"removed": {"place": "eservice_centre", "sources": ["kmut_portal", "kmut_nov"],
@@ -57,7 +57,7 @@
     "names": {"en": "ration, rice and groceries", "ta": "ரேஷன் அரிசி, பொருள்", "hi": "राशन का चावल और सामान"},
     "said": {"en": "ration", "ta": "ரேஷன்", "hi": "राशन"},
     "group": "food", "number": {"en": "ration card number", "ta": "ரேஷன் கார்டு நம்பர்", "hi": "राशन कार्ड नंबर"},
-    "needs_place": true,
+    "needs_place": true, "desk": "ration_shop",
     "checks": ["ration_gap"],
     "causes": ["ration_ekyc", "ration_unused", "removed"],
     "fix_for": {
@@ -71,7 +71,7 @@
     "names": {"en": "cooking gas subsidy", "ta": "கேஸ் சிலிண்டர் மானியம்", "hi": "गैस सिलेंडर की सब्सिडी"},
     "said": {"en": "gas subsidy", "ta": "கேஸ் மானியம்", "hi": "गैस सब्सिडी"},
     "group": "gas", "number": {"en": "17-digit LPG ID", "ta": "17 நம்பர் LPG ID", "hi": "17 अंकों की LPG ID"},
-    "page": "lpg", "needs_place": false,
+    "page": "lpg", "needs_place": false, "desk": "gas_agency",
     "checks": ["lpg_type", "lpg_count", "lpg_scan", "aadhaar_link", "other_account"],
     "causes": ["lpg_not_ujjwala", "lpg_limit", "lpg_biometric", "aadhaar_not_linked", "wrong_bank", "account_inactive", "name_mismatch"]
   },
@@ -80,7 +80,7 @@
     "names": {"en": "scholarship", "ta": "ஸ்காலர்ஷிப்", "hi": "छात्रवृत्ति"},
     "said": {"en": "scholarship", "ta": "ஸ்காலர்ஷிப்", "hi": "छात्रवृत्ति"},
     "group": "student", "number": {"en": "application number", "ta": "விண்ணப்ப நம்பர்", "hi": "आवेदन नंबर"},
-    "page": "nsp", "needs_place": false,
+    "page": "nsp", "needs_place": false, "desk": "college",
     "checks": ["college_stage", "aadhaar_link", "other_account", "account_used", "names"],
     "causes": ["institute_pending", "aadhaar_not_linked", "wrong_bank", "account_inactive", "account_closed", "name_mismatch", "on_the_way"]
   },
@@ -89,7 +89,7 @@
     "names": {"en": "another scheme", "ta": "வேற திட்டம்", "hi": "दूसरी योजना"},
     "said": {"en": "money", "ta": "பணம்", "hi": "पैसा"},
     "group": "other", "number": {"en": "application or card number", "ta": "விண்ணப்ப நம்பர் இல்ல கார்டு நம்பர்", "hi": "आवेदन या कार्ड नंबर"},
-    "needs_place": true,
+    "needs_place": true, "desk": "scheme_office",
     "checks": ["aadhaar_link", "other_account", "account_used", "names"],
     "causes": ["aadhaar_not_linked", "wrong_bank", "account_inactive", "account_closed", "name_mismatch", "ekyc_pending", "removed", "on_the_way"]
   }

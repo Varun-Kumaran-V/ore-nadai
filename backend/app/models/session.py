@@ -78,6 +78,7 @@ class SupportCase(BaseModel):
     record: dict[str, Any] | None = None
     told: str | None = None
     told_by: Literal["caller", "page", "photo"] = "caller"
+    no_screen: bool = False  # A keypad phone, so the caller cannot open a page or send a photo.
     answers: dict[str, str] = Field(default_factory=dict)
     skipped: list[str] = Field(default_factory=list)
     news: list[dict[str, Any]] = Field(default_factory=list)

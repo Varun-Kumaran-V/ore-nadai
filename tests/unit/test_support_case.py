@@ -541,3 +541,90 @@ def test_a_bare_pension_is_asked_about_even_if_the_model_picks_one() -> None:
     assert case.scheme is None and case.waiting_for == "pension_scheme"
     model_turn(case, "Widow pension", support_scheme="social_pension")
     assert (case.scheme, case.pension_kind) == ("social_pension", "widow")
+
+
+# A pensioner with a keypad phone, no order number, no SMS and nobody to read for them.
+KEYPAD_CALLS = {
+    "en": (
+        "My old age pension has not come", "Madurai", "August", "No", "Nobody told me anything",
+        "I don't know", "I only have a keypad phone, I cannot read",
+    ),
+    "ta": (
+        "எனக்கு முதியோர் பென்ஷன் வரல", "மதுரை", "ஆகஸ்ட்", "இல்ல", "யாரும் எதுவும் சொல்லல",
+        "தெரியல", "என்கிட்ட பட்டன் ஃபோன் தான் இருக்கு",
+    ),
+    "hi": (
+        "मेरी बुढ़ापा पेंशन नहीं आई", "पटना, बिहार", "अगस्त", "नहीं", "किसी ने कुछ नहीं बताया",
+        "पता नहीं", "मेरे पास बटन वाला फ़ोन है",
+    ),
+}
+REST = {
+    "en": ("Only one account", "I took money last month", "I don't know", "Yes, it is done", "Yes"),
+    "ta": ("ஒரே அக்கவுண்ட் தான்", "போன மாசம் பணம் எடுத்தேன்", "தெரியல", "ஆமா, பண்ணிட்டேன்", "ஆமா"),
+    "hi": ("एक ही खाता है", "पिछले महीने पैसे निकाले", "पता नहीं", "हाँ, हो गया", "हाँ"),
+}
+ON_SCREEN = re.compile(r"screen|button|ஸ்கிரீன்|பட்டன|स्क्रीन|बटन|aadhaar site|pgportal", re.IGNORECASE)
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_a_keypad_phone_caller_is_never_sent_to_a_screen(lang: str) -> None:
+    case, turns = call(*KEYPAD_CALLS[lang], *REST[lang])
+    assert case.no_screen and case.confirmed and not case.done
+    for turn in turns[len(KEYPAD_CALLS[lang]) - 1 :]:
+        assert not ON_SCREEN.search(spoken(turn)), spoken(turn)
+    last = spoken(turns[-1])
+    assert words.PLACES["taluk_office"][lang] in last
+    assert words.PAPERS["passbook"][lang] in last
+    assert words.CALL_FROM_THERE[lang] in last
+    file = case_file(case, GUIDE, lang, TODAY)
+    assert file["proven"] is False and file["open_page"] is None
+
+
+@pytest.mark.parametrize(
+    ("lang", "officer_said", "cause"),
+    [
+        ("en", "They say my Aadhaar is not linked with the bank", "aadhaar_not_linked"),
+        ("en", "They say the record shows me as dead", "recorded_dead"),
+        ("en", "They say the name in Aadhaar is different from the bank", "name_mismatch"),
+        ("en", "They say Aadhaar is linked", None),
+        ("ta", "ஆதார் லிங்க் ஆகலன்னு சொல்றாங்க", "aadhaar_not_linked"),
+        ("ta", "நான் இறந்துட்டதா பதிவாகி இருக்காம்", "recorded_dead"),
+        ("ta", "ஆதார்ல பேர் வேற மாதிரி இருக்காம்", "name_mismatch"),
+        ("ta", "ஆதார் லிங்க் ஆயிருக்குன்னு சொல்றாங்க", None),
+        ("hi", "कह रहे हैं आधार बैंक से नहीं जुड़ा है", "aadhaar_not_linked"),
+        ("hi", "कह रहे हैं रिकॉर्ड में मृत लिखा है", "recorded_dead"),
+    ],
+)
+def test_the_officers_words_settle_a_keypad_call(
+    lang: str, officer_said: str, cause: str | None
+) -> None:
+    case, turns = call(*KEYPAD_CALLS[lang], *REST[lang], officer_said)
+    found = find_reason(case, GUIDE, TODAY)
+    assert (found.cause if found else None) == cause, spoken(turns[-1])
+    assert not ON_SCREEN.search(spoken(turns[-1])), spoken(turns[-1])
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_a_keypad_caller_who_cannot_travel_gets_a_number(lang: str) -> None:
+    case = SupportCase(
+        scheme="social_pension", state="Tamil Nadu", last_paid="2026-08", told=NOTHING,
+        confirmed=True, waiting_for="aadhaar_page", no_screen=True, skipped=["record_number"],
+    )
+    said = {"en": "I cannot go there", "ta": "என்னால போக முடியாது", "hi": "मैं नहीं जा सकता"}[lang]
+    code = {"en": "en", "ta": "ta", "hi": "hi"}[lang]
+    turn = take_turn(case, said, {}, GUIDE, code, TODAY)
+    assert "1100" in turn.text and not ON_SCREEN.search(turn.text)
+
+
+@pytest.mark.parametrize(
+    ("said", "expected"),
+    [
+        ("keypad phone", True), ("I don't have a smartphone", True), ("smartphone illa", True),
+        ("கீபேட் ஃபோன்", True), ("ஸ்மார்ட்ஃபோன் இல்ல", True), ("स्मार्टफ़ोन नहीं है", True),
+        ("I have a smartphone", False), ("என் போன்ல படம் எடுக்கறேன்", False), ("August", False),
+    ],
+)
+def test_which_callers_have_no_screen(said: str, expected: bool) -> None:
+    case = SupportCase(scheme="social_pension", state="Tamil Nadu", waiting_for="last_paid")
+    take_turn(case, said, {}, GUIDE, "en", TODAY)
+    assert case.no_screen is expected

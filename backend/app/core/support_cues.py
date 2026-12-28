@@ -170,11 +170,23 @@ WHAT_TO_TAKE = _any(
 )
 THANKS = _any(r"நன்றி|தேங்க்ஸ்|thank|nandri|\bbye\b|धन्यवाद|शुक्रिया|थैंक|dhanyava+d|shukriya")
 
+_KEYPAD_PHONE = _any(
+    r"கீ\s*பேட்|(?:பட்டன்|பேசிக்|சாதா)\s*ஃ?(?:போன்|மொபைல்)|ஸ்மார்ட்\s*ஃ?போன்\S*\s*(?:\S+\s*)?(?:இல்ல|கிடையாது)",
+    r"key\s*-?pad|(?:button|basic|feature|ordinary)\s+(?:phone|mobile)",
+    r"(?:\bno|\bnot|n't\s+have|without)\s+(?:an?\s+)?smart\s*-?phone|smart\s*-?phone\s*(?:illa|ille|nahi)",
+    r"बटन\s*(?:वाला|वाले)?\s*(?:फ़?ोन|मोबाइल)|की\s*-?पैड|सादा\s*फ़?ोन|स्मार्ट\s*फ़?ोन\s*(?:नहीं|नही)",
+)
+_NEEDS_A_READER = _any(
+    r"படிக்க(?:த்)?\s*தெரியாது|உதவி\S*\s*(?:\S+\s*){0,2}(?:இல்ல|கிடையாது)|padikka\s+theriya",
+    r"(?:can'?t|cannot|can\s+not|don'?t\s+know\s+(?:how\s+)?to)\s+read|(?:nobody|no\s+one)\s+(?:\S+\s+){0,3}to\s+help",
+    r"(?:पढ़ना|पढ़ने)\s*(?:\S+\s*)?नहीं|पढ़\s*नहीं|पढ़[ेी]?[\s-]*लिख\S*\s*नहीं|अनपढ़|मदद\S*\s*(?:\S+\s*){0,3}नहीं|padhna\s+nahi",
+)
+
 _LATER = _any(
     r"அப்புறம்|\bletter\b|லேட்டர்|லெட்டர்|முடியாது|முடியல|later|can'?t|cannot|not\s+now|appuram|mudiyala|बाद|नहीं\s*(?:हो|कर)|baad\s+mein"
 )
 _NOTHING_TOLD = _any(
-    r"ஒண்ணும்|ஒன்னும்|எதுவும்|எந்த\s*SMS|வரவே\s*இல்ல|சொல்லல|nothing|no\s+(?:sms|message|reason)|onnum|"
+    r"ஒண்ணும்|ஒன்னும்|எதுவும்|எந்த\s*SMS|வரவே\s*இல்ல|சொல்லல|nothing|(?:nobody|no\s+one)\s+(?:told|said|gave)|no\s+(?:sms|message|reason)|onnum|"
     r"कुछ\s*नहीं|कोई\s*(?:वजह|SMS|मैसेज)|kuch\s+nahi"
 )
 
@@ -464,6 +476,17 @@ def gives_no_reason(utterance: str) -> bool:
 
 def wants_to_wait(utterance: str) -> bool:
     return bool(_LATER.search(utterance) or NO.search(utterance) or UNSURE.search(utterance))
+
+
+def cannot_open_a_page(utterance: str, *, asked_for_page: bool) -> bool:
+    """True for a keypad phone, or for a caller who cannot read the page we just asked for."""
+    if _KEYPAD_PHONE.search(utterance):
+        return True
+    return asked_for_page and bool(_NEEDS_A_READER.search(utterance))
+
+
+def speaks_of_aadhaar_link(utterance: str) -> bool:
+    return bool(_TOPICS["aadhaar_link"].search(utterance))
 
 
 def told_nothing(utterance: str) -> bool:

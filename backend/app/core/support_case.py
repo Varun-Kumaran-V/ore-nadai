@@ -90,6 +90,8 @@ def next_check(case: SupportCase, guide: SupportGuide, today: date) -> str | Non
                 return check_id
             continue
         follow_up = guide.checks[check_id].options[answer].next
+        if follow_up and case.no_screen and guide.checks[follow_up].page:
+            continue
         if follow_up and follow_up not in case.answers:
             return follow_up
     return None
@@ -112,9 +114,23 @@ def how_to_be_sure(case: SupportCase, guide: SupportGuide, cause: str, lang: str
     """Return the one check that settles `cause`. Without a status page, that is a phone call."""
     scheme = guide.schemes[case.scheme or "other"]
     settle = guide.causes[cause].settle
+    if case.no_screen and settle in ("status_page", "aadhaar_page"):
+        return words.GO_HERE[lang].format(place=words.PLACES[scheme.desk][lang])
     if settle == "status_page" and scheme.page is None:
         return ask_for_reason(case, guide, lang)
     return words.SETTLE[settle][lang]
+
+
+def one_visit(case: SupportCase, guide: SupportGuide, left: list[str], lang: str) -> str:
+    """Say where to go, what to say and what to take, so one visit settles every open reason."""
+    desk = words.PLACES[guide.schemes[case.scheme or "other"].desk][lang]
+    take = dict.fromkeys(["aadhaar", *(p for cause in left for p in guide.causes[cause].take)])
+    papers = [words.PAPERS[p][lang] for p in take if p != "letter"]
+    return " ".join((
+        words.VISIT_ONCE[lang].format(place=desk, about=thing_name(case, guide, lang)),
+        words.TAKE[lang].format(papers=words.joined(papers, lang)),
+        words.CALL_FROM_THERE[lang],
+    ))
 
 
 def matching_news(case: SupportCase, guide: SupportGuide, cause: str) -> NewsItem | None:
@@ -310,6 +326,8 @@ def case_file(case: SupportCase, guide: SupportGuide, lang: str, today: date) ->
         left = open_causes(case, guide, today)[:3]
         asks_aadhaar_page = bool(left) and guide.causes[left[0]].settle == "aadhaar_page"
         page_id = "aadhaar_bank" if asks_aadhaar_page else scheme.page
+        if case.no_screen:
+            page_id = None
         file.update(
             proven=False,
             open_page=guide.pages[page_id].model_dump() if page_id else None,

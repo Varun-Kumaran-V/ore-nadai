@@ -18,6 +18,7 @@ from app.core.support_case import (
     live_news_about,
     matching_news,
     next_check,
+    one_visit,
     open_causes,
     place_name,
     remedy,
@@ -112,7 +113,7 @@ def take_turn(
         return _after_summary(case, asked, heard, said_yes, said_no, guide, lang, today)
     put_off = not heard or case.answers.get(asked or "") == "later"
     if asked and put_off and case.confirmed and _will_look(utterance):
-        return _wait(lang)
+        return _wait(case, guide, lang)
     if asked == "record_number" and not heard and cues.YES.search(utterance):
         return CaseTurn(
             text=words.SAY_NUMBER[lang],
@@ -126,7 +127,7 @@ def take_turn(
         if case.unclear_turns >= 2 and can_skip and case.unclear_turns < 3:
             _skip(case, asked, guide)
         elif case.unclear_turns >= 2 and case.confirmed:
-            return _wait(lang)
+            return _wait(case, guide, lang)
         elif case.unclear_turns >= 2:
             return _hand_over(case, guide, lang)
         else:
@@ -199,6 +200,12 @@ def _listen(
     asked = case.waiting_for
     unsure = bool(cues.UNSURE.search(utterance))
 
+    asked_for_page = asked in ("status_page", "aadhaar_page", "proof") or case.confirmed
+    if not case.no_screen and cues.cannot_open_a_page(utterance, asked_for_page=asked_for_page):
+        case.no_screen = True
+        if asked_for_page:
+            return  # They told us about the phone, not what the page says.
+
     # Someone named later, as in "my mother gets it too", is not the person the case is about.
     if case.person in ("self", "other") or asked in ("confirm", "what_to_change"):
         person = slots.get("person") or cues.first(utterance, cues.PEOPLE)
@@ -208,6 +215,9 @@ def _listen(
     if case.scheme is None:
         # Keep a reason given before the scheme is known.
         case.told = case.told or cues.find_told_unasked(utterance, list(guide.causes))
+        return
+    if case.no_screen and case.confirmed:
+        _listen_to_the_office(case, utterance, slots, guide, today)
         return
     if case.told and case.told not in [*guide.schemes[case.scheme].causes, cues.NOTHING]:
         case.told = None
@@ -329,7 +339,7 @@ def _listen_for_told(
         told = from_model if from_model in causes else None
         told = told or cues.find_told(utterance, case.scheme or "other", causes)
         if told:
-            case.told_by = "caller" if asked == "told" else "page"
+            case.told_by = "caller" if asked == "told" or case.no_screen else "page"
         elif asked == "told" and (cues.told_nothing(utterance) or cues.gives_no_reason(utterance)):
             told = cues.NOTHING
         elif asked == "status_page" and cues.wants_to_wait(utterance):
@@ -339,6 +349,25 @@ def _listen_for_told(
         told = cues.find_told_unasked(utterance, causes)
     if told:
         case.told = told
+
+
+def _listen_to_the_office(
+    case: SupportCase, utterance: str, slots: dict[str, Any], guide: SupportGuide, today: date
+) -> None:
+    """Take in what the officer told a caller who cannot open a page."""
+    causes = guide.schemes[case.scheme or "other"].causes
+    others = [cause for cause in causes if cause != "aadhaar_not_linked"]
+    from_model = slots.get("told_reason")
+    told = from_model if from_model in causes else None
+    told = told or cues.find_told(utterance, case.scheme or "other", others)
+    if told is None and "aadhaar_not_linked" in causes and cues.speaks_of_aadhaar_link(utterance):
+        # "It is linked" also names the link, so the yes or the no decides.
+        link = cues.find_answer("aadhaar_link", utterance, today)
+        if link == "linked":
+            case.answers["aadhaar_link"] = link
+        told = "aadhaar_not_linked" if link == "not_linked" else None
+    if told:
+        case.told, case.told_by = told, "caller"
 
 
 def _listen_for_corrected_answer(
@@ -433,7 +462,7 @@ def _next_step(case: SupportCase, guide: SupportGuide, today: date) -> str:
     if scheme.page and "record_number" not in case.skipped:
         if case.record_number is None:
             return "record_number"
-        if "status_page" not in case.skipped:
+        if "status_page" not in case.skipped and not case.no_screen:
             return "status_page"
     if case.told is None:
         return "told"
@@ -532,12 +561,19 @@ def _finish(case: SupportCase, guide: SupportGuide, lang: str, today: date) -> C
     if found is None:
         left = open_causes(case, guide, today)[:3]
         case.waiting_for = _proof_question(case, guide, left)
-        if left:
+        not_proven = words.NOT_PROVEN[lang].format(
+            left=words.joined([words.SHORT_CAUSE[c][lang] for c in left], lang, "or")
+        )
+        if case.no_screen:
+            parts = [
+                not_proven if left else words.NOTHING_LEFT[lang],
+                one_visit(case, guide, left, lang),
+                scan_reminder(case, guide, lang, today) or "",
+            ]
+        elif left:
             live = live_news_about(case, left)
             parts = [
-                words.NOT_PROVEN[lang].format(
-                    left=words.joined([words.SHORT_CAUSE[c][lang] for c in left], lang, "or")
-                ),
+                not_proven,
                 f"{words.LOOKED_UP[lang]} {live['text'][lang]}" if live else "",
                 how_to_be_sure(case, guide, left[0], lang),
                 words.THEN_CALL_BACK[lang],
@@ -565,7 +601,7 @@ def _finish(case: SupportCase, guide: SupportGuide, lang: str, today: date) -> C
     papers = [words.PAPERS[p][lang] for p in fix.take if p != "letter"]
     if papers:
         parts.append(words.TAKE[lang].format(papers=words.joined(papers, lang)))
-    if file["letter"]:
+    if file["letter"] and not case.no_screen:
         parts.append(words.LETTER_READY[lang])
     return CaseTurn(
         text=" ".join(parts),
@@ -597,9 +633,14 @@ def _repeats_reason(case: SupportCase, utterance: str, guide: SupportGuide) -> b
     return cues.find_told(utterance, case.scheme or "other", causes) == case.told
 
 
-def _wait(lang: str) -> CaseTurn:
+def _wait(case: SupportCase, guide: SupportGuide, lang: str) -> CaseTurn:
+    text = words.WAITING[lang]
+    if case.no_screen:
+        phone = helpline(case, guide, lang)
+        cannot_travel = words.CANNOT_TRAVEL[lang].format(phone=phone) if phone else ""
+        text = f"{words.CALL_FROM_THERE[lang]} {cannot_travel}".strip()
     return CaseTurn(
-        text=words.WAITING[lang],
+        text=text,
         intent="support_waiting",
         state=FSMState.MOCK_FORM_OR_REFERRAL,
         reason="Caller will check and come back",

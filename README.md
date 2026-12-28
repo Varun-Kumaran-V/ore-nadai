@@ -10,7 +10,7 @@ Built by Team Sollunga.
 
 1. **Say it your way.** "அம்மாவுக்கு pension வரல" is enough. There is no language button. The language is detected again on every turn.
 2. **Answer a few questions.** It asks which scheme, which district, the last month the money came, and for proof.
-3. **Show the proof.** A photo of the status page, an SMS, an officer's words or a direct answer.
+3. **Show the proof.** A photo of the status page, an SMS, an officer's words or a direct answer. A caller with a keypad phone is never sent to a web page. The app names one office, what to say there and the papers to take, and works out the fix from what the officer says.
 4. **Check one summary.** Everything is read back once.
 5. **Get the answer.** The reason, the fix, the office, the papers and a letter to hand over.
 
@@ -80,7 +80,7 @@ cd frontend && npm install && npm run dev
 ## Check it
 
 ```bash
-pytest -q tests                                                   # 649 checks, no keys needed
+pytest -q tests                                                   # 674 checks, no keys needed
 ruff check --config backend/pyproject.toml backend tests
 cd frontend && npm run lint && npm run build
 npx tsx --test src/utils/audio.test.ts

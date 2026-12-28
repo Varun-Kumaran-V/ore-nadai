@@ -84,6 +84,7 @@ class Scheme(_Strict):
     group: str
     number: Text
     needs_place: bool
+    desk: str  # The one office that can open the record, for a caller who cannot open a page.
     checks: list[str]
     causes: list[str]
     page: str | None = None
