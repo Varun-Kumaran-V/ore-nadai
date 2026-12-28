@@ -1,10 +1,9 @@
 import { useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import type { TelemetryResponse } from '../types/contract';
+import type { GuideSummary, TelemetryResponse } from '../types/contract';
 
 interface MagicBentoProps {
-  liveCount: number | null;
-  stagingCount: number | null;
+  guide: GuideSummary | null;
   telemetry: TelemetryResponse | null;
 }
 
@@ -16,7 +15,7 @@ interface BentoCardItem {
   span: 1 | 2;
 }
 
-export function MagicBento({ liveCount, stagingCount, telemetry }: MagicBentoProps) {
+export function MagicBento({ guide, telemetry }: MagicBentoProps) {
   const gridRef = useRef<HTMLDivElement | null>(null);
   const [pointer, setPointer] = useState<{ x: number; y: number; active: boolean }>({
     x: -999,
@@ -32,25 +31,20 @@ export function MagicBento({ liveCount, stagingCount, telemetry }: MagicBentoPro
         ? '0 live turns yet'
         : 'Backend offline';
 
-  const packMetric =
-    liveCount !== null && stagingCount !== null
-      ? `${liveCount} LIVE · ${stagingCount} STAGING packs`
-      : 'Backend offline';
-
   const bentoItems: BentoCardItem[] = [
     {
       id: 'fsm',
       title: 'A Reason Needs Proof',
       subtitle:
         'Gemini only picks out what the caller said. Plain Python rules find the reason, and only when a proof shows it.',
-      metric: '21 reasons, 16 proof questions',
+      metric: guide ? `${guide.reasons} reasons, ${guide.questions} proof questions` : 'Backend offline',
       span: 2,
     },
     {
       id: 'speech',
       title: 'Indian Code-Mix Speech',
       subtitle:
-        'Sarvam Saaras v4 (codemix + dynamic Service Pack hotwords) paired with Bulbul v4 Flash audio playback.',
+        'Sarvam Saaras v4 follows Tamil, Hindi and English in one sentence, and Bulbul v4 Flash speaks the reply.',
       metric: latencyMetric,
       span: 1,
     },
@@ -63,11 +57,11 @@ export function MagicBento({ liveCount, stagingCount, telemetry }: MagicBentoPro
       span: 1,
     },
     {
-      id: 'compile',
-      title: 'Compile-Then-Serve Scaling',
+      id: 'facts',
+      title: 'Facts With Their Sources',
       subtitle:
-        'Loop 2 compiles official government circulars into STAGING service packs verified by synthetic QA and human sign-off.',
-      metric: packMetric,
+        'Every fix, office and paper sits in a data file with its source next to it. When a rule changes, that file changes and the code stays the same.',
+      metric: guide ? `${guide.sources} listed sources` : 'Backend offline',
       span: 2,
     },
   ];

@@ -64,7 +64,7 @@ class SchemeResearch:
     def __init__(self, client: Any | None = None, guide: SupportGuide | None = None) -> None:
         self._client = client
         self._guide = guide or get_guide()
-        self._model = get_settings().gemini_loop2_model
+        self._model = get_settings().gemini_search_model
         self._kept: dict[_Key, tuple[float, list[dict[str, Any]]]] = {}  # Until when, and what.
         self._running: dict[_Key, asyncio.Task[list[dict[str, Any]]]] = {}
 

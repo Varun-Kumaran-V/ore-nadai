@@ -1,1 +1,1 @@
-"""Unit test suite for Loop 1 deterministic runtime and schemas."""
+"""Unit tests. They need no keys and no network."""

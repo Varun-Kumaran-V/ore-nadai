@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 
-type LoopKey = 'loop1' | 'loop2';
+type LoopKey = 'call' | 'updates';
 
 interface LoopNode {
   id: string;
@@ -17,34 +17,34 @@ const LOOP_DATA: Record<
     nodes: LoopNode[];
   }
 > = {
-  loop1: {
+  call: {
     title: 'AI listens, fixed rules find the reason',
     description:
       'Sarvam Saaras v4 turns speech into text, Gemini picks out the facts, and plain Python rules find the reason from the proof.',
     nodes: [
-      { id: 'mic', label: 'Citizen Audio', sub: '16kHz PCM16' },
-      { id: 'stt', label: 'Saaras v4 STT', sub: 'codemix + hotwords' },
-      { id: 'extract', label: 'Slot Extractor', sub: 'Gemini structured JSON' },
-      { id: 'fsm', label: 'Python FSM', sub: 'Reasons and proof' },
-      { id: 'tts', label: 'Bulbul v4 TTS', sub: 'Speech + barge-in' },
+      { id: 'mic', label: 'Voice or Photo', sub: 'Tamil, Hindi, English' },
+      { id: 'stt', label: 'Saaras v4 STT', sub: 'Mixed speech to text' },
+      { id: 'extract', label: 'Gemini', sub: 'Picks out the facts' },
+      { id: 'fsm', label: 'Python Rules', sub: 'Reasons and proof' },
+      { id: 'tts', label: 'Bulbul v4 TTS', sub: 'Can be interrupted' },
     ],
   },
-  loop2: {
-    title: 'Self-expanding circular compiler with human promotion',
+  updates: {
+    title: 'Planned: rules stay current, and a person approves each change',
     description:
-      'Unmet citizen demand queues an agentic circular parser that compiles official G.O.s into STAGING packs, runs synthetic QA, and awaits sign-off.',
+      'We plan to search official pages for rule changes and check each citation. Nothing will reach callers until a person approves it.',
     nodes: [
-      { id: 'demand', label: 'Demand Queue', sub: 'Unmatched schemes' },
-      { id: 'fetch', label: 'Official Circulars', sub: 'G.O. / Gazette PDF' },
-      { id: 'compile', label: 'Pack Compiler', sub: 'Rules + DocGraph' },
-      { id: 'qa', label: 'Synthetic QA', sub: 'Edge-case harness' },
-      { id: 'gate', label: 'STAGING → LIVE', sub: 'Human approval gate' },
+      { id: 'search', label: 'Search', sub: 'New rules and notices' },
+      { id: 'fetch', label: 'Fetch', sub: 'Official pages only' },
+      { id: 'check', label: 'Check', sub: 'Every citation' },
+      { id: 'approve', label: 'Approve', sub: 'By a person' },
+      { id: 'facts', label: 'Scheme Facts', sub: 'Used in calls' },
     ],
   },
 };
 
 export function LoopArchitecture() {
-  const [activeLoop, setActiveLoop] = useState<LoopKey>('loop1');
+  const [activeLoop, setActiveLoop] = useState<LoopKey>('call');
   const current = LOOP_DATA[activeLoop];
 
   return (
@@ -53,13 +53,13 @@ export function LoopArchitecture() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div
           role="tablist"
-          aria-label="Architecture loops"
+          aria-label="How it works"
           className="inline-flex items-center p-1 rounded-full bg-[#111114] border border-white/[0.08]"
         >
           {(
             [
-              { id: 'loop1', label: 'Loop 1: Live Citizen Runtime' },
-              { id: 'loop2', label: 'Loop 2: Agentic Service Compiler' },
+              { id: 'call', label: 'One Call' },
+              { id: 'updates', label: 'Rule Updates (Planned)' },
             ] as const
           ).map((tab) => {
             const active = activeLoop === tab.id;

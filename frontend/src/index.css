@@ -60,13 +60,8 @@
   body * {
     visibility: hidden;
   }
-  #printable-letter,
-  #printable-mock-form,
-  #printable-mock-form * {
+  #printable-letter {
     visibility: visible;
-  }
-  #printable-letter,
-  #printable-mock-form {
     position: absolute;
     left: 0;
     top: 0;

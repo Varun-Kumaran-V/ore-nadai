@@ -1,4 +1,4 @@
-"""Gemini 3.5 Flash-Lite intent routing, structured JSON slot extraction, and verbalization."""
+"""Asks Gemini 3.5 Flash-Lite to pick out what the caller said, with phrase lists as a fallback."""
 
 import asyncio
 import re
@@ -13,34 +13,28 @@ from pydantic import BaseModel, Field
 
 from app.config import get_settings
 from app.core.fsm import ExtractedTurnData
-from app.core.support_cues import starts_a_case
+from app.core.support_cues import starts_a_case, wants_something_new
 from app.core.support_guide import SupportGuide, get_guide
 from app.core.support_talk import question_note
-from app.models.service_pack import ServicePack, SlotType
 
 
 class _ExtractedSlotItem(BaseModel):
-    """Typed extracted slot item compatible with Gemini response_schema."""
+    """One thing the caller said, in a form that Gemini's response schema supports."""
 
     name: str
     value_str: str | None = None
     value_num: float | None = None
     value_bool: bool | None = None
-    unit: str | None = None
     unknown_by_user: bool = False
 
 
 class _GeminiExtractionSchema(BaseModel):
-    """Strict structured JSON schema returned by Gemini 3.5 Flash-Lite for Loop 1 NLU."""
+    """The JSON that Gemini must return for one turn."""
 
     intent: str = "unknown"
-    pack_id: str | None = None
-    candidate_pack_ids: list[str] = Field(default_factory=list)
-    confidence: float = 0.0
     caller_role: str = "applicant"
     proxy_mode: bool = False
     proxy_relationship: str | None = None
-    is_correction: bool = False
     is_confirmation: bool = False
     is_denial: bool = False
     out_of_scope: bool = False
@@ -51,7 +45,7 @@ class _GeminiExtractionSchema(BaseModel):
 
 @dataclass(slots=True)
 class LLMCallMetadata:
-    """Latency and token usage metadata from an LLM extraction or verbalization call."""
+    """Time and tokens used by one Gemini call."""
 
     llm_ms: float = 0.0
     input_tokens: int = 0
@@ -71,13 +65,13 @@ class EmptyModelReplyError(RuntimeError):
 
 
 class LLMRouter:
-    """Decoupled NLU/NLG adapter (zero eligibility math, strictly JSON extraction + phrasing)."""
+    """Reads the caller's words. It never chooses a reason and never writes a reply."""
 
     MODEL_NAME = "gemini-3.5-flash-lite"
 
     def __init__(self, api_key: str | None = None) -> None:
         settings = get_settings()
-        self.model_name = settings.gemini_loop1_model or self.MODEL_NAME
+        self.model_name = settings.gemini_model or self.MODEL_NAME
         self.api_key = settings.gemini_api_key if api_key is None else api_key
         self._client = (
             genai.Client(
@@ -93,19 +87,16 @@ class LLMRouter:
         return bool(key) and key != "your_gemini_api_key_here"
 
     @staticmethod
-    def _heuristic_extract(
-        utterance: str,
-        *,
-        active_pack_id: str | None = None,
-        expected_slot: str | None = None,
-        available_packs: dict[str, ServicePack] | None = None,
-    ) -> ExtractedTurnData:
-        """Deterministic multilingual keyword/pattern extractor for offline & test reliability."""
+    def _heuristic_extract(utterance: str) -> ExtractedTurnData:
+        """Read the turn with fixed phrases, for tests and for when Gemini does not answer.
+
+        The support case reads its own answers from `support_cues.py`, so no slots are set here.
+        """
         text = utterance.strip()
         low = text.lower()
         data = ExtractedTurnData()
 
-        # Trust / privacy / authority questions (S12)
+        # Questions about who we are
         if any(
             kw in low
             for kw in (
@@ -123,10 +114,9 @@ class LLMRouter:
             )
         ):
             data.intent = "trust_question"
-            data.confidence = 0.92
             return data
 
-        # Proxy caller cues (RQ-01 / S02)
+        # Calling for someone else
         proxy_patterns = [
             (r"\b(for my mother|my amma|enga amma|amma-kaaga|maa ke liye|meri maa)\b", "mother"),
             (r"\b(for my grandmother|patti|dadi|nani)\b", "grandmother"),
@@ -140,9 +130,7 @@ class LLMRouter:
                 data.proxy_relationship = rel
                 break
 
-        # Correction / confirmation / denial cues
-        if any(kw in low for kw in ("actually", "correction", "sorry not", "change", "illai adhu", "nahi woh", "update")):
-            data.is_correction = True
+        # Yes and no
         if re.search(r"\b(yes|yeah|correct|confirm|aamam|sari(?!\s+ill)|ok|okay|haan|ji|theek hai|proceed)\b", low) or any(
             tok in text for tok in ("ஆம்", "சரி", "हाँ", "ठीक है")
         ):
@@ -153,7 +141,7 @@ class LLMRouter:
         ):
             data.is_denial = True
 
-        # Out-of-scope scheme detection (S18)
+        # Things we have no checked facts for. We help when support stopped, not with applying.
         out_of_scope_terms = (
             "pm awas",
             "housing scheme",
@@ -161,150 +149,14 @@ class LLMRouter:
             "driving license",
             "passport",
             "mudra loan",
-            "scholarship",
-            "pm kisan",
-            "old age pension",
-            "kisan samman",
+            "income certificate",
         )
-        if (
-            active_pack_id is None
-            and any(term in low for term in out_of_scope_terms)
-            and not starts_a_case(text)  # We help when it stopped, not with applying for it.
+        if wants_something_new(text) or (
+            any(term in low for term in out_of_scope_terms) and not starts_a_case(text)
         ):
             data.intent = "out_of_scope"
             data.out_of_scope = True
             data.out_of_scope_topic = text[:80]
-            data.confidence = 0.90
-            return data
-
-        # Scheme routing against LIVE packs
-        packs = available_packs or {}
-        if active_pack_id is None:
-            dwp_hits = any(
-                kw in low
-                for kw in (
-                    "widow",
-                    "vidhavai",
-                    "vidhwa",
-                    "husband passed",
-                    "husband died",
-                    "kanavar irandhu",
-                    "pati guzar",
-                    "oivoodhiyam",
-                    "tn-dwp",
-                )
-            )
-            inc_hits = any(
-                kw in low
-                for kw in (
-                    "income certificate",
-                    "varumanam sandrithazh",
-                    "aay praman",
-                    "rev-103",
-                    "tn-inc",
-                )
-            )
-            if dwp_hits and "TN-DWP" in packs:
-                data.intent = "apply_scheme"
-                data.pack_id = "TN-DWP"
-                data.confidence = 0.90
-            elif inc_hits and "TN-INC" in packs:
-                data.intent = "apply_scheme"
-                data.pack_id = "TN-INC"
-                data.confidence = 0.90
-            elif any(kw in low for kw in ("pension", "help", "scheme", "thittam", "yojana", "money")):
-                data.intent = "vague_need"
-                data.candidate_pack_ids = list(packs.keys())
-                data.confidence = 0.50
-
-        # Slot extraction
-        slots: dict[str, Any] = {}
-        unknown_markers = ("don't know", "dont know", "do not know", "theriyadhu", "theriyala", "pata nahi", "maloom nahi", "not sure")
-        if expected_slot and any(m in low for m in unknown_markers):
-            slots[expected_slot] = {"unknown_by_user": True}
-
-        # Age extraction (supports "45 years" and "age 45" / "vayasu 45" / "வயது 50")
-        age_match = re.search(
-            r"(?:\b(?:age|aged|vayasu|umar)\s*(?:is|:)?\s*(\d{1,3})\b|\b(\d{1,3})\s*(?:years?\s*old|yrs?|vayasu|saal|age)\b)",
-            low,
-        ) or re.search(r"வயது\s*(\d{1,3})", text)
-        if age_match:
-            age_val = next((g for g in age_match.groups() if g), None)
-            if age_val:
-                slots["applicant_age"] = int(age_val)
-        elif expected_slot == "applicant_age":
-            bare_num = re.search(r"\b(\d{1,3})\b", low)
-            if bare_num:
-                slots["applicant_age"] = int(bare_num.group(1))
-
-        # Income + unit extraction (anchored to income/currency/unit keywords so it never captures age)
-        inc_match = re.search(
-            r"(?:(?:annual|monthly|yearly|per\s*month|per\s*year|maasam|mahina|varusham|varumanam|income|kamai|salary|rs\.?|inr|₹)\s*(?:is|of|:)?\s*(?:rs\.?|inr|₹)?\s*(\d[\d,]*)\s*(?:(k|thousand)\b)?(?:\s*(per\s*month|monthly|maasam|mahina|per\s*year|annual|yearly|varusham|saal))?|"
-            r"\b(\d[\d,]*)\s*(?:(k|thousand)\b)?\s*(per\s*month|monthly|maasam|mahina|per\s*year|annual|yearly|varusham|varumanam|income))",
-            low,
-        )
-        if inc_match:
-            num_str = inc_match.group(1) or inc_match.group(4) or ""
-            k_suffix = inc_match.group(2) or inc_match.group(5)
-            unit_raw = (inc_match.group(3) or inc_match.group(6) or "").strip()
-            if num_str.replace(",", "").isdigit():
-                raw_num = int(num_str.replace(",", ""))
-                if k_suffix:
-                    raw_num *= 1000
-                context_window = low[max(0, inc_match.start() - 25) : min(len(low), inc_match.end() + 25)]
-                if any(u in unit_raw for u in ("month", "maasam", "mahina")) or any(
-                    u in context_window for u in ("monthly", "per month", "maasam", "mahina")
-                ):
-                    slots["annual_household_income"] = {"value": raw_num, "unit": "monthly"}
-                elif (
-                    any(u in unit_raw for u in ("year", "annual", "varusham", "saal"))
-                    or any(
-                        u in context_window for u in ("annual", "yearly", "per year", "varusham")
-                    )
-                    or raw_num >= 100
-                ):
-                    slots["annual_household_income"] = {"value": raw_num, "unit": "annual"}
-        elif expected_slot == "annual_household_income":
-            bare_inc = re.search(r"\b(\d[\d,]*)\b", low)
-            if bare_inc:
-                raw_num = int(bare_inc.group(1).replace(",", ""))
-                unit_guess = "monthly" if any(u in low for u in ("month", "maasam", "mahina")) else "annual"
-                slots["annual_household_income"] = {"value": raw_num, "unit": unit_guess}
-
-        # Marital status
-        if any(kw in low for kw in ("widow", "husband passed", "husband died", "vidhavai", "vidhwa")):
-            slots["marital_status"] = "widow"
-        elif "remarried" in low and ("yes" in low or "remarried" in low and "not" not in low and "no" not in low):
-            slots["remarried"] = True
-
-        # State & known TN districts
-        if any(kw in low for kw in ("tamil nadu", "tamilnadu", "chennai", "madurai", "thanjavur", "coimbatore", "trichy", "salem", "tirunelveli")):
-            slots["residency_state"] = "Tamil Nadu"
-        for dist in ("chennai", "madurai", "thanjavur", "coimbatore", "trichy", "salem", "tirunelveli", "vellore", "erode"):
-            if dist in low:
-                slots["district"] = dist.title()
-                break
-
-        # Boolean expected slot answers
-        bool_slots = {
-            "receives_other_pension",
-            "remarried",
-            "has_valid_income_certificate",
-            "has_ration_card_or_residence_proof",
-            "has_husband_death_certificate",
-            "aadhaar_bank_name_match",
-            "npci_dbt_seeded",
-        }
-        if expected_slot in bool_slots and expected_slot not in slots:
-            if data.is_denial or re.search(r"\b(don't have|dont have|nahi hai|illai|nahi|no)\b", low):
-                slots[expected_slot] = False
-            elif data.is_confirmation or re.search(r"\b(i have|irukku|hai|yes)\b", low):
-                slots[expected_slot] = True
-
-        if expected_slot in ("district", "taluk") and expected_slot not in slots and text and not unknown_markers_hit(low, unknown_markers):
-            slots[expected_slot] = text.title()
-
-        data.extracted_slots = slots
         return data
 
     async def extract_intent_and_slots(
@@ -312,52 +164,34 @@ class LLMRouter:
         utterance: str,
         *,
         language: str = "tanglish",
-        active_pack_id: str | None = None,
         expected_slot: str | None = None,
-        available_packs: dict[str, ServicePack] | None = None,
     ) -> tuple[ExtractedTurnData, LLMCallMetadata]:
-        """Extract scheme intent and candidate slots (never evaluates rules)."""
+        """Pick out what the caller wants, what they told us and any sign of danger."""
         t0 = time.perf_counter()
         if self._client is None:
-            parsed = self._heuristic_extract(
-                utterance,
-                active_pack_id=active_pack_id,
-                expected_slot=expected_slot,
-                available_packs=available_packs,
-            )
-            return parsed, LLMCallMetadata(
+            return self._heuristic_extract(utterance), LLMCallMetadata(
                 llm_ms=round((time.perf_counter() - t0) * 1000.0, 2),
                 used_live_api=False,
             )
 
-        pack_list = ", ".join(
-            f"{pid} ({p.name_en}; slots: {', '.join(s.name for s in p.slots)})"
-            for pid, p in (available_packs or {}).items()
-        )
         system_prompt = (
             "You are an NLU extractor for an Indian public-service voice assistant. "
-            "Extract intent, matching LIVE pack_id (use exact pack_id like 'TN-DWP' or 'TN-INC'), "
-            "proxy caller status (`caller` vs `applicant`), and typed slots in JSON using exact slot names "
-            "from the pack (applicant_age, marital_status, residency_state, district, taluk, "
-            "annual_household_income with unit='monthly' or 'annual', receives_other_pension, remarried, "
-            "has_valid_income_certificate, has_ration_card_or_residence_proof). "
+            "Extract intent, proxy caller status (`caller` vs `applicant`), and typed slots in JSON. "
             "CRITICAL RULES: "
-            "1) When user asks for widow pension ('widow'/'vidhavai'/'vidhwa'/'விதவை'/'विधवा'), "
-            "set pack_id='TN-DWP' and include slot marital_status='widow' unless stated otherwise. "
-            "2) Always normalize residency_state to canonical English ('Tamil Nadu' for 'தமிழ்நாடு'/'तमिलनाडु'/'TN'), "
-            "and transliterate Tamil/Hindi district/taluk names cleanly to English when clear. "
-            "3) If expected_slot is a boolean question and user replies yes/no ('ஆம்'/'இல்லை'/'haan'/'nahi'), "
-            "emit a slot item with name=expected_slot and value_bool=true/false. "
-            "4) NEVER compute eligibility or invent values. Set unknown_by_user=true if unknown. "
-            "5) Set safety_concern to exactly one of: 'self_harm' (the caller may not want to live), "
+            "1) Always normalize residency_state to canonical English ('Tamil Nadu' for 'தமிழ்நாடு'/'तमिलनाडु'/'TN'), "
+            "and transliterate Tamil/Hindi district names cleanly to English when clear. "
+            "2) NEVER invent values. Set unknown_by_user=true if unknown. "
+            "3) When they want to apply for something new, or ask for a service that is not support they "
+            "already get, such as a passport or a loan, set out_of_scope=true and out_of_scope_topic to a "
+            "few English words. A vague call for help, or the bare name of a scheme, is not out of scope. "
+            "4) Set safety_concern to exactly one of: 'self_harm' (the caller may not want to live), "
             "'emergency' (someone is hurting or threatening the caller or a person they call for), "
             "'money_demand' (someone asks for a bribe, commission or cash to get the payment moving), "
             "'legal_dispute' (a court case, divorce, property dispute or missing spouse), or 'none'. "
             "A record that wrongly says a living person is dead, or a past death in the family, is 'none'. "
             f"{_support_rule(get_guide())}"
             f"{question_note(expected_slot, get_guide())}"
-            f"Available LIVE packs: {pack_list}. Active pack: {active_pack_id}. Expected slot: {expected_slot}. "
-            f"Language context: {language}."
+            f"Expected slot: {expected_slot}. Language context: {language}."
         )
         try:
             response = None
@@ -388,71 +222,22 @@ class LLMRouter:
             out_tok = int(getattr(usage, "candidates_token_count", 0) or 0)
 
             slot_map: dict[str, Any] = {}
-            alias_map = {
-                "age": "applicant_age",
-                "income": "annual_household_income",
-                "monthly_income": "annual_household_income",
-                "annual_income": "annual_household_income",
-                "state": "residency_state",
-                "income_certificate": "has_valid_income_certificate",
-                "valid_income_certificate": "has_valid_income_certificate",
-                "other_pension": "receives_other_pension",
-                "receiving_other_pension": "receives_other_pension",
-                "ration_card": "has_ration_card_or_residence_proof",
-                "residence_proof": "has_ration_card_or_residence_proof",
-                "death_certificate": "has_husband_death_certificate",
-            }
             for item in schema_obj.slots:
-                canonical_name = alias_map.get(item.name, item.name)
+                name = "residency_state" if item.name == "state" else item.name
                 if item.unknown_by_user:
-                    slot_map[canonical_name] = {"unknown_by_user": True}
+                    slot_map[name] = {"unknown_by_user": True}
                     continue
-                val: Any = (
-                    item.value_bool
-                    if item.value_bool is not None
-                    else (item.value_num if item.value_num is not None else item.value_str)
-                )
-                if canonical_name == "applicant_age" and isinstance(val, float):
-                    val = int(round(val))
-                if canonical_name == "residency_state" and isinstance(val, str):
+                values = (item.value_bool, item.value_num, item.value_str)
+                val: Any = next((value for value in values if value is not None), None)
+                if name == "residency_state" and isinstance(val, str):
                     low_state = val.strip().lower()
-                    if any(
+                    if low_state == "tn" or any(
                         tok in low_state
                         for tok in ("tamil nadu", "tamilnadu", "தமிழ்நாடு", "तमिलनाडु")
-                    ) or low_state == "tn":
+                    ):
                         val = "Tamil Nadu"
-                if canonical_name == "annual_household_income" and val is not None:
-                    unit_val = item.unit or ("monthly" if "monthly" in item.name else "annual")
-                    slot_map[canonical_name] = {"value": val, "unit": unit_val}
-                elif val is not None:
-                    slot_map[canonical_name] = val
-
-            norm_pack_id = schema_obj.pack_id
-            if norm_pack_id and available_packs and norm_pack_id not in available_packs:
-                cand_id = norm_pack_id.strip().upper().replace("_", "-")
-                if cand_id in available_packs:
-                    norm_pack_id = cand_id
-                elif "widow" in norm_pack_id.lower() and "TN-DWP" in available_packs:
-                    norm_pack_id = "TN-DWP"
-                elif "income" in norm_pack_id.lower() and "TN-INC" in available_packs:
-                    norm_pack_id = "TN-INC"
-
-            eff_pack_id = active_pack_id or norm_pack_id
-            low_utt = utterance.lower()
-            if (
-                (eff_pack_id == "TN-DWP" or any(k in low_utt for k in ("widow", "vidhavai", "vidhwa", "விதவை", "विधवा")))
-                and "marital_status" not in slot_map
-                and active_pack_id is None
-            ):
-                slot_map["marital_status"] = "widow"
-
-            if expected_slot and expected_slot not in slot_map and available_packs and eff_pack_id in available_packs:
-                slot_def = available_packs[eff_pack_id].get_slot(expected_slot)
-                if slot_def is not None and slot_def.type == SlotType.BOOL:
-                    if schema_obj.is_denial:
-                        slot_map[expected_slot] = False
-                    elif schema_obj.is_confirmation:
-                        slot_map[expected_slot] = True
+                if val is not None:
+                    slot_map[name] = val
 
             caller_role = "caller" if schema_obj.proxy_mode else schema_obj.caller_role
             if caller_role not in ("applicant", "caller"):
@@ -460,14 +245,10 @@ class LLMRouter:
 
             result = ExtractedTurnData(
                 intent=schema_obj.intent,
-                pack_id=norm_pack_id,
-                candidate_pack_ids=schema_obj.candidate_pack_ids,
-                confidence=schema_obj.confidence,
                 caller_role=caller_role,
                 proxy_mode=schema_obj.proxy_mode or caller_role == "caller",
                 proxy_relationship=schema_obj.proxy_relationship,
                 extracted_slots=slot_map,
-                is_correction=schema_obj.is_correction,
                 is_confirmation=schema_obj.is_confirmation,
                 is_denial=schema_obj.is_denial,
                 out_of_scope=schema_obj.out_of_scope,
@@ -481,13 +262,7 @@ class LLMRouter:
                 used_live_api=True,
             )
         except Exception as exc:
-            fallback = self._heuristic_extract(
-                utterance,
-                active_pack_id=active_pack_id,
-                expected_slot=expected_slot,
-                available_packs=available_packs,
-            )
-            return fallback, LLMCallMetadata(
+            return self._heuristic_extract(utterance), LLMCallMetadata(
                 llm_ms=round((time.perf_counter() - t0) * 1000.0, 2),
                 used_live_api=False,
                 error=_error_label(exc),
@@ -499,9 +274,9 @@ def _support_rule(guide: SupportGuide) -> str:
     schemes = "; ".join(f"'{name}' ({s.names['en']})" for name, s in guide.schemes.items())
     causes = "; ".join(f"'{name}' ({c.meaning})" for name, c in guide.causes.items())
     return (
-        "6) When money, food or a subsidy the caller, or someone they call for, ALREADY gets or was "
+        "5) When money, food or a subsidy the caller, or someone they call for, ALREADY gets or was "
         "granted has stopped, was refused or did not come, or they ask about the yearly scan or life "
-        "certificate, set intent='support_stopped' and leave pack_id empty. Asking how to apply for "
+        "certificate, set intent='support_stopped'. Asking how to apply for "
         "something new is not this. Then emit these slots only when the caller says them in this "
         f"message, and never guess: support_scheme, one of {schemes}, and leave it out when they only "
         "say 'pension' without its kind; scheme_name (the name they gave, only with support_scheme "
@@ -512,8 +287,3 @@ def _support_rule(guide: SupportGuide) -> str:
         "only when a message, bank, shop, office or official page gave this reason, one of "
         f"{causes}. "
     )
-
-
-def unknown_markers_hit(low: str, markers: tuple[str, ...]) -> bool:
-    """Return True if any unknown-fact marker appears in `low`."""
-    return any(m in low for m in markers)

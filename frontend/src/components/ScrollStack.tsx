@@ -31,7 +31,7 @@ const STEPS: StackStep[] = [
           </div>
         </div>
         <div className="text-xs font-mono-tabular text-[#F49342] whitespace-nowrap">
-          proxy_mode: true · Saaras v4 codemix
+          Calling for a parent · Mixed speech
         </div>
       </div>
     ),

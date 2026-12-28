@@ -1,4 +1,4 @@
-"""WebSocket event contracts between the web frontend and Loop 1 backend."""
+"""WebSocket event contracts between the web app and the server."""
 
 from enum import StrEnum
 from typing import Any
@@ -14,7 +14,6 @@ class WSEventType(StrEnum):
     # Client -> Server
     AUDIO_CHUNK = "audio_chunk"
     TEXT_INPUT = "text_input"
-    UPDATE_SLOT = "update_slot"
     STATUS_PHOTO = "status_photo"
     CANCEL_TTS = "cancel_tts"
     BARGE_IN = "barge_in"
@@ -52,19 +51,16 @@ class ServerEvent(BaseModel):
 
 
 class InspectorEvent(BaseModel):
-    """Judge Inspector observability event emitted per turn (RQ-09)."""
+    """What the Inspector page shows about one turn."""
 
     model_config = ConfigDict(extra="forbid")
 
     session_id: str
     turn_index: int
     fsm_state: FSMState
-    active_pack_id: str | None = None
     proxy_mode: bool = False
     caller_role: str = "applicant"
-    slots: dict[str, Any] = Field(default_factory=dict)
-    rule_trace: list[dict[str, Any]] = Field(default_factory=list)
-    citations: list[str] = Field(default_factory=list)
+    case: dict[str, Any] | None = None
     latency_ms: dict[str, float] = Field(default_factory=dict)
     cost_inr: float = 0.0
     cost_usd: float = 0.0

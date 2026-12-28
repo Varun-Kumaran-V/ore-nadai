@@ -1,4 +1,4 @@
-"""SQLite-backed per-turn latency (ms) and INR/USD unit-cost telemetry ledger (RQ-11)."""
+"""Saves the time and cost of every turn, and the session itself, in SQLite."""
 
 import json
 import sqlite3
@@ -8,6 +8,8 @@ from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+
+from pydantic import ValidationError
 
 from app.config import Settings, get_settings
 from app.models.session import CitizenSession
@@ -32,7 +34,6 @@ class TurnTelemetry:
     cost_usd: float = 0.0
     cache_hit: bool = False
     fsm_state: str = "INTAKE"
-    pack_id: str | None = None
     timestamp: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
 
 
@@ -105,7 +106,6 @@ class TelemetryLedger:
                         cost_usd REAL NOT NULL,
                         cache_hit INTEGER NOT NULL,
                         fsm_state TEXT NOT NULL,
-                        pack_id TEXT,
                         timestamp TEXT NOT NULL
                     )
                     """
@@ -133,8 +133,8 @@ class TelemetryLedger:
                     INSERT INTO turn_telemetry (
                         session_id, turn_index, stt_ms, llm_ms, fsm_ms, tts_ms, total_ms,
                         stt_audio_sec, llm_input_tokens, llm_output_tokens, tts_chars,
-                        cost_inr, cost_usd, cache_hit, fsm_state, pack_id, timestamp
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        cost_inr, cost_usd, cache_hit, fsm_state, timestamp
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         entry.session_id,
@@ -152,7 +152,6 @@ class TelemetryLedger:
                         entry.cost_usd,
                         1 if entry.cache_hit else 0,
                         entry.fsm_state,
-                        entry.pack_id,
                         entry.timestamp,
                     ),
                 )
@@ -182,7 +181,7 @@ class TelemetryLedger:
                 self._close_if_needed(conn)
 
     def load_session(self, session_id: str) -> CitizenSession | None:
-        """Load an existing CitizenSession snapshot if present."""
+        """Load a saved session. One that an older version saved cannot be read, so start afresh."""
         with self._lock:
             conn = self._connect()
             try:
@@ -194,7 +193,10 @@ class TelemetryLedger:
                 self._close_if_needed(conn)
         if row is None:
             return None
-        return CitizenSession.model_validate_json(row[0])
+        try:
+            return CitizenSession.model_validate_json(row[0])
+        except ValidationError:
+            return None
 
     def get_session_telemetry(self, session_id: str) -> list[dict[str, Any]]:
         """Return ordered turn telemetry records for a specific session."""
@@ -256,7 +258,7 @@ class TelemetryLedger:
         }
 
     def export_session_audit(self, session_id: str) -> dict[str, Any] | None:
-        """Export complete downloadable JSON audit bundle for a session (RQ-09)."""
+        """Export complete downloadable JSON audit bundle for a session."""
         session = self.load_session(session_id)
         if session is None:
             return None

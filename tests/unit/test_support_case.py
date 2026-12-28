@@ -48,7 +48,6 @@ def call(*said: str) -> tuple[SupportCase, list[FSMTurnResult]]:
                 session,
                 checked.sanitized_text,
                 extraction=extraction,
-                available_packs={},
                 guard_result=checked,
             )
         )
@@ -177,7 +176,6 @@ def test_danger_words_come_before_the_case() -> None:
     turn = ConversationFSM().process_turn(
         CitizenSession(session_id="t", language="ta"),
         checked.sanitized_text,
-        available_packs={},
         guard_result=checked,
     )
     assert turn.state == FSMState.EMERGENCY_ESCALATE
@@ -474,7 +472,6 @@ def test_a_clear_word_with_a_low_speech_score_is_still_heard() -> None:
     fsm.process_turn(
         session,
         "Chennai.",
-        available_packs={},
         guard_result=PolicyGuard().inspect_input(""),
         asr_confidence=0.42,
         event_type="audio_chunk",
@@ -489,7 +486,6 @@ def test_silence_twice_hands_over_with_a_phone_number() -> None:
         turn = fsm.process_turn(
             session,
             "",
-            available_packs={},
             guard_result=PolicyGuard().inspect_input(""),
             asr_confidence=0.0,
             event_type="audio_chunk",
@@ -507,7 +503,7 @@ def test_where_do_i_go_is_answered_even_if_the_model_calls_it_out_of_scope() -> 
         session,
         "எங்க போகணும்?",
         extraction=ExtractedTurnData(intent="unknown", out_of_scope=True),
-        available_packs={}, guard_result=PolicyGuard().inspect_input(""),
+        guard_result=PolicyGuard().inspect_input(""),
     )
     assert turn.response_intent == "support_follow_up"
 

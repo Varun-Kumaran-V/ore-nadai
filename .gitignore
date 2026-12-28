@@ -57,7 +57,6 @@ backend/cache/tts/*.ogg
 backend/cache/tts/*.pcm
 !backend/cache/tts/.gitkeep
 *.wav
-!tests/eval/audio/*.wav
 
 # SQLite Databases & Telemetry Logs
 *.db

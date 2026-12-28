@@ -33,7 +33,7 @@ class StatusPhotoReader:
     def __init__(self, client: Any | None = None, guide: SupportGuide | None = None) -> None:
         self._client = client
         self._guide = guide or get_guide()
-        self._model = get_settings().gemini_loop1_model
+        self._model = get_settings().gemini_model
 
     @property
     def ready(self) -> bool:

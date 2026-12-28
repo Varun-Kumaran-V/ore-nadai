@@ -7,13 +7,10 @@ import type {
   AudioOutPayload,
   ConnectionConfig,
   ConnectionStatus,
-  DocPlan,
   FSMState,
   InspectorDebugPayload,
-  MockForm,
   ServerEvent,
   SessionRestoredPayload,
-  SlotRecord,
   TranscriptPayload,
 } from './types/contract';
 import {
@@ -27,7 +24,6 @@ import { Navbar } from './components/Navbar';
 import { OverviewView } from './components/OverviewView';
 import { CitizenVoiceView } from './components/CitizenVoiceView';
 import { InspectorView } from './components/InspectorView';
-import { CitationDrawer } from './components/CitationDrawer';
 
 export default function App() {
   const [activeView, setActiveView] = useState<AppView>(() => {
@@ -48,15 +44,10 @@ export default function App() {
   const [lowLiteracyMode, setLowLiteracyMode] = useState(false);
   const [sunlightMode, setSunlightMode] = useState(false);
 
-  const [activePackId, setActivePackId] = useState<string | null>(null);
   const [proxyMode, setProxyMode] = useState(false);
   const [userTranscript, setUserTranscript] = useState<string | null>(null);
   const [assistantResponse, setAssistantResponse] =
     useState<AssistantResponsePayload | null>(null);
-  const [slots, setSlots] = useState<Record<string, SlotRecord>>({});
-  const [eligibilityVerdict, setEligibilityVerdict] = useState<string | null>(null);
-  const [docPlan, setDocPlan] = useState<DocPlan | null>(null);
-  const [mockForm, setMockForm] = useState<MockForm | null>(null);
 
   // Audio playback & barge-in state
   const [pendingAudioOut, setPendingAudioOut] = useState<{
@@ -70,10 +61,6 @@ export default function App() {
   const [latestDebug, setLatestDebug] = useState<InspectorDebugPayload | null>(null);
   const [turnsHistory, setTurnsHistory] = useState<InspectorDebugPayload[]>([]);
 
-  // Citation drawer state
-  const [citationDrawerOpen, setCitationDrawerOpen] = useState(false);
-  const [selectedCitationId, setSelectedCitationId] = useState<string | null>(null);
-
   const clientRef = useRef<VoiceClient | null>(null);
 
   const handleServerEvent = useCallback((ev: ServerEvent) => {
@@ -83,19 +70,7 @@ export default function App() {
       case 'session_restored': {
         const p = ev.payload as unknown as SessionRestoredPayload;
         setLowLiteracyMode(Boolean(p.low_literacy_mode));
-        setActivePackId(p.active_pack_id ?? null);
         setProxyMode(Boolean(p.proxy_mode));
-        const normalizedSlots: Record<string, SlotRecord> = {};
-        for (const [k, v] of Object.entries(p.slots ?? {})) {
-          normalizedSlots[k] = { ...v, name: v.name || k };
-        }
-        setSlots(normalizedSlots);
-        const rawElig = p.last_eligibility;
-        setEligibilityVerdict(
-          typeof rawElig === 'string' ? rawElig : rawElig?.verdict ?? null
-        );
-        setDocPlan(p.last_doc_plan ?? null);
-        setMockForm(p.last_mock_form ?? null);
         if (p.last_response) {
           setAssistantResponse(p.last_response);
         }
@@ -111,18 +86,6 @@ export default function App() {
       case 'assistant_response': {
         const p = ev.payload as unknown as AssistantResponsePayload;
         setAssistantResponse(p);
-        if (p.active_pack_id !== undefined) {
-          setActivePackId(p.active_pack_id);
-        }
-        if (p.eligibility_verdict !== undefined) {
-          setEligibilityVerdict(p.eligibility_verdict ?? null);
-        }
-        if (p.doc_plan !== undefined) {
-          setDocPlan(p.doc_plan ?? null);
-        }
-        if (p.mock_form !== undefined) {
-          setMockForm(p.mock_form ?? null);
-        }
         break;
       }
 
@@ -145,16 +108,8 @@ export default function App() {
 
       case 'inspector_debug': {
         const p = ev.payload as unknown as InspectorDebugPayload;
-        const normalizedSlots: Record<string, SlotRecord> = {};
-        for (const [k, v] of Object.entries(p.slots ?? {})) {
-          normalizedSlots[k] = { ...v, name: v.name || k };
-        }
-        setLatestDebug({ ...p, slots: normalizedSlots });
-        setSlots(normalizedSlots);
+        setLatestDebug(p);
         setProxyMode(Boolean(p.proxy_mode));
-        if (p.active_pack_id) {
-          setActivePackId(p.active_pack_id);
-        }
         setTurnsHistory((prev) => {
           const exists = prev.some((t) => t.turn_index === p.turn_index);
           if (exists) {
@@ -202,14 +157,9 @@ export default function App() {
 
   const resetLocalUiState = () => {
     setFsmState('INTAKE');
-    setActivePackId(null);
     setProxyMode(false);
     setUserTranscript(null);
     setAssistantResponse(null);
-    setSlots({});
-    setEligibilityVerdict(null);
-    setDocPlan(null);
-    setMockForm(null);
     setLatestDebug(null);
     setTurnsHistory([]);
   };
@@ -268,18 +218,6 @@ export default function App() {
     });
   };
 
-  const handleUpdateSlot = (
-    slotPatch: Record<string, { value: string | number | boolean; unit?: string | null }>
-  ) => {
-    clientRef.current?.sendEvent({
-      event_type: 'update_slot',
-      payload: {
-        slots: slotPatch,
-        tts_enabled: false,
-      },
-    });
-  };
-
   const handleCancelTts = () => {
     clientRef.current?.sendEvent({
       event_type: 'cancel_tts',
@@ -296,11 +234,6 @@ export default function App() {
   const handleNavigate = (view: AppView) => {
     setActiveView(view);
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const handleOpenCitation = (cid: string) => {
-    setSelectedCitationId(cid);
-    setCitationDrawerOpen(true);
   };
 
   const isOffline = connectionStatus === 'offline';
@@ -364,17 +297,11 @@ export default function App() {
               onSendText={handleSendText}
               onSendAudioChunk={handleSendAudioChunk}
               onSendPhoto={handleSendPhoto}
-              onUpdateSlot={handleUpdateSlot}
               onCancelTts={handleCancelTts}
-              onOpenCitation={handleOpenCitation}
               onResumeFromTrust={() => handleSendText('Resume')}
               onNewCall={handleNewSession}
               userTranscript={userTranscript}
               assistantResponse={assistantResponse}
-              slots={slots}
-              eligibilityVerdict={eligibilityVerdict}
-              docPlan={docPlan}
-              mockForm={mockForm}
               pendingAudioOut={pendingAudioOut}
               ttsCancelledSignal={ttsCancelledSignal}
             />
@@ -388,22 +315,10 @@ export default function App() {
               currentState={fsmState}
               latestDebug={latestDebug}
               turns={turnsHistory}
-              slots={slots}
-              activePackId={activePackId}
               proxyMode={proxyMode}
             />
           )}
         </main>
-
-        {clientInstance && (
-          <CitationDrawer
-            open={citationDrawerOpen}
-            citationId={selectedCitationId}
-            activePackId={activePackId}
-            client={clientInstance}
-            onClose={() => setCitationDrawerOpen(false)}
-          />
-        )}
       </div>
     </MotionConfig>
   );

@@ -45,6 +45,13 @@ SCHEMES: dict[str, re.Pattern[str]] = {
         r"mudhiyor|vidhavai|vidhwa|viklang|divyang|वृद्ध|बुढ़ापा|बुढापा|बुज़ुर्ग|विधवा|विकलांग|दिव्यांग|इंदिरा\s*गांधी",
     ),
 }
+# Names that speech to text often misspells. They are sent along with every recording.
+SPEECH_HINTS = [
+    "widow pension", "vidhavai oivoodhiyam", "vidhwa pension", "e-Sevai", "VAO", "tehsildar",
+    "tahsildar", "taluk office", "revenue inspector", "death certificate", "ration card",
+    "smart card", "aadhaar", "NPCI", "DBT", "bank passbook", "patta", "chitta", "collectorate",
+    "social welfare", "CM helpline", "1100", "IGNWPS",
+]
 IS_PENSION = _any(_PENSION)
 _MONEY = _any(
     r"பணம்|காசு|மானியம்|சப்சிடி|\bpanam\b|\bkaasu\b|\bmoney\b|\bcash\b|subsid|पैसा|पैसे|सब्सिडी|राशि|\bpais[ae]\b"
@@ -432,6 +439,21 @@ def find_scheme(utterance: str) -> str | None:
 
 def names_other_scheme(utterance: str) -> bool:
     return bool(_OTHER_SCHEME.search(utterance))
+
+
+def _names_a_scheme(utterance: str) -> bool:
+    return bool(find_scheme(utterance) or IS_PENSION.search(utterance))
+
+
+def names_support(utterance: str) -> bool:
+    """True for "widow pension" as the answer to "what stopped?", and not for "I want to apply"."""
+    return _names_a_scheme(utterance) and not _APPLY.search(utterance)
+
+
+def wants_something_new(utterance: str) -> bool:
+    """True when the caller wants to apply for a scheme, which we have no checked facts for."""
+    named = _names_a_scheme(utterance) or names_other_scheme(utterance)
+    return bool(named and _APPLY.search(utterance) and not starts_a_case(utterance))
 
 
 def starts_a_case(utterance: str) -> bool:

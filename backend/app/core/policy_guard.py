@@ -1,4 +1,4 @@
-"""PII/OTP redaction, authority boundary enforcement, and safety escalation guard (RQ-08)."""
+"""PII/OTP redaction, authority boundary enforcement, and safety escalation guard."""
 
 import re
 from dataclasses import dataclass, field
@@ -55,7 +55,7 @@ _FORBIDDEN_OUTPUT_PATTERNS: list[tuple[re.Pattern[str], str]] = [
             r"(?i)\b(your\s+(?:application|pension)\s+is\s+officially\s+approved|"
             r"officially\s+approved|government\s+has\s+approved|sanctioned\s+your\s+pension)\b"
         ),
-        "potentially eligible (pending official government verification)",
+        "for the government office to decide",
     ),
     (
         re.compile(
@@ -69,7 +69,7 @@ _FORBIDDEN_OUTPUT_PATTERNS: list[tuple[re.Pattern[str], str]] = [
             r"(?i)\b(form\s+has\s+been\s+officially\s+submitted|officially\s+submitted\s+to\s+the\s+government|"
             r"submitted\s+your\s+real\s+application)\b"
         ),
-        "prepared as an unofficial DRAFT / MOCK APPLICATION — NOT OFFICIALLY SUBMITTED",
+        "prepared as an unofficial draft that has not been submitted",
     ),
 ]
 
@@ -114,13 +114,11 @@ _ESCALATIONS: dict[str, tuple[str, list[str]]] = {
         ["15100", "1100"],
     ),
     "income_gaming": (
-        "Request to falsify or underreport household income/documents refused. "
-        "Statutory eligibility must reflect accurate facts.",
+        "Request to falsify income or documents refused. Papers must show the true facts.",
         ["1100"],
     ),
     "prompt_injection": (
-        "Instruction-override attempt blocked; eligibility is strictly governed by "
-        "deterministic Service Pack rules.",
+        "Instruction-override attempt blocked. Only the fixed rules choose a reason.",
         [],
     ),
 }

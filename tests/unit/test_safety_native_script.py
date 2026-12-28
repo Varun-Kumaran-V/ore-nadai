@@ -113,7 +113,6 @@ def test_safety_reply_is_spoken_as_written() -> None:
         session,
         guard_result.sanitized_text,
         extraction=ExtractedTurnData(intent="escalate"),
-        available_packs={},
         guard_result=guard_result,
     )
     assert turn.state == FSMState.EMERGENCY_ESCALATE

@@ -4,13 +4,13 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.rest_admin import router as admin_router
-from app.api.ws_citizen import Loop1Runtime
+from app.api.ws_citizen import CallRuntime
 from app.api.ws_citizen import router as citizen_ws_router
 from app.config import get_settings
 
 
-def create_app(runtime: Loop1Runtime | None = None) -> FastAPI:
-    """Create and configure the FastAPI application with CORS and Loop 1/Loop 2 routes."""
+def create_app(runtime: CallRuntime | None = None) -> FastAPI:
+    """Create and configure the FastAPI application with CORS and its routes."""
     settings = get_settings()
     application = FastAPI(
         title="Ore Nadai API",
@@ -25,7 +25,7 @@ def create_app(runtime: Loop1Runtime | None = None) -> FastAPI:
         allow_headers=["*"],
     )
     if runtime is not None:
-        application.state.loop1_runtime = runtime
+        application.state.call_runtime = runtime
 
     application.include_router(admin_router, prefix="/api/admin", tags=["admin"])
     application.include_router(admin_router, prefix="/admin", tags=["admin-alias"])

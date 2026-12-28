@@ -584,7 +584,7 @@ def _finish(case: SupportCase, guide: SupportGuide, lang: str, today: date) -> C
         return CaseTurn(
             text=" ".join(part for part in parts if part),
             intent="support_needs_proof",
-            state=FSMState.MOCK_FORM_OR_REFERRAL,
+            state=FSMState.REFERRAL,
             reason="Support case not proven, one check asked for",
             result=file,
         )
@@ -642,7 +642,7 @@ def _wait(case: SupportCase, guide: SupportGuide, lang: str) -> CaseTurn:
     return CaseTurn(
         text=text,
         intent="support_waiting",
-        state=FSMState.MOCK_FORM_OR_REFERRAL,
+        state=FSMState.REFERRAL,
         reason="Caller will check and come back",
     )
 

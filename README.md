@@ -80,7 +80,7 @@ cd frontend && npm install && npm run dev
 ## Check it
 
 ```bash
-pytest -q tests                                                   # 674 checks, no keys needed
+pytest -q tests                                                   # 660 checks, no keys needed
 ruff check --config backend/pyproject.toml backend tests
 cd frontend && npm run lint && npm run build
 npx tsx --test src/utils/audio.test.ts
@@ -102,7 +102,7 @@ We plan for about ₹3.70 a call, before phone charges. The test calls cost ₹2
 
 - A phone line for basic phones, and an SMS slip after the call.
 - Live search for new rules is written, but needs a Gemini plan that includes Google Search.
-- An older part of the code helps people apply for a widow pension. Its income limit is marked `needs_human_spot_check` because we have not found an official source for it.
+- It does not help with applying for a new scheme yet. It says so, gives the helpline, and keeps the request so we know what to add.
 
 ## Licence
 

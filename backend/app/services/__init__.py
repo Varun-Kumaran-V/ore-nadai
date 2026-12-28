@@ -1,1 +1,1 @@
-"""External integration adapters for speech, LLM, and mock draft forms."""
+"""Speech, language model, web search and photo reading."""

@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useScroll, useTransform } from 'motion/react';
 import type {
-  AdminPacksResponse,
   AppView,
   ConnectionStatus,
+  GuideSummary,
   TelemetryResponse,
 } from '../types/contract';
 import type { VoiceClient } from '../services/voiceClient';
@@ -62,8 +62,7 @@ export function OverviewView({
   const orbOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.12]);
   const [whisperIdx, setWhisperIdx] = useState(0);
   const [telemetry, setTelemetry] = useState<TelemetryResponse | null>(null);
-  const [packs, setPacks] = useState<AdminPacksResponse | null>(null);
-  const [stagingCount, setStagingCount] = useState<number | null>(null);
+  const [guide, setGuide] = useState<GuideSummary | null>(null);
 
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -76,21 +75,10 @@ export function OverviewView({
     if (!client) return;
     let active = true;
 
-    Promise.allSettled([
-      client.fetchTelemetry(),
-      client.fetchAdminPacks(),
-      client.fetchStagingPacks(),
-    ]).then(([telRes, pkRes, stgRes]) => {
+    Promise.allSettled([client.fetchTelemetry(), client.fetchGuide()]).then(([tel, facts]) => {
       if (!active) return;
-      setTelemetry(telRes.status === 'fulfilled' ? telRes.value : null);
-      setPacks(pkRes.status === 'fulfilled' ? pkRes.value : null);
-      setStagingCount(
-        stgRes.status === 'fulfilled'
-          ? stgRes.value.count
-          : pkRes.status === 'fulfilled'
-            ? pkRes.value.staging.length
-            : null
-      );
+      setTelemetry(tel.status === 'fulfilled' ? tel.value : null);
+      setGuide(facts.status === 'fulfilled' ? facts.value : null);
     });
 
     return () => {
@@ -220,24 +208,20 @@ export function OverviewView({
         <ScrollStack />
       </section>
 
-      {/* SLIDE 4 — TWO-LOOP ARCHITECTURE & NOVELTY */}
+      {/* SLIDE 4 — HOW IT WORKS */}
       <section
         id="architecture"
         className="max-w-6xl mx-auto py-24 sm:py-28 px-6 border-t border-white/[0.06] space-y-12"
       >
         <div className="max-w-2xl">
-          <div className="text-xs font-mono-tabular text-[#E8622C]">Two-Loop Architecture</div>
+          <div className="text-xs font-mono-tabular text-[#E8622C]">How It Works</div>
           <h2 className="mt-2 font-display text-4xl sm:text-5xl text-[#F5F3EE] leading-[1.08] tracking-tight">
-            Deterministic today. Self-expanding tomorrow.
+            Fixed rules find the reason. Every fact has its source.
           </h2>
         </div>
 
         <LoopArchitecture />
-        <MagicBento
-          liveCount={packs ? packs.live.length : null}
-          stagingCount={stagingCount}
-          telemetry={telemetry}
-        />
+        <MagicBento guide={guide} telemetry={telemetry} />
       </section>
 
       {/* SLIDE 5 — LIVE METRICS & UNIT ECONOMICS */}
@@ -250,7 +234,7 @@ export function OverviewView({
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          <RingChartCard packs={packs} stagingCount={stagingCount} offline={isOffline} />
+          <RingChartCard guide={guide} offline={isOffline} />
           <LatencyBarChartCard telemetry={telemetry} offline={isOffline} />
           <UnitEconomicsCard
             telemetry={telemetry}
@@ -288,7 +272,7 @@ export function OverviewView({
               onClick={() => onNavigate('inspector')}
               className="rounded-full border border-white/15 bg-[#111114] hover:bg-[#17171B] text-[#F5F3EE] font-medium px-6 py-3.5 text-sm transition-colors cursor-pointer whitespace-nowrap"
             >
-              Open Judge Inspector
+              Open the Inspector
             </button>
           </div>
 

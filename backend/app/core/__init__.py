@@ -1,1 +1,1 @@
-"""Core deterministic Loop 1 engine modules."""
+"""The conversation, the reason rules and the safety checks."""

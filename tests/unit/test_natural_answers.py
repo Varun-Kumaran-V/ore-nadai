@@ -86,7 +86,6 @@ def test_a_clear_answer_after_the_hand_over_picks_the_call_up_again() -> None:
             session,
             text,
             extraction=ExtractedTurnData(),
-            available_packs={},
             guard_result=PolicyGuard().inspect_input(text),
         ).response_intent
         for text in said

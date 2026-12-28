@@ -1,52 +1,38 @@
 # Contributing to Ore Nadai
 
-Thank you for helping make Indian public services accessible through deterministic, source-grounded voice guidance!
+Thank you for helping families find out why their support stopped.
 
-## 1. Adding or Updating a Service Pack
+## Adding or changing a scheme, a reason or a fix
 
-Every scheme served by Loop 1 is defined as a versioned JSON file in `backend/service_packs/live/` (or initially compiled into `backend/service_packs/staging/` via Loop 2) conforming to `backend/app/models/service_pack.py`.
+The facts are in `backend/service_packs/support/`, and the code reads them from there.
 
-### Step-by-Step Workflow
+| File | What it holds |
+| --- | --- |
+| `schemes.json` | Scheme groups, their status pages, helplines, offices, and the reasons and questions that apply |
+| `causes.json` | Each reason, its fix, the place, the papers and the sources |
+| `checks.json` | The proof questions, and what each answer shows or rules out |
+| `guide.json` | Sources, official pages and dated news |
+| `practice_records.json` | Made-up payment records for trying the app |
 
-1. **Gather Primary Official Sources:**
-   - Use only official `.gov.in`, `.tn.gov.in`, Gazette notifications, or official Government Order (GO) PDFs.
-   - Never copy rules from unverified blogs or third-party aggregators.
-2. **Compile or Author the Pack:**
-   - Option A (Loop 2 Compiler): Submit the official URL/PDF via `POST /api/admin/compile` so `ingest_agent.py` -> `schema_compiler.py` -> `qa_verifier.py` creates a draft in `backend/service_packs/staging/`.
-   - Option B (Manual JSON): Author `<PACK_ID>.json` (e.g., `TN-DWP.json`, `IN-OAP.json`) in `backend/service_packs/staging/` using the Pydantic schema in `backend/app/models/service_pack.py`.
-3. **Verify Mandatory Fields:**
-   - Unique `pack_id`, `version`, `jurisdiction`, and `status` (`staging` or `live`).
-   - Every eligibility rule in `rules` includes an exact `citation_id` and official `source_url`.
-   - Domain STT hotwords (`hotwords`) cover local bureaucratic terms (e.g., *patta, chitta, e-Sevai, VAO, tehsildar*).
-   - Document checklist (`documents`) specifies conditional triggers, accepted formats, and `prerequisite_pack_id` links (e.g., `TN-INC` before `TN-DWP`).
-   - Official referral details (`referral`) include portal URL, CSC/e-Sevai counter instructions, and official helpline numbers.
-4. **Validate & Test:**
-   - Run Pydantic schema validation and unit tests (`pytest tests/unit`).
-   - Add at least 3 test cases (eligible, threshold edge case, ineligible/prerequisite) under `tests/eval/` or `tests/unit/`.
-5. **Human Promotion Review:**
-   - Only promote a pack from `backend/service_packs/staging/` to `backend/service_packs/live/` after two-person or maintainer verification of every statutory threshold and citation URL.
+1. Use official pages for rules, such as `.gov.in` sites, Government Orders and Gazette notices. Mark any other source with `"official": false`.
+2. Add the source to `guide.json` first, then name it in the reason, fix or news item that uses it.
+3. Write the Tamil, Hindi and English text in everyday words, the way people speak.
+4. Add a test call to `tests/unit/test_support_case.py` that ends with the new reason.
 
----
+`support_guide.py` stops the app from loading if a file names a source, page or reason that does not exist.
 
-## 2. Coding Standards
+## Coding rules
 
-- **Python Version:** Python 3.11+ with full type annotations.
-- **Validation & Contracts:** Use Pydantic v2 (`BaseModel`, `Field`, `ConfigDict`) for all structured data.
-- **Zero LLM Math:** All age, income, residency, and threshold calculations MUST live in `backend/app/core/rule_engine.py`, never inside prompts.
-- **PII & Authority Guardrails:** Never bypass `policy_guard.py`. Never log raw OTPs, bank PINs, or full 12-digit Aadhaar numbers.
-- **Linting & Formatting:** Run `ruff check backend tests` and ensure zero errors before committing.
-- **Tests:** All unit tests in `tests/unit` must pass cleanly without external network access (`MOCK_SPEECH_MODE=true` when testing speech paths).
+- Python 3.11 or newer, with types. Pydantic v2 for structured data.
+- The reason is chosen in `backend/app/core/support_case.py`, never in a prompt.
+- Never go around `policy_guard.py`. Never log an OTP, a PIN or a full Aadhaar number.
+- Tests must pass without keys or a network.
 
----
+## Before you open a pull request
 
-## 3. Pull Request Checklist
-
-Before opening a Pull Request, verify every item:
-
-- [ ] Code passes `ruff check backend tests` with zero warnings/errors.
-- [ ] `pytest tests/unit` passes completely.
-- [ ] Any new or modified Service Pack validates against `ServicePack` in `backend/app/models/service_pack.py`.
-- [ ] Every statutory eligibility claim has an official `.gov.in` / GO citation ID and URL.
-- [ ] No real citizen PII, OTPs, Aadhaar numbers, or API keys are included in code, fixtures, or commits.
-- [ ] `MOCK_SPEECH_MODE` and offline tests do not require live API keys in CI.
-- [ ] Documentation (`README.md`, `docs/ARCHITECTURE.md`, or `docs/FRONTEND_CONTRACT.md`) is updated if interfaces changed.
+- [ ] `ruff check --config backend/pyproject.toml backend tests` shows no errors.
+- [ ] `pytest -q tests` passes.
+- [ ] `npm run lint` and `npm run build` pass in `frontend`.
+- [ ] Every new fact has a source.
+- [ ] There are no real people's details, OTPs, Aadhaar numbers or keys in code, tests or commits.
+- [ ] The README and `docs/` match the change.

@@ -1,18 +1,12 @@
 import type {
-  AdminPacksResponse,
-  ApprovePackResponse,
-  CitationClause,
   ClientEvent,
-  CompilePackRequest,
-  CompilePackResponse,
   ConnectionConfig,
   ConnectionStatus,
   DemandJob,
+  GuideSummary,
   LanguageCode,
-  PackDetail,
   ServerEvent,
   SessionAuditResponse,
-  StagingPacksResponse,
   TelemetryResponse,
 } from '../types/contract';
 
@@ -79,58 +73,6 @@ export function saveConnectionConfig(cfg: ConnectionConfig): void {
 
 export type ServerEventHandler = (event: ServerEvent) => void;
 export type ConnectionStateHandler = (status: ConnectionStatus) => void;
-
-interface BackendRuleNode {
-  rule_id?: string;
-  description?: string;
-  citation_id?: string;
-  children?: BackendRuleNode[];
-}
-
-interface BackendServicePackJson {
-  pack_id: string;
-  version: string;
-  status: string;
-  name_en: string;
-  name_ta?: string;
-  name_hi?: string;
-  description_en?: string;
-  jurisdiction: string;
-  official_sources?: Array<{
-    citation_id: string;
-    title: string;
-    url: string;
-    issued_date?: string | null;
-    excerpt?: string | null;
-  }>;
-  eligibility_rules?: {
-    inclusion?: {
-      children?: BackendRuleNode[];
-    };
-    exclusions?: BackendRuleNode[];
-  };
-}
-
-function flattenRuleLeaves(nodes: BackendRuleNode[] | undefined): Array<{
-  rule_id: string;
-  description: string;
-  citation_id: string;
-}> {
-  if (!nodes) return [];
-  const leaves: Array<{ rule_id: string; description: string; citation_id: string }> = [];
-  for (const node of nodes) {
-    if (Array.isArray(node.children) && node.children.length > 0) {
-      leaves.push(...flattenRuleLeaves(node.children));
-    } else {
-      leaves.push({
-        rule_id: node.rule_id ?? `RULE-${leaves.length + 1}`,
-        description: node.description ?? '',
-        citation_id: node.citation_id ?? '',
-      });
-    }
-  }
-  return leaves;
-}
 
 export class VoiceClient {
   private ws: WebSocket | null = null;
@@ -319,49 +261,16 @@ export class VoiceClient {
     return await res.json();
   }
 
-  public async fetchAdminPacks(): Promise<AdminPacksResponse> {
-    const res = await fetch(`${this.restBase()}/api/admin/packs`);
-    if (!res.ok) throw new Error(`packs_failed_${res.status}`);
+  public async fetchGuide(): Promise<GuideSummary> {
+    const res = await fetch(`${this.restBase()}/api/admin/guide`);
+    if (!res.ok) throw new Error(`guide_failed_${res.status}`);
     return await res.json();
   }
 
-  public async fetchPackDetail(packId: string): Promise<PackDetail | null> {
-    const res = await fetch(`${this.restBase()}/api/admin/packs/${encodeURIComponent(packId)}`);
-    if (res.status === 404) return null;
-    if (!res.ok) throw new Error(`pack_detail_failed_${res.status}`);
-
-    const raw = (await res.json()) as BackendServicePackJson;
-    const citations: Record<string, CitationClause> = {};
-    for (const src of raw.official_sources ?? []) {
-      citations[src.citation_id] = {
-        citation_id: src.citation_id,
-        title: src.title,
-        source_document: src.url,
-        clause_text: src.excerpt || src.title,
-        effective_date: src.issued_date ?? undefined,
-        url: src.url,
-      };
-    }
-
-    const rules = [
-      ...flattenRuleLeaves(raw.eligibility_rules?.inclusion?.children),
-      ...flattenRuleLeaves(raw.eligibility_rules?.exclusions),
-    ];
-
-    return {
-      pack_id: raw.pack_id,
-      title: raw.name_en,
-      name_en: raw.name_en,
-      name_ta: raw.name_ta,
-      name_hi: raw.name_hi,
-      jurisdiction: raw.jurisdiction,
-      department: raw.jurisdiction,
-      version: raw.version,
-      status: raw.status,
-      description: raw.description_en ?? '',
-      citations,
-      rules,
-    };
+  public async fetchDemandQueue(): Promise<{ jobs: DemandJob[] }> {
+    const res = await fetch(`${this.restBase()}/api/admin/queue`);
+    if (!res.ok) throw new Error(`queue_failed_${res.status}`);
+    return await res.json();
   }
 
   public async fetchTelemetry(): Promise<TelemetryResponse> {
@@ -379,10 +288,8 @@ export class VoiceClient {
       session: {
         session_id: string;
         state: SessionAuditResponse['state'];
-        active_pack_id: string | null;
         language: LanguageCode;
         proxy_mode: boolean;
-        slots: SessionAuditResponse['slots'];
         audit_trail: Array<{
           turn_index: number;
           from_state: SessionAuditResponse['state'];
@@ -398,10 +305,8 @@ export class VoiceClient {
     return {
       session_id: raw.session.session_id,
       state: raw.session.state,
-      active_pack_id: raw.session.active_pack_id,
       language: raw.session.language,
       proxy_mode: raw.session.proxy_mode,
-      slots: raw.session.slots,
       audit_trail: raw.session.audit_trail.map((a) => ({
         turn: a.turn_index,
         from_state: a.from_state,
@@ -422,43 +327,6 @@ export class VoiceClient {
     if (!res.ok) throw new Error(`prewarm_failed_${res.status}`);
     const data = (await res.json()) as { warmed?: number; warmed_prompts?: number };
     return { ok: true, warmed_prompts: data.warmed ?? data.warmed_prompts ?? 0 };
-  }
-
-  public async fetchCompilerQueue(): Promise<{ jobs: DemandJob[] }> {
-    const res = await fetch(`${this.restBase()}/api/admin/compiler/queue`);
-    if (!res.ok) throw new Error(`queue_failed_${res.status}`);
-    return await res.json();
-  }
-
-  public async fetchStagingPacks(): Promise<StagingPacksResponse> {
-    const res = await fetch(`${this.restBase()}/api/admin/compiler/staging`);
-    if (!res.ok) throw new Error(`staging_failed_${res.status}`);
-    return await res.json();
-  }
-
-  public async compileServicePack(req: CompilePackRequest): Promise<CompilePackResponse> {
-    const res = await fetch(`${this.restBase()}/api/admin/compiler/compile`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(req),
-    });
-    if (!res.ok) {
-      const body = await res.json().catch(() => ({}));
-      throw new Error(body?.detail?.message || body?.detail || `compile_failed_${res.status}`);
-    }
-    return await res.json();
-  }
-
-  public async approveStagingPack(packId: string): Promise<ApprovePackResponse> {
-    const res = await fetch(
-      `${this.restBase()}/api/admin/compiler/approve/${encodeURIComponent(packId)}`,
-      { method: 'POST' }
-    );
-    if (!res.ok) {
-      const body = await res.json().catch(() => ({}));
-      throw new Error(body?.detail || `approve_failed_${res.status}`);
-    }
-    return await res.json();
   }
 
   public destroy(): void {

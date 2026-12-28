@@ -1,4 +1,4 @@
-"""Sarvam AI Saaras v4 STT + Bulbul v4 Flash TTS + static audio cache (RQ-02, RQ-10, RQ-11)."""
+"""Sarvam AI Saaras v4 STT + Bulbul v4 Flash TTS + static audio cache."""
 
 import asyncio
 import base64
@@ -145,7 +145,7 @@ class TTSResult:
 class SpeechGateway:
     """Streaming Sarvam Saaras v4 STT + Bulbul v4 Flash TTS with local disk cache."""
 
-    ELDERLY_PAUSE_ENDPOINT_MS = 1600  # 1.4s-1.8s pause tolerance (RQ-02)
+    ELDERLY_PAUSE_ENDPOINT_MS = 1600  # 1.4s-1.8s pause tolerance
 
     def __init__(
         self,
@@ -178,7 +178,7 @@ class SpeechGateway:
         return event
 
     def cancel_tts(self, session_id: str) -> bool:
-        """Signal immediate TTS cancellation for barge-in (<= 300ms, RQ-10)."""
+        """Signal immediate TTS cancellation for barge-in (<= 300ms)."""
         event = self._cancel_events.get(session_id)
         if event is None:
             event = asyncio.Event()

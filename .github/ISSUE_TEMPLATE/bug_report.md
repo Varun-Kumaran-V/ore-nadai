@@ -1,31 +1,27 @@
 ---
-name: Bug Report
-about: Report a defect in Loop 1 runtime, speech pipeline, policy guard, or Loop 2 compiler
+name: Bug report
+about: Something went wrong in a call, the web app or the server
 title: "[BUG] "
 labels: ["bug"]
 assignees: ""
 ---
 
-## Summary
-A clear and concise description of the bug.
+## What happened
 
-## Affected Component
-- [ ] Loop 1 FSM / Rule Engine (`backend/app/core/`)
-- [ ] Speech Gateway (Sarvam STT / TTS) (`backend/app/services/speech_gateway.py`)
-- [ ] LLM Router (`backend/app/services/llm_router.py`)
-- [ ] Policy Guard / PII Redaction (`backend/app/core/policy_guard.py`)
-- [ ] Loop 2 Service Compiler (`backend/app/compiler/`)
-- [ ] Service Pack JSON (`backend/service_packs/`)
-- [ ] WebSocket / REST API (`backend/app/api/`)
+## Where
+- [ ] Conversation or reason rules (`backend/app/core/`)
+- [ ] Speech, Gemini or photo reading (`backend/app/services/`)
+- [ ] Private numbers or safety alerts (`policy_guard.py`, `safety_lexicon.py`)
+- [ ] Facts, places or papers (`backend/service_packs/support/`)
+- [ ] Server routes (`backend/app/api/`)
+- [ ] Web app (`frontend/`)
 
-## Reproduction Steps
-1. Language / Code-mix mode (Tamil / Tanglish / Hindi / Hinglish):
-2. Service Pack ID (if applicable):
-3. Input utterance or API payload (redact any real PII!):
-4. Observed FSM state / response:
+## Steps
+1. Language used:
+2. What the caller said (remove any real person's details):
+3. What the app replied:
 
-## Expected Behavior
-What should have happened according to `README.md`?
+## What should have happened
 
-## Logs / Telemetry
-Paste relevant redacted logs, traceback, or evaluation scenario ID (e.g., `S03`, `S16`).
+## Logs
+Remove private details before you paste.

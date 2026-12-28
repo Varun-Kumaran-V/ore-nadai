@@ -60,12 +60,12 @@ stateDiagram-v2
 
 ## New schemes and rule changes
 
-`backend/app/compiler/` reads an official page or PDF, drafts a service pack with Gemini, and checks its citations. Drafts stay in `service_packs/staging/` until a person approves them. Callers are never served from staging.
+Every reason, fix, office, paper and source is in the JSON files in `backend/service_packs/support/`. Changing a rule means editing those files, and `support_guide.py` refuses to load them if a source or a cause is missing.
 
-## The older application flow
+A request the app has no facts for, such as applying for a new scheme, gets the helpline instead of a guess. `demand_queue.py` keeps it, without private numbers, so people can see which scheme to add next.
 
-`fsm.py`, `rule_engine.py`, `doc_graph.py` and `mock_form.py` came first. They help a person prepare a widow pension or income certificate application, and produce a draft marked as not submitted. The support case above is now the main journey.
+Planned: search official pages for changes, check each citation, and hold every change until a person approves it.
 
 ## Records
 
-`telemetry.py` saves the time, cost and state of each turn in SQLite. The Inspector page in the web app shows them for the current call.
+`telemetry.py` saves the time, cost and state of each turn in SQLite. The Inspector page in the web app shows them for the current call, with the facts heard so far and the proof behind the reason.

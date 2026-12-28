@@ -1,150 +1,118 @@
-"""Integration tests for WebSocket Loop 1 runtime, TTS caching, telemetry, and REST admin."""
+"""Whole calls over the WebSocket, and the pages behind the Inspector."""
 
 import base64
+import json
+import sqlite3
 from pathlib import Path
 from types import SimpleNamespace
 
 from fastapi.testclient import TestClient
 
-from app.api.ws_citizen import Loop1Runtime
-from app.compiler.registry import ServicePackRegistry
+from app.api.ws_citizen import CallRuntime
 from app.core import support_words
+from app.core.demand_queue import DemandQueue
 from app.core.telemetry import TelemetryLedger
 from app.main import create_app
-from app.models.session import SupportCase
+from app.models.session import CitizenSession, SupportCase
 from app.services.llm_router import LLMRouter
 from app.services.speech_gateway import SpeechGateway
 from app.services.status_photo import StatusReading
 
 
 def _build_test_app(tmp_path: Path):
-    db_path = tmp_path / "test_telemetry.db"
-    cache_dir = tmp_path / "tts_cache"
-    runtime = Loop1Runtime(
-        registry=ServicePackRegistry(),
-        speech_gateway=SpeechGateway(cache_dir=cache_dir, mock_mode=True),
+    runtime = CallRuntime(
+        demand_queue=DemandQueue(tmp_path / "queue.json"),
+        speech_gateway=SpeechGateway(cache_dir=tmp_path / "tts_cache", mock_mode=True),
         llm_router=LLMRouter(api_key=""),
-        telemetry=TelemetryLedger(db_path=db_path),
+        telemetry=TelemetryLedger(db_path=tmp_path / "test_telemetry.db"),
     )
     return create_app(runtime=runtime), runtime
 
 
-def test_websocket_voice_barge_in_reconnect_and_audit(tmp_path: Path) -> None:
-    """Verify audio_chunk, TTS cache hit, cancel_tts barge-in, update_slot, reconnect, and REST."""
-    app, runtime = _build_test_app(tmp_path)
+def test_voice_turn_interruption_reconnect_and_records(tmp_path: Path) -> None:
+    """A voice turn, stopping the reply, coming back to the same call, and the Inspector pages."""
+    app, _ = _build_test_app(tmp_path)
     session_id = "ws-test-01"
 
     with TestClient(app) as client:
         with client.websocket_connect(f"/ws/citizen/{session_id}") as ws:
-            restored_msg = ws.receive_json()
-            assert restored_msg["event_type"] == "session_restored"
-            assert restored_msg["payload"]["restored"] is False
+            start = ws.receive_json()
+            assert start["event_type"] == "session_restored"
+            assert start["payload"]["restored"] is False
 
-            # Voice turn with mock_transcript & OTP/Aadhaar PII to verify redaction before telemetry
-            audio_b64 = base64.b64encode(b"RIFFmock").decode("ascii")
+            said = "Amma widow pension varala, my OTP is 123456 and Aadhaar 1234 5678 9012"
             ws.send_json(
                 {
                     "event_type": "audio_chunk",
                     "session_id": session_id,
                     "payload": {
-                        "audio_base64": audio_b64,
-                        "language": "tanglish",
+                        "audio_base64": base64.b64encode(b"RIFFmock").decode("ascii"),
                         "tts_enabled": True,
-                        "mock_transcript": "Widow pension venum, my OTP is 123456 and Aadhaar 1234 5678 9012",
+                        "mock_transcript": said,
                         "mock_confidence": 0.94,
                     },
                 }
             )
-            transcript_msg = ws.receive_json()
-            assert transcript_msg["event_type"] == "transcript"
-            assert "123456" not in transcript_msg["payload"]["transcript"]
-            assert "XXXX-XXXX-9012" in transcript_msg["payload"]["transcript"]
+            transcript = ws.receive_json()
+            assert transcript["event_type"] == "transcript"
+            assert "123456" not in transcript["payload"]["transcript"]
+            assert "XXXX-XXXX-9012" in transcript["payload"]["transcript"]
 
-            assistant_msg = ws.receive_json()
-            assert assistant_msg["event_type"] == "assistant_response"
-            assert assistant_msg["payload"]["active_pack_id"] == "TN-DWP"
+            reply = ws.receive_json()
+            assert reply["event_type"] == "assistant_response"
+            assert reply["payload"]["response_intent"] == "support_question"
+            assert ws.receive_json()["event_type"] == "audio_out"
 
-            audio_msg = ws.receive_json()
-            assert audio_msg["event_type"] == "audio_out"
-            assert audio_msg["payload"]["cache_hit"] is False
+            debug = ws.receive_json()
+            assert debug["event_type"] == "inspector_debug"
+            assert debug["payload"]["turn_index"] == 1
+            assert {"otp", "aadhaar"} <= set(debug["payload"]["guard_events"])
+            case = debug["payload"]["case"]
+            assert case["known"]["scheme"] == "social_pension"
+            assert case["known"]["person"] == "mother"
+            assert case["reason"] is None and "name_mismatch" in case["still_possible"]
 
-            inspector_msg = ws.receive_json()
-            assert inspector_msg["event_type"] == "inspector_debug"
-            assert inspector_msg["payload"]["turn_index"] == 1
-            assert "otp" in inspector_msg["payload"]["guard_events"]
-            assert "aadhaar" in inspector_msg["payload"]["guard_events"]
-
-            # Barge-in CANCEL_TTS
             ws.send_json({"event_type": "cancel_tts", "session_id": session_id, "payload": {}})
-            cancel_msg = ws.receive_json()
-            assert cancel_msg["event_type"] == "tts_cancelled"
-            assert cancel_msg["payload"]["cancelled"] is True
+            assert ws.receive_json()["event_type"] == "tts_cancelled"
 
-            # UPDATE_SLOT fills all slots directly & triggers evaluation
-            ws.send_json(
-                {
-                    "event_type": "update_slot",
-                    "session_id": session_id,
-                    "payload": {
-                        "slots": {
-                            "applicant_age": 48,
-                            "marital_status": "widow",
-                            "residency_state": "Tamil Nadu",
-                            "district": "Madurai",
-                            "annual_household_income": {"value": 5000, "unit": "monthly"},
-                            "receives_other_pension": False,
-                            "remarried": False,
-                            "has_valid_income_certificate": True,
-                        }
-                    },
-                }
-            )
-            eval_resp = ws.receive_json()
-            assert eval_resp["event_type"] == "assistant_response"
-            assert eval_resp["payload"]["eligibility_verdict"] == "ELIGIBLE"
-            assert eval_resp["payload"]["mock_form"]["official_submission"] is False
-            assert "DRAFT" in eval_resp["payload"]["mock_form"]["watermark"]
+        with client.websocket_connect(f"/ws/citizen/{session_id}") as ws:
+            again = ws.receive_json()["payload"]
+            assert (again["restored"], again["turn_count"]) == (True, 1)
 
-            eval_inspector = ws.receive_json()
-            assert eval_inspector["event_type"] == "inspector_debug"
-            assert "TN-DWP-INCOME-CAP" in [
-                r["rule_id"] for r in eval_inspector["payload"]["rule_trace"]
-            ]
-            ws.close()
+        assert client.get("/health").json()["status"] == "ok"
+        guide = client.get("/api/admin/guide").json()
+        assert (guide["schemes"], guide["reasons"], guide["questions"]) == (8, 21, 16)
+        totals = client.get("/api/admin/telemetry").json()
+        assert (totals["total_turns"], totals["total_sessions"]) == (1, 1)
+        audit = client.get(f"/api/admin/sessions/{session_id}/audit").json()
+        assert len(audit["telemetry_turns"]) == 1
+        assert client.get("/api/admin/sessions/nobody/audit").status_code == 404
+        assert client.post("/api/admin/cache/prewarm").json()["warmed"] == 3
 
-        # Reconnect restores saved state cleanly
-        with client.websocket_connect(f"/ws/citizen/{session_id}") as ws_re:
-            re_msg = ws_re.receive_json()
-            assert re_msg["event_type"] == "session_restored"
-            assert re_msg["payload"]["restored"] is True
-            assert re_msg["payload"]["active_pack_id"] == "TN-DWP"
-            assert re_msg["payload"]["turn_count"] == 2
-            ws_re.close()
 
-        # REST Admin endpoints
-        health = client.get("/health")
-        assert health.status_code == 200
-        assert health.json()["status"] == "ok"
+def test_a_request_we_cannot_answer_is_kept_for_people_to_read(tmp_path: Path) -> None:
+    app, _ = _build_test_app(tmp_path)
+    with TestClient(app) as client:
+        with client.websocket_connect("/ws/citizen/new-scheme") as ws:
+            ws.receive_json()
+            text = "I want to apply for a widow pension, my OTP is 123456"
+            payload = {"text": text, "tts_enabled": False}
+            ws.send_json({"event_type": "text_input", "session_id": "new-scheme", "payload": payload})
+            assert ws.receive_json()["payload"]["response_intent"] == "out_of_scope_referral"
+        jobs = client.get("/api/admin/queue").json()["jobs"]
+    assert [job["status"] for job in jobs] == ["QUEUED"]
+    assert "123456" not in str(jobs)
 
-        packs_resp = client.get("/api/admin/packs")
-        assert packs_resp.status_code == 200
-        live_ids = [p["pack_id"] for p in packs_resp.json()["live"]]
-        assert "TN-DWP" in live_ids and "TN-INC" in live_ids
 
-        tel_resp = client.get("/api/admin/telemetry")
-        assert tel_resp.status_code == 200
-        assert tel_resp.json()["total_turns"] == 2
-        assert tel_resp.json()["total_sessions"] == 1
-
-        audit_resp = client.get(f"/api/admin/sessions/{session_id}/audit")
-        assert audit_resp.status_code == 200
-        assert len(audit_resp.json()["telemetry_turns"]) == 2
-
-        prewarm_resp = client.post("/api/admin/cache/prewarm")
-        assert prewarm_resp.status_code == 200
-        assert prewarm_resp.json()["warmed"] == 3
-        assert len(list((tmp_path / "tts_cache").glob("*.wav"))) >= 3
-        assert runtime.telemetry.get_summary()["total_turns"] == 2
+def test_a_session_saved_by_an_older_version_starts_afresh(tmp_path: Path) -> None:
+    app, runtime = _build_test_app(tmp_path)
+    runtime.telemetry.save_session(CitizenSession(session_id="old"))
+    with sqlite3.connect(runtime.telemetry.db_path) as db:
+        old = {"session_id": "old", "state": "INTAKE", "a_field_we_removed": None}
+        db.execute("UPDATE citizen_sessions SET session_json = ?", (json.dumps(old),))
+    with TestClient(app) as client, client.websocket_connect("/ws/citizen/old") as ws:
+        start = ws.receive_json()
+    assert (start["state"], start["payload"]["restored"]) == ("INTAKE", False)
 
 
 def test_caller_hears_a_helpline_when_the_model_check_fails(tmp_path: Path) -> None:

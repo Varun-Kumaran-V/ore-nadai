@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
 import type {
-  AdminPacksResponse,
+  GuideSummary,
   InspectorDebugPayload,
   TelemetryResponse,
 } from '../types/contract';
@@ -9,43 +9,38 @@ import type {
 const EDITORIAL_EASE: [number, number, number, number] = [0.85, 0, 0.15, 1];
 
 export function RingChartCard({
-  packs,
-  stagingCount,
+  guide,
   offline,
 }: {
-  packs: AdminPacksResponse | null;
-  stagingCount: number | null;
+  guide: GuideSummary | null;
   offline: boolean;
 }) {
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
-  const liveN = packs?.live.length ?? 0;
-  const stagingN = stagingCount ?? packs?.staging.length ?? 0;
-  const queuedN = packs?.queue.length ?? 0;
-  const total = Math.max(1, liveN + stagingN + queuedN);
-
   const items = [
-    { label: 'LIVE Service Packs', count: liveN, color: '#22C55E', pct: Math.round((liveN / total) * 100) },
-    { label: 'STAGING (QA-Gated)', count: stagingN, color: '#F49342', pct: Math.round((stagingN / total) * 100) },
-    { label: 'QUEUED Demand', count: queuedN, color: '#E8622C', pct: Math.round((queuedN / total) * 100) },
+    { label: 'Reasons support stops', count: guide?.reasons ?? 0, color: '#E8622C' },
+    { label: 'Proof questions', count: guide?.questions ?? 0, color: '#F49342' },
+    { label: 'Scheme groups', count: guide?.schemes ?? 0, color: '#22C55E' },
   ];
+  // The largest count fills three quarters of its ring, and the others follow in proportion.
+  const fullRing = Math.max(1, ...items.map((item) => item.count)) / 0.75;
   const radii = [74, 54, 34];
 
   return (
     <div className="rounded-2xl bg-[#111114] border border-white/[0.08] p-6 flex flex-col justify-between">
       <div>
         <div className="text-xs font-mono-tabular text-[#9A9892]">
-          {offline ? 'Backend Offline' : 'Live · /api/admin/packs'}
+          {offline ? 'Backend Offline' : 'Live · /api/admin/guide'}
         </div>
         <h3 className="mt-1 font-display text-2xl text-[#F5F3EE]">
-          Service Pack Pipeline
+          What It Knows
         </h3>
       </div>
 
-      {!packs ? (
+      {!guide ? (
         <div className="my-10 py-10 text-center text-xs text-[#9A9892] border border-dashed border-white/[0.08] rounded-xl">
           {offline
-            ? 'Start FastAPI backend to load live pack counts.'
-            : 'Loading live pack counts…'}
+            ? 'Start the server to load the counts.'
+            : 'Loading the counts…'}
         </div>
       ) : (
         <div className="my-5 flex items-center justify-center relative">
@@ -59,7 +54,7 @@ export function RingChartCard({
             {items.map((m, idx) => {
               const r = radii[idx];
               const c = 2 * Math.PI * r;
-              const dash = m.count > 0 ? Math.max(0.04, m.count / total) * c : 0;
+              const dash = (m.count / fullRing) * c;
               const isActive = hoveredIdx === idx;
 
               return (
@@ -116,10 +111,13 @@ export function RingChartCard({
           >
             <span className="text-[#9A9892]">{m.label}</span>
             <span className="font-mono-tabular text-[#F5F3EE]">
-              {packs ? m.count : '—'}
+              {guide ? m.count : '—'}
             </span>
           </div>
         ))}
+        <p className="pt-1 text-[11px] text-[#9A9892]">
+          {guide ? `From ${guide.sources} listed sources, checked on ${guide.checked_on}` : ''}
+        </p>
       </div>
     </div>
   );
@@ -221,7 +219,7 @@ export function LatencyBarChartCard({
   );
 }
 
-const TECH_STACK = ['Sarvam AI', 'Gemini', 'FastAPI', 'Antigravity', 'React'];
+const TECH_STACK = ['Sarvam AI', 'Gemini', 'FastAPI', 'React'];
 
 export function UnitEconomicsCard({
   telemetry,

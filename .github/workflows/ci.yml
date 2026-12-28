@@ -7,7 +7,7 @@ on:
     branches: ["main", "master"]
 
 jobs:
-  lint-test-validate:
+  lint-and-test:
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -37,21 +37,3 @@ jobs:
           APP_ENV: test
           MOCK_SPEECH_MODE: "true"
         run: pytest tests/unit -v --timeout=15
-
-      - name: Validate Service Pack JSON schemas
-        env:
-          PYTHONPATH: backend
-        run: |
-          python -c "
-          import json
-          from pathlib import Path
-          from app.models.service_pack import ServicePack
-
-          pack_dirs = [Path('backend/service_packs/live'), Path('backend/service_packs/staging')]
-          files = [p for d in pack_dirs if d.exists() for p in sorted(d.glob('*.json'))]
-          print(f'Found {len(files)} Service Pack JSON file(s) to validate.')
-          for f in files:
-              data = json.loads(f.read_text(encoding='utf-8'))
-              ServicePack.model_validate(data)
-              print(f'Validated: {f}')
-          "

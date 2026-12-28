@@ -7,7 +7,7 @@ export interface VoiceCardItem {
   label: string;
   utterance: string;
   contextNote: string;
-  packId: string;
+  topic: string;
 }
 
 const VOICE_CARDS: VoiceCardItem[] = [
@@ -16,28 +16,28 @@ const VOICE_CARDS: VoiceCardItem[] = [
     label: 'Tamil · Old age pension',
     utterance: 'அம்மாவுக்கு முதியோர் பென்ஷன் ரெண்டு மாசமா வரல, மதுரை',
     contextNote: 'Reads the proof you share and finds why the payment failed.',
-    packId: 'PENSION',
+    topic: 'PENSION',
   },
   {
     id: 'mixed-gas',
     label: 'Tamil + English · Gas subsidy',
     utterance: 'Gas subsidy varala, reason enna-nu theriyala',
     contextNote: 'Checks this year’s refill limit and the Aadhaar scan rule.',
-    packId: 'LPG',
+    topic: 'LPG',
   },
   {
     id: 'mixed-ration',
     label: 'Hindi + English · Ration',
     utterance: 'Mera ration band ho gaya, dukaan wala nahi de raha',
     contextNote: 'Finds out whether the card is blocked, unused or waiting for e-KYC.',
-    packId: 'RATION',
+    topic: 'RATION',
   },
   {
     id: 'hindi-pmkisan',
     label: 'Hindi · PM-KISAN',
     utterance: 'पापा को पीएम किसान की किस्त नहीं आई',
     contextNote: 'Checks e-KYC, land records, family rule and the last payment date.',
-    packId: 'PM-KISAN',
+    topic: 'PM-KISAN',
   },
 ];
 
@@ -120,7 +120,7 @@ export function CardSwap({ onRunUtterance }: CardSwapProps) {
                 <div>
                   <div className="flex items-center justify-between gap-3 text-xs text-[#9A9892]">
                     <span className="font-medium text-[#F49342]">{card.label}</span>
-                    <span className="font-mono-tabular">{card.packId}</span>
+                    <span className="font-mono-tabular">{card.topic}</span>
                   </div>
 
                   <p className="mt-5 font-display text-2xl sm:text-[26px] leading-[1.22] text-[#F5F3EE] italic">
